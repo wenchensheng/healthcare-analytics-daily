@@ -1,0 +1,7 @@
+clinic_id,clinic_name,months,months_above_network,months_z_ge_2,months_z_le_neg2,months_ranked_first,longest_run_above,min_gap_pp,max_gap_pp,min_z,mean_z,max_z
+C05,Brookfield Medical Group,24,24,24,0,24,24,3.8,11.7,2.03,4.19,6.01
+C04,Lakeside Family Practice,24,10,0,3,0,3,-5.1,2.4,-2.54,-0.61,1.36
+C03,Cedar Hollow Clinic,24,6,0,1,0,1,-5.3,1.2,-2.74,-0.67,0.65
+C01,Maple Street Primary Care,24,5,0,3,0,2,-5.5,2.7,-3.02,-0.92,1.51
+C06,Pine Ridge Clinic,24,4,0,1,0,2,-4.3,1.2,-2.14,-0.78,0.63
+C02,Oakridge Family Medicine,24,1,0,5,0,1,-5.9,0.9,-3.18,-1.2,0.47

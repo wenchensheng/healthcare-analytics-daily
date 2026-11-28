@@ -1,0 +1,7 @@
+clinic_id,clinic_name,eligible_visits,observed_no_shows,expected_no_shows,observed_rate_pct,expected_rate_pct,observed_to_expected
+C05,Brookfield Medical Group,7504,1930,1693.2,25.7,22.6,1.14
+C03,Cedar Hollow Clinic,7229,1172,1192.2,16.2,16.5,0.98
+C04,Lakeside Family Practice,7771,1269,1290.2,16.3,16.6,0.98
+C06,Pine Ridge Clinic,6973,1108,1139.0,15.9,16.3,0.97
+C01,Maple Street Primary Care,8021,1265,1330.2,15.8,16.6,0.95
+C02,Oakridge Family Medicine,7592,1154,1253.3,15.2,16.5,0.92

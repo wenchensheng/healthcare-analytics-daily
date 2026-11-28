@@ -143,8 +143,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[0].startswith("- [x]"), "Day 001 should be checked off"
     assert items[1].startswith("- [x]"), "Day 002 should be checked off"
     assert items[2].startswith("- [x]"), "Day 003 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 27
-    assert "Days 001–003 are done" in text
+    assert items[3].startswith("- [x]"), "Day 004 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 26
+    assert "Days 001–004 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -436,3 +437,179 @@ def test_day003_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 003 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 003 notebook has error outputs"
+
+
+DAY004 = "day-004-clinic-no-show-outlier-z-score"
+
+
+def test_day004_query_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY004
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["clinic_month_check"].iloc[0]
+    assert int(check["clinics"]) == 6
+    assert int(check["months"]) == 24
+    assert int(check["clinic_months"]) == 144
+    assert int(check["null_clinic_visits"]) == 0
+    assert int(check["unmatched_clinic_visits"]) == 0
+
+    overall = r["overall"].iloc[0]
+    assert int(overall["eligible_visits"]) == 45090
+    assert int(overall["no_shows"]) == 7898
+    assert float(overall["no_show_rate_pct"]) == 17.5
+
+    clinic = r["by_clinic"].set_index("clinic_id")
+    assert len(clinic) == 6
+    assert int(clinic["eligible_visits"].sum()) == 45090
+    assert int(clinic["no_shows"].sum()) == 7898
+    assert int(clinic.loc["C05", "rate_rank"]) == 1
+    assert float(clinic.loc["C05", "no_show_rate_pct"]) == 25.7
+    assert float(clinic.loc["C05", "gap_vs_network_pp"]) == 8.2
+    assert float(clinic.loc["C05", "gap_vs_peers_pp"]) == 9.8
+
+    cm = r["clinic_monthly"]
+    assert len(cm) == 144
+    assert int(cm["eligible_visits"].sum()) == 45090
+    assert int(cm["no_shows"].sum()) == 7898
+    # Monthly ranks are a full permutation of 1..6 within each month.
+    for month, grp in cm.groupby("year_month"):
+        assert sorted(grp["rank_in_month"]) == [1, 2, 3, 4, 5, 6], month
+    # Recompute the z-scores independently from the raw counts.
+    net = cm.groupby("year_month")[["eligible_visits", "no_shows"]].transform("sum")
+    p = cm["no_shows"] / cm["eligible_visits"]
+    p_net = net["no_shows"] / net["eligible_visits"]
+    peer_n = net["eligible_visits"] - cm["eligible_visits"]
+    p_peer = (net["no_shows"] - cm["no_shows"]) / peer_n
+    z = (p - p_peer) / (p_net * (1 - p_net) * (1 / cm["eligible_visits"] + 1 / peer_n)) ** 0.5
+    assert float((z - cm["z_vs_peers"].astype(float)).abs().max()) <= 0.006
+
+    sc = r["clinic_scorecard"].set_index("clinic_id")
+    assert sc.index[0] == "C05"
+    c05 = sc.loc["C05"]
+    assert int(c05["months"]) == 24
+    assert int(c05["months_above_network"]) == 24
+    assert int(c05["months_z_ge_2"]) == 24
+    assert int(c05["months_ranked_first"]) == 24
+    assert int(c05["longest_run_above"]) == 24
+    assert float(c05["min_z"]) == 2.03
+    assert float(c05["mean_z"]) == 4.19
+    assert float(c05["max_z"]) == 6.01
+    others = sc.drop(index="C05")
+    assert int(others["months_z_ge_2"].sum()) == 0
+    assert int(others["months_ranked_first"].sum()) == 0
+    assert float(others["max_z"].max()) == 1.51
+    # The streak can never exceed the months above network.
+    assert (sc["longest_run_above"] <= sc["months_above_network"]).all()
+
+    yr = r["clinic_by_year"].set_index(["clinic_id", "year"])
+    assert float(yr.loc[("C05", "2024"), "no_show_rate_pct"]) == 26.5
+    assert float(yr.loc[("C05", "2025"), "no_show_rate_pct"]) == 25.0
+    assert float(yr.loc[("C05", "2025"), "gap_vs_peers_pp"]) == 9.6
+
+    oe = r["clinic_observed_vs_expected"].set_index("clinic_id")
+    assert oe.index[0] == "C05"
+    assert float(oe.loc["C05", "observed_to_expected"]) == 1.14
+    assert float(oe.loc["C05", "expected_rate_pct"]) == 22.6
+    assert int(oe["observed_no_shows"].sum()) == 7898
+    assert abs(float(oe["expected_no_shows"].sum()) - 7898) < 1.0
+    assert float(oe.drop(index="C05")["observed_to_expected"].max()) < 1.0
+
+
+def test_day004_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY004
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def pts(v) -> str:
+        return f"{float(v):+.1f} pts".replace("+-", "-")
+
+    check = r["clinic_month_check"].iloc[0]
+    overall = r["overall"].iloc[0]
+    required = [
+        f"**{int(check['clinics'])}** clinics",
+        f"**{int(check['months'])}** months",
+        f"**{int(check['clinic_months'])}** clinic-months",
+        f"{int(check['min_visits_per_clinic_month'])}–{int(check['max_visits_per_clinic_month'])} eligible visits",
+        f"{int(overall['eligible_visits']):,}",
+        f"{int(overall['no_shows']):,}",
+        pct(overall["no_show_rate_pct"]),
+    ]
+    for _, row in r["by_clinic"].iterrows():
+        required += [
+            f"| {int(row['rate_rank'])} | {row['clinic_id']} {row['clinic_name']} | "
+            f"{int(row['eligible_visits']):,} | {int(row['no_shows']):,} | **{pct(row['no_show_rate_pct'])}** | "
+            f"{pts(row['gap_vs_network_pp'])} | {pts(row['gap_vs_peers_pp'])} |"
+        ]
+    for _, row in r["clinic_scorecard"].iterrows():
+        required += [
+            f"{int(row['months_above_network'])} of {int(row['months'])}",
+            f"| {int(row['months_z_le_neg2'])} | {int(row['months_ranked_first'])} | {int(row['longest_run_above'])} | "
+            f"{float(row['min_gap_pp']):+.1f} to {pts(row['max_gap_pp'])} |",
+            f"{float(row['mean_z']):.2f}",
+        ]
+    sc = r["clinic_scorecard"].set_index("clinic_id")
+    required += [
+        f"**{float(sc.loc['C05', 'min_z']):.2f}**",
+        f"**{float(sc.loc['C05', 'max_z']):.2f}**",
+        f"**{float(sc.drop(index='C05')['max_z'].max()):.2f}**",
+    ]
+    cm = r["clinic_monthly"]
+    c05 = cm[cm["clinic_id"] == "C05"]
+    others = cm[cm["clinic_id"] != "C05"]
+    best = c05.loc[c05["no_show_rate_pct"].idxmin()]
+    worst_z = c05.loc[c05["z_vs_peers"].idxmax()]
+    required += [
+        f"best month at **{pct(best['no_show_rate_pct'])}**",
+        f"{pct(worst_z['no_show_rate_pct'])} against a {pct(worst_z['network_rate_pct'])} network",
+        f"higher than {int((others['no_show_rate_pct'] < best['no_show_rate_pct']).sum())} of the {len(others)} clinic-months",
+    ]
+    yr = r["clinic_by_year"].set_index(["clinic_id", "year"])
+    required += [
+        f"**{pct(yr.loc[('C05', '2024'), 'no_show_rate_pct'])}** in 2024",
+        f"**{pct(yr.loc[('C05', '2025'), 'no_show_rate_pct'])}** in 2025",
+        f"**{float(yr.loc[('C05', '2025'), 'gap_vs_peers_pp']):.1f}** points above its peers in 2025",
+        f"**{float(yr.loc[('C05', '2024'), 'gap_vs_peers_pp']):.1f}** in 2024",
+    ]
+    oe = r["clinic_observed_vs_expected"].set_index("clinic_id")
+    o5 = oe.loc["C05"]
+    rest = oe.drop(index="C05")["observed_to_expected"].astype(float)
+    net_rate = float(overall["no_show_rate_pct"])
+    required += [
+        f"**{float(o5['expected_no_shows']):,.1f}**",
+        f"**{pct(o5['expected_rate_pct'])}**",
+        f"**{int(o5['observed_no_shows']):,}**",
+        f"**{float(o5['observed_to_expected']):.2f}**",
+        f"**{rest.min():.2f}** and **{rest.max():.2f}**",
+        f"{float(o5['expected_rate_pct']) - net_rate:.1f} of C05's "
+        f"{float(o5['observed_rate_pct']) - net_rate:.1f}-point gap",
+    ]
+
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 004 README is missing numbers: {missing}"
+
+
+def test_day004_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY004 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day004_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY004 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 004 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 004 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 004 notebook has error outputs"
