@@ -144,8 +144,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[1].startswith("- [x]"), "Day 002 should be checked off"
     assert items[2].startswith("- [x]"), "Day 003 should be checked off"
     assert items[3].startswith("- [x]"), "Day 004 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 26
-    assert "Days 001–004 are done" in text
+    assert items[4].startswith("- [x]"), "Day 005 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 25
+    assert "Days 001–005 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -613,3 +614,191 @@ def test_day004_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 004 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 004 notebook has error outputs"
+
+
+DAY005 = "day-005-appointment-extract-data-quality-audit"
+
+
+def test_day005_query_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY005
+    r = _result_map(day / "query.sql", db_path)
+
+    prof = r["extract_profile"].iloc[0]
+    assert int(prof["extract_rows"]) == 8120
+    assert int(prof["distinct_appointments"]) == 8000
+    assert int(prof["extra_rows_from_duplicates"]) == 120
+    assert int(prof["distinct_status_labels"]) == 6
+    assert int(prof["distinct_modality_labels"]) == 6
+
+    cs = r["check_summary"].set_index("check_name")
+    flagged = cs["rows_flagged"].astype(int)
+    assert flagged.loc["duplicate_copy"] == 120
+    assert flagged.loc["null_clinic"] == 80
+    assert flagged.loc["reversed_dates"] == 78
+    assert flagged.loc["out_of_window_visit"] == 41
+    assert flagged.loc["nonstandard_status"] == 60
+    assert flagged.loc["nonstandard_modality"] == 60
+    assert flagged.loc["lead_days_mismatch"] == 118
+    assert flagged.loc["any_check_1_to_6"] == 429
+    assert float(cs.loc["any_check_1_to_6", "pct_of_rows"]) == 5.3
+
+    dpr = r["defects_per_row"].set_index("defects")["extract_rows"].astype(int)
+    assert int(dpr.sum()) == 8120
+    assert int(dpr.drop(index=0).sum()) == flagged.loc["any_check_1_to_6"]
+
+    dup = r["duplicate_detail"].set_index("duplicate_kind")
+    assert int(dup["extra_rows"].sum()) == 120
+    assert int(dup.loc["identical copies", "appointment_ids"]) == 114
+    assert int(dup.loc["copies disagree", "appointment_ids"]) == 6
+
+    lm = r["label_map"]
+    assert lm["standard_label"].notna().all(), "every raw label must map to a standard code"
+    variants = lm[lm["is_variant"] == 1].groupby("field")["extract_rows"].sum()
+    assert int(variants.loc["status"]) == flagged.loc["nonstandard_status"]
+    assert int(variants.loc["modality"]) == flagged.loc["nonstandard_modality"]
+    assert int(lm.groupby("field")["extract_rows"].sum().loc["status"]) == 8120
+
+    nc = r["null_clinic_recovery"]
+    assert int(nc["null_clinic_rows"].sum()) == 80
+    assert nc["recovered_clinic_id"].notna().all()
+    assert (nc["rule_agreement_on_nonnull_rows_pct"].astype(float) == 100.0).all()
+
+    rec = r["source_reconciliation"].set_index("field")
+    assert int(rec.loc["any field", "mismatches_raw"]) == 309
+    assert int(rec["mismatches_after_cleaning"].sum()) == 0
+    assert int(rec.loc["any field", "quarantined_rows"]) == 40
+
+    qr = r["quarantine_review"].iloc[0]
+    assert qr["raw_visit_date"] == "2026-03-15"
+    assert int(qr["quarantined_rows"]) == 40
+    assert int(qr["proposal_matches_source"]) == 40
+
+    k = r["kpi_impact"].set_index("version")
+    assert int(k.loc["raw extract", "eligible_visits"]) == 7356
+    assert int(k.loc["trusted source", "eligible_visits"]) == 7297
+    assert int(k.loc["raw extract", "visit_months"]) == 26
+    assert int(k.loc["trusted source", "visit_months"]) == 24
+    assert int(k.loc["raw extract", "rows_without_clinic"]) == 80
+    assert (k["no_show_rate_pct"].astype(float) == 17.1).all()
+    cols = ["rows_used", "eligible_visits", "no_shows", "completed_in_person", "completed_virtual",
+            "rows_without_clinic", "visit_months"]
+    # With the lead-day repair, the cleaned extract matches the source on every KPI.
+    assert (k.loc["cleaned + lead-day repair", cols] == k.loc["trusted source", cols]).all()
+
+
+def test_day005_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY005
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    prof = r["extract_profile"].iloc[0]
+    cs = r["check_summary"].set_index("check_name")
+    anyc = cs.loc["any_check_1_to_6"]
+    required = [
+        f"**{int(prof['extract_rows']):,}** rows",
+        f"**{int(prof['distinct_appointments']):,}** distinct appointment IDs",
+        f"from {prof['min_visit_date']} to {prof['max_visit_date']}",
+        f"**{int(anyc['rows_flagged'])} of {int(prof['extract_rows']):,} rows ({pct(anyc['pct_of_rows'])})",
+    ]
+    labels = {
+        "duplicate_copy": "Duplicate appointment ID (extra copy)",
+        "null_clinic": "Null clinic ID",
+        "reversed_dates": "Visit date before booked date",
+        "out_of_window_visit": "Visit date outside 2024–2025",
+        "nonstandard_status": "Non-standard status label",
+        "nonstandard_modality": "Non-standard modality label",
+        "lead_days_mismatch": "`lead_days` ≠ visit − booked (cross-check)",
+    }
+    for name, label in labels.items():
+        row = cs.loc[name]
+        required.append(f"| {label} | {int(row['rows_flagged'])} | {pct(row['pct_of_rows'])} |")
+    dpr = r["defects_per_row"].set_index("defects")["extract_rows"]
+    required += [f"{int(dpr.loc[1])} fail one and {int(dpr.loc[2])} fail two"]
+
+    dup = r["duplicate_detail"].set_index("duplicate_kind")
+    dis = dup.loc["copies disagree"]
+    required += [
+        f"{int(dup.loc['identical copies', 'appointment_ids'])} of the {int(dup['appointment_ids'].sum())} duplicated IDs",
+        f"**{int(dis['appointment_ids'])}** disagree with themselves ({int(dis['differ_on_dates'])} on dates, "
+        f"{int(dis['differ_on_status'])} on status, {int(dis['differ_on_modality'])} on modality)",
+    ]
+    for _, row in r["label_map"][r["label_map"]["is_variant"] == 1].iterrows():
+        required.append(f"`{row['raw_label']}` ({int(row['extract_rows'])})")
+
+    nc = r["null_clinic_recovery"]
+    required += [
+        f"all {int(nc['null_clinic_rows'].sum())} are recoverable",
+        f"({pct(nc['rule_agreement_on_nonnull_rows_pct'].iloc[0])})",
+    ]
+    qr = r["quarantine_review"].iloc[0]
+    required += [
+        f"{int(cs.loc['out_of_window_visit', 'rows_flagged'])} visit dates fall outside the window",
+        f"The other **{int(qr['quarantined_rows'])}** all read {qr['raw_visit_date']}",
+        f"the {int(cs.loc['lead_days_mismatch', 'rows_flagged'])} `lead_days` mismatches are exactly the "
+        f"{int(cs.loc['reversed_dates', 'rows_flagged'])} reversed rows plus the {int(qr['quarantined_rows'])} impossible dates",
+        f"in {int(qr['proposal_in_window'])} of {int(qr['quarantined_rows'])} cases",
+        f"matches the source in **{int(qr['proposal_matches_source'])} of {int(qr['quarantined_rows'])}**",
+    ]
+    rec = r["source_reconciliation"].set_index("field")
+    k = r["kpi_impact"].set_index("version")
+    required += [
+        f"**{int(rec.loc['any field', 'mismatches_raw'])}** of the {int(prof['distinct_appointments']):,} de-duplicated rows",
+        f"({int(rec.loc['clinic_id', 'mismatches_raw'])} on clinic, {int(rec.loc['booked_date', 'mismatches_raw'])} on booked date, "
+        f"{int(rec.loc['visit_date', 'mismatches_raw'])} on visit date, {int(rec.loc['status', 'mismatches_raw'])} on status, "
+        f"{int(rec.loc['modality', 'mismatches_raw'])} on modality)",
+        f"**{int(rec.loc['any field', 'mismatches_after_cleaning'])}** of the "
+        f"{int(k.loc['cleaned extract', 'rows_used']):,} kept rows disagree, with "
+        f"**{int(rec.loc['any field', 'quarantined_rows'])}** quarantined",
+    ]
+    names = {
+        "raw extract": "Raw extract",
+        "cleaned extract": "Cleaned (quarantine excluded)",
+        "cleaned + lead-day repair": "Cleaned + lead-day repair",
+        "trusted source": "Trusted source",
+    }
+    for version, label in names.items():
+        row = k.loc[version]
+        required.append(
+            f"| {label} | {int(row['rows_used']):,} | {int(row['eligible_visits']):,} | {int(row['no_shows']):,} | "
+            f"{pct(row['no_show_rate_pct'])} | {int(row['completed_virtual']):,} | {pct(row['virtual_share_pct'])} | "
+            f"{int(row['rows_without_clinic'])} | {int(row['visit_months'])} |"
+        )
+    raw, src = k.loc["raw extract"], k.loc["trusted source"]
+    required += [
+        f"**{pct(src['no_show_rate_pct'])}** in every version",
+        f"overstates eligible visits by **{int(raw['eligible_visits']) - int(src['eligible_visits'])}** "
+        f"({int(raw['eligible_visits']):,} vs {int(src['eligible_visits']):,})",
+        f"leaves **{int(raw['rows_without_clinic'])}** visits with no clinic",
+        f"adds **{int(raw['visit_months']) - int(src['visit_months'])}** phantom months "
+        f"({int(raw['visit_months'])} instead of {int(src['visit_months'])})",
+    ]
+
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 005 README is missing numbers: {missing}"
+
+
+def test_day005_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY005 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day005_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY005 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 005 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 005 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 005 notebook has error outputs"

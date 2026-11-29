@@ -1,0 +1,7 @@
+field,mismatches_raw,mismatches_after_cleaning,quarantined_rows
+clinic_id,80,0,40
+booked_date,78,0,40
+visit_date,118,0,40
+status,58,0,40
+modality,59,0,40
+any field,309,0,40

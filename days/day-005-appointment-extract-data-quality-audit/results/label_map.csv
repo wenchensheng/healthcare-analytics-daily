@@ -1,0 +1,13 @@
+field,raw_label,standard_label,is_variant,extract_rows
+status,cancelled,cancelled,0,704
+status,CANCELED,cancelled,1,6
+status,completed,completed,0,6100
+status,Completed,completed,1,43
+status,no_show,no_show,0,1256
+status,NoShow,no_show,1,11
+modality,audio,audio,0,680
+modality,audio-only,audio,1,4
+modality,in_person,in_person,0,5828
+modality,In Person,in_person,1,48
+modality,video,video,0,1552
+modality,VIDEO,video,1,8

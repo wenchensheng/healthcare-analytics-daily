@@ -1,0 +1,5 @@
+version_order,version,rows_used,eligible_visits,no_shows,no_show_rate_pct,completed_in_person,completed_virtual,virtual_share_pct,rows_without_clinic,visit_months
+1,raw extract,8120,7356,1256,17.1,4246,1814,29.9,80,26
+2,cleaned extract,7960,7262,1239,17.1,4228,1795,29.8,0,24
+3,cleaned + lead-day repair,8000,7297,1246,17.1,4246,1805,29.8,0,24
+4,trusted source,8000,7297,1246,17.1,4246,1805,29.8,0,24

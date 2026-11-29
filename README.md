@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 004: Clinic outlier: which site's no-show rate stays above the network, month after month](days/day-004-clinic-no-show-outlier-z-score/)**.
+The latest entry is **[Day 005: Data-quality audit of an appointment extract: duplicates, null clinics, reversed dates, mixed labels](days/day-005-appointment-extract-data-quality-audit/)**.
 
 ## Days
 
@@ -14,6 +14,7 @@ The latest entry is **[Day 004: Clinic outlier: which site's no-show rate stays 
 | 002 | 2026-11-26 | Share of visits booked more than 14 days out, by clinic and modality | SQL CASE and joins, ROW_NUMBER percentiles, Python, Matplotlib | [day-002-long-lead-bookings-by-clinic-modality](days/day-002-long-lead-bookings-by-clinic-modality/) |
 | 003 | 2026-11-27 | No-show rate by lead-time band and payer | SQL CASE bands and joins, ROW_NUMBER, indirect standardization, Python, Matplotlib | [day-003-no-show-by-lead-time-and-payer](days/day-003-no-show-by-lead-time-and-payer/) |
 | 004 | 2026-11-28 | Clinic outlier: which site's no-show rate stays above the network, month after month | SQL window functions (SUM OVER, RANK, ROW_NUMBER gaps-and-islands), two-proportion z-scores, indirect standardization, Python, Matplotlib | [day-004-clinic-no-show-outlier-z-score](days/day-004-clinic-no-show-outlier-z-score/) |
+| 005 | 2026-11-29 | Data-quality audit of an appointment extract: duplicates, null clinics, reversed dates, mixed labels | SQL data-quality checks (ROW_NUMBER de-duplication, CASE label mapping, julianday cross-field checks), source reconciliation, pandas, Matplotlib | [day-005-appointment-extract-data-quality-audit](days/day-005-appointment-extract-data-quality-audit/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -69,7 +70,8 @@ healthcare-analytics-daily/
 │   ├── day-001-monthly-no-show-by-visit-type/
 │   ├── day-002-long-lead-bookings-by-clinic-modality/
 │   ├── day-003-no-show-by-lead-time-and-payer/
-│   └── day-004-clinic-no-show-outlier-z-score/
+│   ├── day-004-clinic-no-show-outlier-z-score/
+│   └── day-005-appointment-extract-data-quality-audit/
 ├── scripts/new_day.py
 └── tests/
 ```

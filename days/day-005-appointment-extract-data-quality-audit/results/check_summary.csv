@@ -1,0 +1,9 @@
+check_order,check_name,rows_flagged,pct_of_rows,action,rule
+1,duplicate_copy,120,1.5,drop,keep the first row per appointment_id
+2,null_clinic,80,1.0,repair,fill from the provider's home clinic
+3,reversed_dates,78,1.0,repair,swap booked_date and visit_date
+4,out_of_window_visit,41,0.5,quarantine,exclude if still outside the window after the swap
+5,nonstandard_status,60,0.7,repair,map to completed / no_show / cancelled
+6,nonstandard_modality,60,0.7,repair,map to in_person / video / audio
+7,lead_days_mismatch,118,1.5,flag only,cross-field check; catches date defects
+8,any_check_1_to_6,429,5.3,summary,rows failing at least one of checks 1-6

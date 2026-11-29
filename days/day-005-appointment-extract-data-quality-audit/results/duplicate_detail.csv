@@ -1,0 +1,3 @@
+duplicate_kind,appointment_ids,extract_rows,extra_rows,differ_on_clinic,differ_on_dates,differ_on_status,differ_on_modality
+identical copies,114,228,114,0,0,0,0
+copies disagree,6,12,6,0,2,2,2
