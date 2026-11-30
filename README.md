@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 005: Data-quality audit of an appointment extract: duplicates, null clinics, reversed dates, mixed labels](days/day-005-appointment-extract-data-quality-audit/)**.
+The latest entry is **[Day 006: Claim denial rate by payer and denial reason](days/day-006-claim-denial-rate-by-payer-and-reason/)**.
 
 ## Days
 
@@ -15,6 +15,7 @@ The latest entry is **[Day 005: Data-quality audit of an appointment extract: du
 | 003 | 2026-11-27 | No-show rate by lead-time band and payer | SQL CASE bands and joins, ROW_NUMBER, indirect standardization, Python, Matplotlib | [day-003-no-show-by-lead-time-and-payer](days/day-003-no-show-by-lead-time-and-payer/) |
 | 004 | 2026-11-28 | Clinic outlier: which site's no-show rate stays above the network, month after month | SQL window functions (SUM OVER, RANK, ROW_NUMBER gaps-and-islands), two-proportion z-scores, indirect standardization, Python, Matplotlib | [day-004-clinic-no-show-outlier-z-score](days/day-004-clinic-no-show-outlier-z-score/) |
 | 005 | 2026-11-29 | Data-quality audit of an appointment extract: duplicates, null clinics, reversed dates, mixed labels | SQL data-quality checks (ROW_NUMBER de-duplication, CASE label mapping, julianday cross-field checks), source reconciliation, pandas, Matplotlib | [day-005-appointment-extract-data-quality-audit](days/day-005-appointment-extract-data-quality-audit/) |
+| 006 | 2026-11-30 | Claim denial rate by payer and denial reason | SQL CASE rates, window shares (SUM OVER, RANK), MATERIALIZED CTE joins, indirect standardization, pandas cross-check, Matplotlib | [day-006-claim-denial-rate-by-payer-and-reason](days/day-006-claim-denial-rate-by-payer-and-reason/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -71,7 +72,8 @@ healthcare-analytics-daily/
 │   ├── day-002-long-lead-bookings-by-clinic-modality/
 │   ├── day-003-no-show-by-lead-time-and-payer/
 │   ├── day-004-clinic-no-show-outlier-z-score/
-│   └── day-005-appointment-extract-data-quality-audit/
+│   ├── day-005-appointment-extract-data-quality-audit/
+│   └── day-006-claim-denial-rate-by-payer-and-reason/
 ├── scripts/new_day.py
 └── tests/
 ```

@@ -1,0 +1,6 @@
+payer_name,adjudicated_claims,observed_denials,expected_denials,observed_to_expected,excess_denials
+Birch HMO,5989,930,530.2,1.75,400.0
+Self-pay,1781,244,158.5,1.54,86.0
+Medicaid,6092,619,540.6,1.15,78.0
+Summit PPO,12504,868,1108.0,0.78,-240.0
+Medicare FFS,11492,698,1021.8,0.68,-324.0

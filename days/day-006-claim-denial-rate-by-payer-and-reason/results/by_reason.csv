@@ -1,0 +1,7 @@
+denial_reason,owner_group,denied_claims,pct_of_denials,denials_per_1000_adjudicated,denied_billed_amount,pct_of_denied_dollars
+authorization,front end (access / registration),945,28.1,25.0,851674.0,31.8
+coding,mid cycle (documentation / coding),797,23.7,21.1,675526.0,25.2
+eligibility,front end (access / registration),605,18.0,16.0,382071.0,14.3
+medical_necessity,mid cycle (documentation / coding),463,13.8,12.2,294323.0,11.0
+duplicate,back end (billing / follow-up),279,8.3,7.4,252652.0,9.4
+timely_filing,back end (billing / follow-up),270,8.0,7.1,224171.0,8.4

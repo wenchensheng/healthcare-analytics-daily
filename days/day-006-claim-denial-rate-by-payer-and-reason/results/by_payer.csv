@@ -1,0 +1,6 @@
+payer_id,payer_name,payer_type,adjudicated_claims,denied_claims,denial_rate_pct,pct_of_adjudicated,pct_of_denials,denied_billed_amount,pct_of_denied_dollars,rate_rank
+BRCH,Birch HMO,commercial,5989,930,15.5,15.8,27.7,828520.0,30.9,1
+SELF,Self-pay,self_pay,1781,244,13.7,4.7,7.3,127460.0,4.8,2
+MCAID,Medicaid,medicaid,6092,619,10.2,16.1,18.4,508168.0,19.0,3
+SUMP,Summit PPO,commercial,12504,868,6.9,33.0,25.8,647063.0,24.1,4
+MEDCR,Medicare FFS,medicare,11492,698,6.1,30.4,20.8,569206.0,21.2,5

@@ -145,8 +145,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[2].startswith("- [x]"), "Day 003 should be checked off"
     assert items[3].startswith("- [x]"), "Day 004 should be checked off"
     assert items[4].startswith("- [x]"), "Day 005 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 25
-    assert "Days 001–005 are done" in text
+    assert items[5].startswith("- [x]"), "Day 006 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 24
+    assert "Days 001–006 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -802,3 +803,170 @@ def test_day005_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 005 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 005 notebook has error outputs"
+
+
+DAY006 = "day-006-claim-denial-rate-by-payer-and-reason"
+
+
+def test_day006_query_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY006
+    r = _result_map(day / "query.sql", db_path)
+
+    chk = r["claim_check"].iloc[0]
+    assert int(chk["claims"]) == 39998
+    assert int(chk["pending"]) == 2140
+    assert int(chk["paid"]) + int(chk["denied"]) + int(chk["pending"]) == int(chk["claims"])
+    for col in ("no_payer_match", "denied_without_reason", "reason_on_non_denied",
+                "denied_with_payment", "duplicate_claim_ids"):
+        assert int(chk[col]) == 0, col
+
+    ov = r["overall"].iloc[0]
+    assert int(ov["adjudicated_claims"]) == 37858
+    assert int(ov["denied_claims"]) == 3359
+    assert float(ov["denial_rate_pct"]) == 8.9
+    assert float(ov["denied_billed_amount"]) == 2680417
+    assert float(ov["denied_dollar_pct"]) == 7.0
+
+    yr = r["by_year"].set_index("year")["denial_rate_pct"].astype(float)
+    assert yr.loc["2024"] == 8.8 and yr.loc["2025"] == 9.0
+    ct = r["by_claim_type"].set_index("claim_type")
+    assert int(ct["denied_claims"].sum()) == 3359
+    assert float(ct.loc["professional", "denial_rate_pct"]) == 9.0
+    assert float(ct.loc["hospital", "denial_rate_pct"]) == 6.9
+
+    bp = r["by_payer"].set_index("payer_name")
+    assert int(bp["adjudicated_claims"].sum()) == 37858
+    assert int(bp["denied_claims"].sum()) == 3359
+    assert bp.index[0] == "Birch HMO" and bp.index[-1] == "Medicare FFS"
+    rates = bp["denial_rate_pct"].astype(float)
+    assert rates.loc["Birch HMO"] == 15.5
+    assert rates.loc["Self-pay"] == 13.7
+    assert rates.loc["Medicaid"] == 10.2
+    assert rates.loc["Summit PPO"] == 6.9
+    assert rates.loc["Medicare FFS"] == 6.1
+    assert float(bp.loc["Birch HMO", "pct_of_denials"]) == 27.7
+
+    br = r["by_reason"].set_index("denial_reason")
+    assert int(br["denied_claims"].sum()) == 3359
+    assert br.index[0] == "authorization"
+    assert float(br.loc["authorization", "pct_of_denials"]) == 28.1
+    og = r["by_owner_group"].set_index("owner_group")
+    assert float(og.loc["front end (access / registration)", "pct_of_denials"]) == 46.1
+
+    pr = r["payer_by_reason"]
+    assert int(pr["denied_claims"].sum()) == 3359
+    top = pr.sort_values("denied_claims", ascending=False).groupby("payer_name").head(1)
+    assert (top["denial_reason"] == "authorization").all(), "authorization should lead at every payer"
+    assert float(r["reason_share_spread"]["spread_pts"].astype(float).max()) == 3.2
+
+    bm = r["by_modality"].set_index("modality")["denial_rate_pct"].astype(float)
+    assert bm.loc["audio"] == 14.2 and bm.loc["in_person"] == 8.5 and bm.loc["video"] == 8.3
+
+    oe = r["payer_observed_vs_expected"].set_index("payer_name")
+    assert int(oe["observed_denials"].sum()) == 3359
+    assert abs(float(oe["expected_denials"].sum()) - 3359) < 1.0
+    assert float(oe.loc["Birch HMO", "observed_to_expected"]) == 1.75
+    assert int(oe.loc["Birch HMO", "excess_denials"]) == 400
+
+
+def test_day006_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY006
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def usd(v) -> str:
+        return f"${float(v):,.0f}"
+
+    chk = r["claim_check"].iloc[0]
+    ov = r["overall"].iloc[0]
+    yr = r["by_year"].set_index("year")
+    ct = r["by_claim_type"].set_index("claim_type")
+    required = [
+        f"**{int(chk['claims']):,}** claims with service dates from {chk['min_service_date']} to {chk['max_service_date']}",
+        f"**{int(chk['pending']):,}** pending claims are excluded, leaving **{int(ov['adjudicated_claims']):,}** adjudicated",
+        f"denies {pct(ov['denial_rate_pct'])} of adjudicated claims: {int(ov['denied_claims']):,} denials, "
+        f"{usd(ov['denied_billed_amount'])} billed ({pct(ov['denied_dollar_pct'])} of billed dollars)",
+        f"(**{pct(yr.loc['2024', 'denial_rate_pct'])}** in 2024, **{pct(yr.loc['2025', 'denial_rate_pct'])}** in 2025)",
+        f"Professional claims are denied at **{pct(ct.loc['professional', 'denial_rate_pct'])}** and hospital claims at "
+        f"**{pct(ct.loc['hospital', 'denial_rate_pct'])}**",
+        f"**{usd(ct.loc['hospital', 'denied_billed_amount'])}** of the denied dollars",
+    ]
+    bp = r["by_payer"].set_index("payer_name")
+    oe = r["payer_observed_vs_expected"].set_index("payer_name")
+    for name, row in bp.iterrows():
+        required.append(
+            f"| {name} | {int(row['adjudicated_claims']):,} | {int(row['denied_claims']):,} | {pct(row['denial_rate_pct'])} | "
+            f"{pct(row['pct_of_adjudicated'])} | {pct(row['pct_of_denials'])} | {usd(row['denied_billed_amount'])} | "
+            f"{float(oe.loc[name, 'observed_to_expected']):.2f} |"
+        )
+    b, m = bp.loc["Birch HMO"], bp.loc["Medicare FFS"]
+    ratio = (int(b["denied_claims"]) / int(b["adjudicated_claims"])) / (int(m["denied_claims"]) / int(m["adjudicated_claims"]))
+    required += [
+        f"denies **{ratio:.1f}×** as often as Medicare FFS and sends **{pct(b['pct_of_denials'])}** of all denials from "
+        f"**{pct(b['pct_of_adjudicated'])}** of claims",
+        f"predicts {float(oe.loc['Birch HMO', 'expected_denials']):.1f} denials; it had "
+        f"{int(oe.loc['Birch HMO', 'observed_denials'])}, about **{int(oe.loc['Birch HMO', 'excess_denials'])}** excess",
+    ]
+    owner_short = {"front end (access / registration)": "front end", "mid cycle (documentation / coding)": "mid cycle",
+                   "back end (billing / follow-up)": "back end"}
+    for name, row in r["by_reason"].set_index("denial_reason").iterrows():
+        required.append(
+            f"| {name} | {owner_short[row['owner_group']]} | {int(row['denied_claims'])} | {pct(row['pct_of_denials'])} | "
+            f"{float(row['denials_per_1000_adjudicated']):.1f} | {usd(row['denied_billed_amount'])} |"
+        )
+    og = r["by_owner_group"].set_index("owner_group")
+    fe, mc, be = (og.loc[k] for k in owner_short)
+    required += [
+        f"are **{pct(fe['pct_of_denials'])}** of denials and **{pct(fe['pct_of_denied_dollars'])}** of denied dollars; "
+        f"mid cycle is **{pct(mc['pct_of_denials'])}** and back end **{pct(be['pct_of_denials'])}**",
+        f"Authorization and eligibility are {pct(fe['pct_of_denials'])} of denials",
+    ]
+    sp = r["reason_share_spread"].set_index("denial_reason")
+    pr = r["payer_by_reason"].set_index(["payer_name", "denial_reason"])["denials_per_1000_adjudicated"]
+    required += [
+        f"varies by more than **{float(sp['spread_pts'].max()):.1f} points**",
+        f"(authorization runs from {pct(sp.loc['authorization', 'min_pct_of_payer_denials'])} to "
+        f"{pct(sp.loc['authorization', 'max_pct_of_payer_denials'])})",
+        f"**{float(pr.loc[('Birch HMO', 'authorization')]):.1f}** authorization denials per 1,000 claims vs "
+        f"**{float(pr.loc[('Medicare FFS', 'authorization')]):.1f}** at Medicare FFS",
+        f"**{float(pr.loc[('Birch HMO', 'coding')]):.1f}** coding denials vs **{float(pr.loc[('Medicare FFS', 'coding')]):.1f}**",
+        f"denies {pct(b['denial_rate_pct'])} of claims with the same reason mix",
+        f"about {int(oe.loc['Birch HMO', 'excess_denials'])} more denials",
+    ]
+    bm = r["by_modality"].set_index("modality")["denial_rate_pct"]
+    pm = r["payer_by_modality"].set_index(["payer_name", "modality"])["denial_rate_pct"]
+    required += [
+        f"Audio-only visits are denied at **{pct(bm.loc['audio'])}**, against **{pct(bm.loc['in_person'])}** in person and "
+        f"**{pct(bm.loc['video'])}** for video",
+        f"at Birch HMO audio-only reaches **{pct(pm.loc[('Birch HMO', 'audio')])}**",
+        f"Audio-only claims are denied at {pct(bm.loc['audio'])} vs {pct(bm.loc['in_person'])} in person",
+    ]
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 006 README is missing numbers: {missing}"
+
+
+def test_day006_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY006 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day006_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY006 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 006 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 006 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 006 notebook has error outputs"

@@ -1,0 +1,2 @@
+claims,paid,denied,pending,no_payer_match,denied_without_reason,reason_on_non_denied,denied_with_payment,duplicate_claim_ids,min_service_date,max_service_date
+39998,34499,3359,2140,0,0,0,0,0,2024-01-01,2025-12-31

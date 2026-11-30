@@ -1,0 +1,16 @@
+payer_name,modality,adjudicated_claims,denied_claims,denial_rate_pct
+Birch HMO,audio,507,100,19.7
+Birch HMO,in_person,3895,609,15.6
+Birch HMO,video,1171,166,14.2
+Medicaid,audio,547,77,14.1
+Medicaid,in_person,3957,400,10.1
+Medicaid,video,1126,105,9.3
+Medicare FFS,audio,1042,115,11.0
+Medicare FFS,in_person,7557,430,5.7
+Medicare FFS,video,2106,116,5.5
+Self-pay,audio,164,34,20.7
+Self-pay,in_person,1150,146,12.7
+Self-pay,video,348,55,15.8
+Summit PPO,audio,1067,145,13.6
+Summit PPO,in_person,8164,527,6.5
+Summit PPO,video,2437,153,6.3

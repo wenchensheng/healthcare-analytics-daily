@@ -1,0 +1,31 @@
+payer_name,denial_reason,denied_claims,adjudicated_claims,denials_per_1000_adjudicated,pct_of_payer_denials
+Birch HMO,authorization,253,5989,42.2,27.2
+Birch HMO,coding,221,5989,36.9,23.8
+Birch HMO,eligibility,174,5989,29.1,18.7
+Birch HMO,medical_necessity,141,5989,23.5,15.2
+Birch HMO,duplicate,75,5989,12.5,8.1
+Birch HMO,timely_filing,66,5989,11.0,7.1
+Medicaid,authorization,164,6092,26.9,26.5
+Medicaid,coding,150,6092,24.6,24.2
+Medicaid,eligibility,106,6092,17.4,17.1
+Medicaid,medical_necessity,96,6092,15.8,15.5
+Medicaid,timely_filing,52,6092,8.5,8.4
+Medicaid,duplicate,51,6092,8.4,8.2
+Medicare FFS,authorization,204,11492,17.8,29.2
+Medicare FFS,coding,168,11492,14.6,24.1
+Medicare FFS,eligibility,116,11492,10.1,16.6
+Medicare FFS,medical_necessity,87,11492,7.6,12.5
+Medicare FFS,timely_filing,62,11492,5.4,8.9
+Medicare FFS,duplicate,61,11492,5.3,8.7
+Self-pay,authorization,70,1781,39.3,28.7
+Self-pay,coding,59,1781,33.1,24.2
+Self-pay,eligibility,48,1781,27.0,19.7
+Self-pay,medical_necessity,30,1781,16.8,12.3
+Self-pay,duplicate,20,1781,11.2,8.2
+Self-pay,timely_filing,17,1781,9.5,7.0
+Summit PPO,authorization,254,12504,20.3,29.3
+Summit PPO,coding,199,12504,15.9,22.9
+Summit PPO,eligibility,161,12504,12.9,18.5
+Summit PPO,medical_necessity,109,12504,8.7,12.6
+Summit PPO,timely_filing,73,12504,5.8,8.4
+Summit PPO,duplicate,72,12504,5.8,8.3
