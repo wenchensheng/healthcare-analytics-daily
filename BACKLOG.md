@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. Days 001–006 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Thirty concrete day topics. Days 001–007 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -10,7 +10,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 004.** Clinic outlier: which site's no-show rate stays above the network, month after month (z-score / window functions). Data: synthetic `fact_appointment`.
 - [x] **Day 005.** Data-quality audit of an appointment extract: duplicates, null clinics, reversed dates, mixed labels. Data: synthetic `raw_appointment_extract`.
 - [x] **Day 006.** Claim denial rate by payer and denial reason. Data: synthetic `fact_claim`, `dim_payer`.
-- [ ] **Day 007.** Accounts receivable aging: share of unpaid balances older than 120 days. Data: synthetic `fact_claim`.
+- [x] **Day 007.** Accounts receivable aging: share of unpaid balances older than 120 days. Data: synthetic `fact_claim`.
 - [ ] **Day 008.** 30-day all-cause readmission rate by principal condition (computed from stay dates, not a pre-flag). Data: synthetic `fact_inpatient_stay`.
 - [ ] **Day 009.** Heart-failure readmissions: observed rate vs a simple age-band expected rate. Data: synthetic `fact_inpatient_stay`, `dim_patient`.
 - [ ] **Day 010.** ED door-to-provider time and left-without-being-seen rate by hour of day. Data: synthetic `fact_ed_visit`.

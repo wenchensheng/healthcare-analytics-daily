@@ -1,0 +1,2 @@
+claims,open_claims,paid_claims,paid_with_age,open_with_payment,open_without_age,age_mismatch,bad_billed_amount,min_service_date,max_service_date,as_of_date
+39998,5499,34499,0,0,0,0,0,2024-01-01,2025-12-31,2025-12-31

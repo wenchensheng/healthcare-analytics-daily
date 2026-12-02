@@ -1,0 +1,6 @@
+payer_name,open_claims,open_balance,balance_over_120,pct_balance_over_120,pending_pct_over_120,denied_pct_over_120,pct_of_all_over_120,rank_pct_over_120
+Medicaid,1088,1072737.0,897097.0,83.6,86.6,80.3,21.9,1
+Birch HMO,1414,1497693.0,1219722.0,81.4,79.0,83.4,29.8,2
+Summit PPO,1421,1467331.0,1061346.0,72.3,66.0,80.4,26.0,3
+Self-pay,376,235116.0,165383.0,70.3,73.8,67.4,4.0,4
+Medicare FFS,1200,1097129.0,744517.0,67.9,54.5,80.3,18.2,5

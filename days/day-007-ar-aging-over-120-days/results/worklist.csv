@@ -1,0 +1,5 @@
+queue,open_claims,open_balance,pct_of_open_balance
+1 current (0-120 days),1193,1281941.0,23.9
+2 pending over 120 days: payer follow-up,1503,1926143.0,35.9
+3 denied 121-365 days: appeal or correct now,1148,891964.0,16.6
+4 denied over 365 days: likely write-off review,1655,1269958.0,23.6

@@ -1,0 +1,6 @@
+payer_name,pending_claims,pending_over_120,pct_pending_claims_over_120,pending_balance_over_120
+Medicaid,469,377,80.4,488958.0
+Birch HMO,484,389,80.4,528890.0
+Self-pay,132,102,77.3,79428.0
+Medicare FFS,502,309,61.6,287705.0
+Summit PPO,553,326,59.0,541162.0

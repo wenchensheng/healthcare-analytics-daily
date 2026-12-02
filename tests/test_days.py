@@ -146,8 +146,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[3].startswith("- [x]"), "Day 004 should be checked off"
     assert items[4].startswith("- [x]"), "Day 005 should be checked off"
     assert items[5].startswith("- [x]"), "Day 006 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 24
-    assert "Days 001–006 are done" in text
+    assert items[6].startswith("- [x]"), "Day 007 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 23
+    assert "Days 001–007 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -970,3 +971,161 @@ def test_day006_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 006 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 006 notebook has error outputs"
+
+
+DAY007 = "day-007-ar-aging-over-120-days"
+
+
+def test_day007_query_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY007
+    r = _result_map(day / "query.sql", db_path)
+
+    chk = r["claim_check"].iloc[0]
+    assert int(chk["claims"]) == 39998
+    assert int(chk["open_claims"]) == 5499
+    assert int(chk["open_claims"]) + int(chk["paid_claims"]) == int(chk["claims"])
+    for col in ("paid_with_age", "open_with_payment", "open_without_age", "age_mismatch", "bad_billed_amount"):
+        assert int(chk[col]) == 0, col
+
+    ov = r["overall"].iloc[0]
+    assert int(ov["open_claims"]) == 5499
+    assert float(ov["open_balance"]) == 5370006
+    assert float(ov["balance_over_120"]) == 4088065
+    assert float(ov["pct_balance_over_120"]) == 76.1
+    assert float(ov["pct_balance_over_365"]) == 44.8
+
+    bk = r["by_bucket"]
+    assert list(bk["age_bucket"]) == ["0-30", "31-60", "61-90", "91-120", "121-365", "over 365"]
+    assert int(bk["open_claims"].sum()) == 5499
+    assert abs(float(bk["open_balance"].sum()) - 5370006) <= 3
+    assert float(bk["cumulative_pct"].iloc[-1]) == 100.0
+    assert round(100 - float(bk.loc[bk["age_bucket"] == "91-120", "cumulative_pct"].iloc[0]), 1) == 76.1
+
+    st = r["by_status"].set_index("claim_status")
+    assert int(st["open_claims"].sum()) == 5499
+    assert float(st.loc["pending", "pct_balance_over_120"]) == 71.6
+    assert float(st.loc["denied", "pct_balance_over_120"]) == 80.7
+    assert abs(float(st["balance_over_120"].sum()) - 4088065) <= 1
+
+    bp = r["by_payer"].set_index("payer_name")
+    assert int(bp["open_claims"].sum()) == 5499
+    assert bp.index[0] == "Medicaid" and bp.index[-1] == "Medicare FFS"
+    assert float(bp.loc["Medicaid", "pct_balance_over_120"]) == 83.6
+    assert float(bp.loc["Birch HMO", "pct_of_all_over_120"]) == 29.8
+
+    ps = r["pending_stuck_by_payer"].set_index("payer_name")
+    assert int(ps["pending_claims"].sum()) == int(st.loc["pending", "open_claims"])
+    assert float(ps.loc["Medicaid", "pct_pending_claims_over_120"]) == 80.4
+
+    wl = r["worklist"]
+    assert int(wl["open_claims"].sum()) == 5499
+    assert abs(float(wl["pct_of_open_balance"].sum()) - 100.0) < 0.2
+    assert int(r["by_clinic"]["open_claims"].sum()) == 5499
+
+
+def test_day007_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY007
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def usd(v) -> str:
+        return f"${float(v):,.0f}"
+
+    chk = r["claim_check"].iloc[0]
+    ov = r["overall"].iloc[0]
+    required = [
+        f"**{int(chk['claims']):,}** claims with service dates from {chk['min_service_date']} to {chk['max_service_date']}; "
+        f"**{int(chk['open_claims']):,}** are open",
+        f"**{pct(ov['pct_balance_over_120'])} of open AR dollars are older than 120 days: "
+        f"{usd(ov['balance_over_120'])} of {usd(ov['open_balance'])}.**",
+        f"{int(ov['claims_over_120']):,} of {int(ov['open_claims']):,} claims (**{pct(ov['pct_claims_over_120'])}**)",
+        f"**{pct(ov['pct_balance_over_365'])}** of the dollars are more than a year old",
+        f"**{int(ov['dollar_weighted_age_days'])} days**",
+        f"Open AR is **{pct(ov['open_pct_of_all_billed'])}** of everything billed",
+    ]
+    for _, row in r["by_bucket"].iterrows():
+        required.append(
+            f"| {row['age_bucket']} | {int(row['open_claims']):,} | {usd(row['open_balance'])} | {usd(row['pending_balance'])} | "
+            f"{usd(row['denied_balance'])} | {pct(row['pct_of_open_balance'])} | {pct(row['cumulative_pct'])} |"
+        )
+    st = r["by_status"].set_index("claim_status")
+    ct = r["by_claim_type"].set_index("claim_type")
+    required += [
+        f"Pending claims are **{pct(st.loc['pending', 'pct_of_open_balance'])}** of open AR and "
+        f"**{pct(st.loc['pending', 'pct_balance_over_120'])}** of their dollars are past 120 days "
+        f"({usd(st.loc['pending', 'balance_over_120'])})",
+        f"Denied claims are **{pct(st.loc['denied', 'pct_of_open_balance'])}** of open AR and "
+        f"**{pct(st.loc['denied', 'pct_balance_over_120'])}** of their dollars are past 120 days "
+        f"({usd(st.loc['denied', 'balance_over_120'])})",
+        f"unworked denials are **{pct(st.loc['denied', 'pct_of_all_over_120'])}** of everything over 120 days",
+        f"Hospital claims are **{pct(ct.loc['hospital', 'pct_of_open_balance'])}** of open dollars "
+        f"(**{pct(ct.loc['hospital', 'pct_balance_over_120'])}** over 120 days)",
+        f"(**{pct(ct.loc['professional', 'pct_balance_over_120'])}**)",
+    ]
+    for name, row in r["by_payer"].set_index("payer_name").iterrows():
+        required.append(
+            f"| {name} | {int(row['open_claims']):,} | {usd(row['open_balance'])} | {usd(row['balance_over_120'])} | "
+            f"{pct(row['pct_balance_over_120'])} | {pct(row['pending_pct_over_120'])} | {pct(row['denied_pct_over_120'])} | "
+            f"{pct(row['pct_of_all_over_120'])} |"
+        )
+    ps = r["pending_stuck_by_payer"].set_index("payer_name")["pct_pending_claims_over_120"]
+    bp = r["by_payer"].set_index("payer_name")
+    required += [
+        f"at Medicaid and Birch HMO **{pct(ps.loc['Medicaid'])}** of pending claims",
+        f"against **{pct(ps.loc['Medicare FFS'])}** at Medicare FFS and **{pct(ps.loc['Summit PPO'])}** at Summit PPO",
+        f"Birch HMO alone holds **{pct(bp.loc['Birch HMO', 'pct_of_all_over_120'])}** of the over-120 dollars",
+        f"{pct(ps.loc['Birch HMO'])} of their pending claims have no decision after 120 days",
+    ]
+    assert ps.loc["Medicaid"] == ps.loc["Birch HMO"]
+    clin = r["by_clinic"].set_index("clinic_name")
+    pc = clin[clin["site_type"] == "primary_care"]["pct_balance_over_120"].astype(float)
+    required += [
+        f"run from **{pct(pc.min())}** ({pc.idxmin()}) to **{pct(pc.max())}** ({pc.idxmax()})",
+        f"Ridgeline Community Hospital is **{pct(clin.loc['Ridgeline Community Hospital', 'pct_balance_over_120'])}**",
+    ]
+    labels = {
+        "1 current (0-120 days)": "Current (0–120 days)",
+        "2 pending over 120 days: payer follow-up": "Pending over 120 days: payer follow-up",
+        "3 denied 121-365 days: appeal or correct now": "Denied 121–365 days: appeal or correct now",
+        "4 denied over 365 days: likely write-off review": "Denied over 365 days: likely write-off review",
+    }
+    wl = r["worklist"].set_index("queue")
+    for key, label in labels.items():
+        row = wl.loc[key]
+        required.append(
+            f"| {label} | {int(row['open_claims']):,} | {usd(row['open_balance'])} | {pct(row['pct_of_open_balance'])} |"
+        )
+    required += [
+        f"{usd(wl.loc['3 denied 121-365 days: appeal or correct now', 'open_balance'])} in denials is 121–365 days old",
+        f"those {usd(wl.loc['2 pending over 120 days: payer follow-up', 'open_balance'])} pending dollars",
+        f"{usd(wl.loc['4 denied over 365 days: likely write-off review', 'open_balance'])} in denials older than a year",
+    ]
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 007 README is missing numbers: {missing}"
+
+
+def test_day007_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY007 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day007_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY007 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 007 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 007 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 007 notebook has error outputs"
