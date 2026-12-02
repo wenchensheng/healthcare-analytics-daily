@@ -147,8 +147,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[4].startswith("- [x]"), "Day 005 should be checked off"
     assert items[5].startswith("- [x]"), "Day 006 should be checked off"
     assert items[6].startswith("- [x]"), "Day 007 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 23
-    assert "Days 001–007 are done" in text
+    assert items[7].startswith("- [x]"), "Day 008 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 22
+    assert "Days 001–008 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -1129,3 +1130,165 @@ def test_day007_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 007 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 007 notebook has error outputs"
+
+
+DAY008 = "day-008-readmission-30-day-by-condition"
+
+
+def test_day008_query_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY008
+    r = _result_map(day / "query.sql", db_path)
+
+    chk = r["stay_check"].iloc[0]
+    assert int(chk["stays"]) == 2806
+    assert int(chk["patients"]) == 2014
+    for col in ("duplicate_stay_ids", "discharge_before_admit", "los_mismatch"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["overlapping_stays"]) == 6
+    assert int(chk["index_stays"]) == 2511
+    assert int(chk["stays"]) == (
+        int(chk["index_stays"]) + int(chk["expired"]) + int(chk["transferred_out"]) + int(chk["follow_up_incomplete"])
+    )
+
+    ov = r["overall"].iloc[0]
+    assert int(ov["index_stays"]) == 2511
+    assert int(ov["readmitted_stays"]) == 351
+    assert float(ov["readmit_rate_pct"]) == 14.0
+    assert float(ov["pct_within_7_days"]) == 17.4
+
+    bc = r["by_condition"].set_index("principal_condition")
+    assert int(bc["index_stays"].sum()) == 2511
+    assert int(bc["readmitted_stays"].sum()) == 351
+    assert bc.index[0] == "heart_failure" and bc.index[-1] == "joint_replacement"
+    assert float(bc.loc["heart_failure", "readmit_rate_pct"]) == 21.2
+    assert float(bc.loc["heart_failure", "gap_vs_all_pp"]) == 7.2
+    assert float(bc.loc["joint_replacement", "readmit_rate_pct"]) == 4.5
+    assert abs(float(bc["pct_of_all_readmits"].sum()) - 100.0) < 0.2
+    assert list(bc["rate_rank"]) == list(range(1, 8))
+
+    disp = r["by_disposition"]
+    assert int(disp["index_stays"].sum()) == 2511
+    assert int(disp["readmitted_stays"].sum()) == 351
+
+    bands = r["days_to_readmit"]
+    assert list(bands["days_band"]) == ["0-7", "8-14", "15-21", "22-30"]
+    assert int(bands["readmitted_stays"].sum()) == 351
+    assert float(bands["cumulative_pct"].iloc[-1]) == 100.0
+    assert float(bands["cumulative_pct"].iloc[1]) == float(ov["pct_within_14_days"])
+
+    fv = r["flag_vs_dates"].iloc[0]
+    assert int(fv["from_dates_and_flagged"]) + int(fv["from_dates_not_flagged"]) == int(fv["readmission_stays_from_dates"])
+    assert int(fv["from_dates_and_flagged"]) + int(fv["flagged_not_from_dates"]) == int(fv["flagged_non_index_rows"])
+    assert int(fv["from_dates_not_flagged"]) == 52
+
+
+def test_day008_readmissions_match_pandas(repo_root: Path, db_path: Path) -> None:
+    """Independent recomputation of the date-window logic from raw stay rows."""
+    import sqlite3
+
+    r = _result_map(repo_root / "days" / DAY008 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        stays = pd.read_sql(
+            "SELECT * FROM fact_inpatient_stay", conn, parse_dates=["admission_date", "discharge_date"]
+        )
+    idx = stays[~stays["discharge_disposition"].isin(["expired", "transfer"]) & (stays["discharge_date"] <= "2025-12-01")]
+    pairs = idx.merge(stays, on="patient_id", suffixes=("", "_r"))
+    pairs = pairs[pairs["stay_id"] != pairs["stay_id_r"]]
+    gap = (pairs["admission_date_r"] - pairs["discharge_date"]).dt.days
+    pairs = pairs[(gap >= 0) & (gap <= 30)]
+    got = idx.assign(readmitted=idx["stay_id"].isin(pairs["stay_id"])).groupby("principal_condition")["readmitted"].sum()
+    expected = r["by_condition"].set_index("principal_condition")["readmitted_stays"]
+    assert (got.sort_index() == expected.sort_index()).all()
+
+
+def test_day008_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY008
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    chk = r["stay_check"].iloc[0]
+    ov = r["overall"].iloc[0]
+    required = [
+        f"**{int(chk['stays']):,}** stays for **{int(chk['patients']):,}** patients, admissions from "
+        f"{chk['min_admission_date']} to {chk['max_discharge_date']}",
+        f"**{int(chk['overlapping_stays'])}** stays overlap",
+        f"{int(chk['expired'])} deaths, {int(chk['transferred_out'])} transfers out, and "
+        f"{int(chk['follow_up_incomplete'])} discharges after 2025-12-01",
+        f"**{int(chk['index_stays']):,}** index stays remain",
+        f"**{pct(ov['readmit_rate_pct'])} of index stays were readmitted within 30 days: "
+        f"{int(ov['readmitted_stays']):,} of {int(ov['index_stays']):,}.**",
+        f"**{float(ov['avg_days_to_readmit']):.1f}** days after discharge",
+        f"**{pct(ov['pct_within_7_days'])}** of readmissions happen in the first week and "
+        f"**{pct(ov['pct_within_14_days'])}** within two weeks",
+    ]
+    labels = {
+        "heart_failure": "Heart failure", "copd": "COPD", "sepsis": "Sepsis", "pneumonia": "Pneumonia",
+        "other_medical": "Other medical", "other_surgical": "Other surgical", "joint_replacement": "Joint replacement",
+    }
+    bc = r["by_condition"].set_index("principal_condition")
+    for key, row in bc.iterrows():
+        required.append(
+            f"| {labels[key]} | {int(row['index_stays']):,} | {int(row['readmitted_stays']):,} | {pct(row['readmit_rate_pct'])} | "
+            f"{float(row['gap_vs_all_pp']):+.1f} pp | {pct(row['pct_of_all_readmits'])} | {pct(row['same_condition_pct'])} |"
+        )
+    hf, copd = bc.loc["heart_failure"], bc.loc["copd"]
+    top2_index_share = 100 * (int(hf["index_stays"]) + int(copd["index_stays"])) / int(ov["index_stays"])
+    top2_readmit_share = 100 * (int(hf["readmitted_stays"]) + int(copd["readmitted_stays"])) / int(ov["readmitted_stays"])
+    required += [
+        f"**Heart failure leads at {pct(hf['readmit_rate_pct'])}, {float(hf['gap_vs_all_pp']):.1f} points above the hospital.**",
+        f"**{top2_index_share:.1f}%** of index stays but **{top2_readmit_share:.1f}%** of readmissions",
+        f"{pct(hf['same_condition_pct'])} of heart-failure readmissions come back as heart failure",
+        f"joint replacement at **{pct(bc.loc['joint_replacement', 'readmit_rate_pct'])}** and other surgical at "
+        f"**{pct(bc.loc['other_surgical', 'readmit_rate_pct'])}**",
+        f"but {top2_readmit_share:.1f}% of 30-day returns",
+    ]
+    disp = r["by_disposition"].set_index("discharge_disposition")["readmit_rate_pct"]
+    required.append(
+        f"Home {pct(disp.loc['home'])}, home with services {pct(disp.loc['home_with_services'])}, "
+        f"skilled nursing {pct(disp.loc['snf'])}"
+    )
+    bands = r["days_to_readmit"]
+    for _, row in bands.iterrows():
+        required.append(
+            f"| {row['days_band']} | {int(row['readmitted_stays'])} | {pct(row['pct_of_readmits'])} | {pct(row['cumulative_pct'])} |"
+        )
+    required += [
+        f"Only {pct(bands['pct_of_readmits'].iloc[0])} of returns happen in days 0–7; "
+        f"{pct(bands['pct_of_readmits'].iloc[-1])} come in days 22–30",
+    ]
+    fv = r["flag_vs_dates"].iloc[0]
+    required += [
+        f"The generator marks {int(fv['flagged_non_index_rows'])} rows",
+        f"The date logic finds **{int(fv['readmission_stays_from_dates'])}** readmission stays: "
+        f"{int(fv['from_dates_and_flagged'])} of them carry that marker, **{int(fv['from_dates_not_flagged'])}** do not",
+        f"**{int(fv['flagged_not_from_dates'])}** marked rows are excluded",
+    ]
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 008 README is missing numbers: {missing}"
+
+
+def test_day008_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY008 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day008_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY008 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 008 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 008 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 008 notebook has error outputs"

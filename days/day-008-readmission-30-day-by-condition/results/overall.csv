@@ -1,0 +1,2 @@
+index_stays,index_patients,readmitted_stays,readmit_rate_pct,avg_days_to_readmit,pct_within_7_days,pct_within_14_days
+2511,1846,351,14.0,16.8,17.4,40.7

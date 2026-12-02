@@ -1,0 +1,2 @@
+stays,patients,duplicate_stay_ids,discharge_before_admit,los_mismatch,overlapping_stays,expired,transferred_out,follow_up_incomplete,index_stays,min_admission_date,max_discharge_date
+2806,2014,0,0,0,6,72,131,92,2511,2024-01-01,2025-12-31

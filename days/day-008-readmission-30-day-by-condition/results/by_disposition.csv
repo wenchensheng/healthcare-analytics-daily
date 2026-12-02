@@ -1,0 +1,4 @@
+discharge_disposition,index_stays,readmitted_stays,readmit_rate_pct
+home,1684,241,14.3
+home_with_services,487,66,13.6
+snf,340,44,12.9

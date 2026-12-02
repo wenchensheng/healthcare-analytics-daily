@@ -1,0 +1,8 @@
+principal_condition,index_stays,readmitted_stays,readmit_rate_pct,gap_vs_all_pp,pct_of_all_readmits,same_condition_pct,avg_days_to_readmit,avg_index_los_days,rate_rank
+heart_failure,449,95,21.2,7.2,27.1,68.4,15.4,4.4,1
+copd,325,61,18.8,4.8,17.4,55.7,17.3,3.8,2
+sepsis,199,32,16.1,2.1,9.1,56.3,17.4,5.7,3
+pneumonia,294,41,13.9,0.0,11.7,70.7,18.1,3.8,4
+other_medical,663,84,12.7,-1.3,23.9,72.6,18.2,3.3,5
+other_surgical,360,28,7.8,-6.2,8.0,60.7,13.9,4.0,6
+joint_replacement,221,10,4.5,-9.5,2.8,40.0,16.4,3.2,7
