@@ -148,8 +148,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[5].startswith("- [x]"), "Day 006 should be checked off"
     assert items[6].startswith("- [x]"), "Day 007 should be checked off"
     assert items[7].startswith("- [x]"), "Day 008 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 22
-    assert "Days 001–008 are done" in text
+    assert items[8].startswith("- [x]"), "Day 009 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 21
+    assert "Days 001–009 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -1292,3 +1293,162 @@ def test_day008_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 008 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 008 notebook has error outputs"
+
+
+DAY009 = "day-009-heart-failure-readmission-observed-vs-expected"
+
+
+def _byar(o: int, e: float, z: float = 1.96) -> tuple[float, float]:
+    import math
+
+    lo = o * (1 - 1 / (9 * o) - z / (3 * math.sqrt(o))) ** 3 / e
+    hi = (o + 1) * (1 - 1 / (9 * (o + 1)) + z / (3 * math.sqrt(o + 1))) ** 3 / e
+    return lo, hi
+
+
+def test_day009_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY009 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["index_stays"]) == 2511
+    assert int(chk["stays_without_patient_row"]) == 0
+    assert int(chk["stays_without_age_band"]) == 0
+    assert int(chk["hf_index_stays"]) == 449
+    assert int(chk["hf_stays_without_chronic_flag"]) == 342
+
+    ab = r["age_band_rates"]
+    assert list(ab["age_band"]) == ["0-17", "18-34", "35-49", "50-64", "65-74", "75+"]
+    assert int(ab["hf_stays"].sum()) == 449
+    assert int(ab["ref_stays"].sum()) + 449 == 2511
+    assert (ab["hf_rate_pct"] > ab["ref_rate_pct"]).all()
+
+    s = r["hf_summary"].iloc[0]
+    assert int(s["observed_readmits"]) == 95
+    assert float(s["observed_rate_pct"]) == 21.2
+    assert float(s["expected_readmits"]) == 55.8
+    assert float(s["expected_rate_pct"]) == 12.4
+    assert float(s["oe_ratio"]) == 1.70
+    assert float(s["all_condition_rate_pct"]) == 14.0
+    assert abs(float(ab["hf_expected_readmits"].sum()) - float(s["expected_readmits"])) < 0.1
+    assert int(ab["hf_readmits"].sum()) == int(s["observed_readmits"])
+
+    sens = r["sensitivity"]
+    assert float(sens.iloc[0]["oe_ratio"]) == float(s["oe_ratio"])
+    assert (sens["oe_ratio"] > 1.4).all()
+
+    seg = r["oe_by_segment"]
+    for seg_type in ("discharge_year", "disposition", "chronic_hf_flag"):
+        part = seg[seg["segment_type"] == seg_type]
+        assert int(part["hf_stays"].sum()) == 449, seg_type
+        assert int(part["observed_readmits"].sum()) == 95, seg_type
+
+
+def test_day009_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Independent recomputation of observed and age-band expected HF readmissions."""
+    import sqlite3
+
+    r = _result_map(repo_root / "days" / DAY009 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        stays = pd.read_sql("SELECT * FROM fact_inpatient_stay", conn, parse_dates=["admission_date", "discharge_date"])
+        pat = pd.read_sql("SELECT patient_id, age_band FROM dim_patient", conn)
+    idx = stays[~stays["discharge_disposition"].isin(["expired", "transfer"]) & (stays["discharge_date"] <= "2025-12-01")]
+    idx = idx.merge(pat, on="patient_id")
+    pairs = idx.merge(stays[["patient_id", "stay_id", "admission_date"]], on="patient_id", suffixes=("", "_r"))
+    pairs = pairs[pairs["stay_id"] != pairs["stay_id_r"]]
+    gap = (pairs["admission_date_r"] - pairs["discharge_date"]).dt.days
+    pairs = pairs[(gap >= 0) & (gap <= 30)]
+    idx = idx.assign(readmitted=idx["stay_id"].isin(pairs["stay_id"]))
+    is_hf = idx["principal_condition"] == "heart_failure"
+    ref = idx[~is_hf].groupby("age_band")["readmitted"].mean()
+    hf = idx[is_hf]
+    o, e = int(hf["readmitted"].sum()), float(hf["age_band"].map(ref).sum())
+    s = r["hf_summary"].iloc[0]
+    assert o == int(s["observed_readmits"])
+    assert round(e, 1) == float(s["expected_readmits"])
+    assert round(o / e, 2) == float(s["oe_ratio"])
+
+
+def test_day009_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY009
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    s = r["hf_summary"].iloc[0]
+    lo, hi = _byar(int(s["observed_readmits"]), float(s["expected_readmits"]))
+    required = [
+        f"all **{int(chk['index_stays']):,}** index stays find a patient row",
+        f"**{int(chk['hf_index_stays'])}** of them (**{pct(chk['hf_pct_of_index_stays'])}**) are heart-failure stays, "
+        f"for **{int(chk['hf_patients'])}** patients",
+        f"**{pct(chk['hf_pct_age_65_plus'])}** are age 65+, vs **{pct(chk['other_pct_age_65_plus'])}** of other stays",
+        f"**Heart failure: {int(s['observed_readmits'])} readmissions vs {float(s['expected_readmits']):.1f} expected for age "
+        f"— an O/E ratio of {float(s['oe_ratio']):.2f}.**",
+        f"The observed rate is **{pct(s['observed_rate_pct'])}**; the age-band expected rate is **{pct(s['expected_rate_pct'])}**, "
+        f"a gap of **{float(s['excess_rate_pp']):.1f}** points, or about **{float(s['excess_readmits']):.1f}** extra readmissions",
+        f"**{lo:.2f} to {hi:.2f}**",
+        f"the age-adjusted expected rate (**{pct(s['expected_rate_pct'])}**) is the same as the flat non-HF rate "
+        f"(**{pct(s['reference_crude_rate_pct'])}**)",
+        f"**{int(chk['hf_stays_without_chronic_flag'])}** of the {int(chk['hf_index_stays'])} HF stays "
+        f"(**{pct(chk['hf_pct_without_chronic_flag'])}**)",
+        f"{int(chk['hf_stays_age_0_17'])} pediatric HF stays",
+    ]
+    for _, row in r["age_band_rates"].iterrows():
+        required.append(
+            f"| {row['age_band']} | {int(row['ref_stays'])} | {pct(row['ref_rate_pct'])} | {int(row['hf_stays'])} | "
+            f"{int(row['hf_readmits'])} | {pct(row['hf_rate_pct'])} | {float(row['hf_expected_readmits']):.2f} | "
+            f"{float(row['hf_oe_ratio']):.2f} |"
+        )
+    for _, row in r["sensitivity"].iterrows():
+        required.append(
+            f"| {row['method']} | {int(row['hf_stays'])} | {int(row['observed_readmits'])} | "
+            f"{float(row['expected_readmits']):.1f} | {pct(row['expected_rate_pct'])} | {float(row['oe_ratio']):.2f} |"
+        )
+    sens = r["sensitivity"].set_index("method_order")
+    required += [
+        f"leaves the ratio at {float(sens.loc[3, 'oe_ratio']):.2f}",
+        f"pulls the ratio down to {float(sens.loc[2, 'oe_ratio']):.2f}",
+    ]
+    labels = {"2024": "Discharged 2024", "2025": "Discharged 2025", "home": "Home", "home_with_services": "Home with services",
+              "snf": "Skilled nursing", "flagged": "Chronic HF flag on record", "not_flagged": "No chronic HF flag"}
+    seg = r["oe_by_segment"].set_index("segment")
+    for key, row in seg.iterrows():
+        slo, shi = _byar(int(row["observed_readmits"]), float(row["expected_readmits"]))
+        required.append(
+            f"| {labels[key]} | {int(row['hf_stays'])} | {int(row['observed_readmits'])} | {float(row['expected_readmits']):.1f} | "
+            f"{pct(row['observed_rate_pct'])} | {pct(row['expected_rate_pct'])} | {float(row['oe_ratio']):.2f} ({slo:.2f}–{shi:.2f}) |"
+        )
+    required += [
+        f"The ratio went from {float(seg.loc['2024', 'oe_ratio']):.2f} in 2024 to {float(seg.loc['2025', 'oe_ratio']):.2f} in 2025",
+        f"home with services have the highest ratio ({float(seg.loc['home_with_services', 'oe_ratio']):.2f})",
+        f"They come back at {pct(seg.loc['home_with_services', 'observed_rate_pct'])}",
+        f"At an O/E of {float(s['oe_ratio']):.2f}, roughly {round(float(s['excess_readmits']))} HF readmissions",
+    ]
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 009 README is missing numbers: {missing}"
+
+
+def test_day009_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY009 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day009_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY009 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 009 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 009 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 009 notebook has error outputs"

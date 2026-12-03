@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 008: 30-day all-cause readmission rate by principal condition](days/day-008-readmission-30-day-by-condition/)**.
+The latest entry is **[Day 009: Heart-failure readmissions: observed rate vs a simple age-band expected rate](days/day-009-heart-failure-readmission-observed-vs-expected/)**.
 
 ## Days
 
@@ -18,6 +18,7 @@ The latest entry is **[Day 008: 30-day all-cause readmission rate by principal c
 | 006 | 2026-11-30 | Claim denial rate by payer and denial reason | SQL CASE rates, window shares (SUM OVER, RANK), MATERIALIZED CTE joins, indirect standardization, pandas cross-check, Matplotlib | [day-006-claim-denial-rate-by-payer-and-reason](days/day-006-claim-denial-rate-by-payer-and-reason/) |
 | 007 | 2026-12-01 | Accounts receivable aging: share of unpaid balances older than 120 days | SQL CASE aging buckets, running shares (SUM OVER ORDER BY), RANK, julianday data checks, pandas cross-check, Matplotlib | [day-007-ar-aging-over-120-days](days/day-007-ar-aging-over-120-days/) |
 | 008 | 2026-12-02 | 30-day all-cause readmission rate by principal condition | SQL self-join date windows (julianday, date()), ROW_NUMBER, LAG overlap checks, RANK, running shares, pandas cross-check, Wilson intervals, Matplotlib | [day-008-readmission-30-day-by-condition](days/day-008-readmission-30-day-by-condition/) |
+| 009 | 2026-12-03 | Heart-failure readmissions: observed rate vs a simple age-band expected rate | SQL EXISTS date windows, indirect standardization (O/E), UNION ALL sensitivity tables, pandas cross-check, Poisson (Byar) intervals, Matplotlib | [day-009-heart-failure-readmission-observed-vs-expected](days/day-009-heart-failure-readmission-observed-vs-expected/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -77,7 +78,8 @@ healthcare-analytics-daily/
 │   ├── day-005-appointment-extract-data-quality-audit/
 │   ├── day-006-claim-denial-rate-by-payer-and-reason/
 │   ├── day-007-ar-aging-over-120-days/
-│   └── day-008-readmission-30-day-by-condition/
+│   ├── day-008-readmission-30-day-by-condition/
+│   └── day-009-heart-failure-readmission-observed-vs-expected/
 ├── scripts/new_day.py
 └── tests/
 ```

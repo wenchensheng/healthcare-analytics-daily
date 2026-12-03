@@ -1,0 +1,5 @@
+method_order,method,hf_stays,observed_readmits,expected_readmits,expected_rate_pct,oe_ratio
+1,"Age band, non-HF reference (main)",449,95,55.8,12.4,1.7
+2,"Age band, all-condition reference (HF included)",449,95,63.3,14.1,1.5
+3,"Adults only (18+), non-HF reference",422,89,53.1,12.6,1.68
+4,No age adjustment (crude non-HF rate),449,95,55.7,12.4,1.7

@@ -1,0 +1,2 @@
+index_stays,stays_without_patient_row,stays_without_age_band,hf_index_stays,hf_patients,hf_pct_of_index_stays,hf_pct_age_65_plus,other_pct_age_65_plus,hf_stays_without_chronic_flag,hf_pct_without_chronic_flag,hf_stays_age_0_17
+2511,0,0,449,361,17.9,59.5,52.9,342,76.2,27

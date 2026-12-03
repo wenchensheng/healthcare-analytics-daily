@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. Days 001–008 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Thirty concrete day topics. Days 001–009 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -12,7 +12,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 006.** Claim denial rate by payer and denial reason. Data: synthetic `fact_claim`, `dim_payer`.
 - [x] **Day 007.** Accounts receivable aging: share of unpaid balances older than 120 days. Data: synthetic `fact_claim`.
 - [x] **Day 008.** 30-day all-cause readmission rate by principal condition (computed from stay dates, not a pre-flag). Data: synthetic `fact_inpatient_stay`.
-- [ ] **Day 009.** Heart-failure readmissions: observed rate vs a simple age-band expected rate. Data: synthetic `fact_inpatient_stay`, `dim_patient`.
+- [x] **Day 009.** Heart-failure readmissions: observed rate vs a simple age-band expected rate. Data: synthetic `fact_inpatient_stay`, `dim_patient`.
 - [ ] **Day 010.** ED door-to-provider time and left-without-being-seen rate by hour of day. Data: synthetic `fact_ed_visit`.
 - [ ] **Day 011.** ED arrival heatmap (weekday × hour) and a staffing implication for the peak cells. Data: synthetic `fact_ed_visit`.
 - [ ] **Day 012.** A simple 14-day forecast of ED arrivals from the recent daily trend. Data: synthetic `fact_ed_visit`.

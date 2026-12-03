@@ -1,0 +1,8 @@
+segment_order,segment_type,segment,hf_stays,observed_readmits,expected_readmits,observed_rate_pct,expected_rate_pct,oe_ratio
+1,discharge_year,2024,226,44,27.9,19.5,12.4,1.58
+1,discharge_year,2025,223,51,27.9,22.9,12.5,1.83
+2,disposition,home,320,60,39.5,18.8,12.3,1.52
+2,disposition,home_with_services,71,21,9.0,29.6,12.6,2.34
+2,disposition,snf,58,14,7.3,24.1,12.6,1.91
+3,chronic_hf_flag,flagged,107,29,13.9,27.1,13.0,2.08
+3,chronic_hf_flag,not_flagged,342,66,41.9,19.3,12.2,1.58
