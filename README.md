@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 009: Heart-failure readmissions: observed rate vs a simple age-band expected rate](days/day-009-heart-failure-readmission-observed-vs-expected/)**.
+The latest entry is **[Day 010: ED door-to-provider time and left-without-being-seen rate by hour of day](days/day-010-ed-door-to-provider-and-lwbs-by-hour/)**.
 
 ## Days
 
@@ -19,6 +19,7 @@ The latest entry is **[Day 009: Heart-failure readmissions: observed rate vs a s
 | 007 | 2026-12-01 | Accounts receivable aging: share of unpaid balances older than 120 days | SQL CASE aging buckets, running shares (SUM OVER ORDER BY), RANK, julianday data checks, pandas cross-check, Matplotlib | [day-007-ar-aging-over-120-days](days/day-007-ar-aging-over-120-days/) |
 | 008 | 2026-12-02 | 30-day all-cause readmission rate by principal condition | SQL self-join date windows (julianday, date()), ROW_NUMBER, LAG overlap checks, RANK, running shares, pandas cross-check, Wilson intervals, Matplotlib | [day-008-readmission-30-day-by-condition](days/day-008-readmission-30-day-by-condition/) |
 | 009 | 2026-12-03 | Heart-failure readmissions: observed rate vs a simple age-band expected rate | SQL EXISTS date windows, indirect standardization (O/E), UNION ALL sensitivity tables, pandas cross-check, Poisson (Byar) intervals, Matplotlib | [day-009-heart-failure-readmission-observed-vs-expected](days/day-009-heart-failure-readmission-observed-vs-expected/) |
+| 010 | 2026-12-04 | ED door-to-provider time and left-without-being-seen rate by hour of day | SQL hour bucketing (strftime), median and p90 from window functions, CASE day parts, acuity standardization, pandas cross-check, Wilson intervals, Matplotlib | [day-010-ed-door-to-provider-and-lwbs-by-hour](days/day-010-ed-door-to-provider-and-lwbs-by-hour/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -79,7 +80,8 @@ healthcare-analytics-daily/
 │   ├── day-006-claim-denial-rate-by-payer-and-reason/
 │   ├── day-007-ar-aging-over-120-days/
 │   ├── day-008-readmission-30-day-by-condition/
-│   └── day-009-heart-failure-readmission-observed-vs-expected/
+│   ├── day-009-heart-failure-readmission-observed-vs-expected/
+│   └── day-010-ed-door-to-provider-and-lwbs-by-hour/
 ├── scripts/new_day.py
 └── tests/
 ```

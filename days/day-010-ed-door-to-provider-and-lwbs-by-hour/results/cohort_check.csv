@@ -1,0 +1,2 @@
+ed_visits,first_arrival_date,last_arrival_date,facilities,lwbs_visits,lwbs_rate_pct,lwbs_without_provider_ts,lwbs_with_provider_ts,seen_without_provider_ts,seen_visits,provider_before_triage,door_to_provider_mismatch
+8000,2024-01-01,2025-12-31,1,714,8.9,496,218,0,7286,2,0

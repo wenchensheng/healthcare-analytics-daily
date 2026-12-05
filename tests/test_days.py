@@ -149,8 +149,8 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[6].startswith("- [x]"), "Day 007 should be checked off"
     assert items[7].startswith("- [x]"), "Day 008 should be checked off"
     assert items[8].startswith("- [x]"), "Day 009 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 21
-    assert "Days 001–009 are done" in text
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 20
+    assert "Days 001–010 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -1452,3 +1452,152 @@ def test_day009_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 009 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 009 notebook has error outputs"
+
+
+DAY010 = "day-010-ed-door-to-provider-and-lwbs-by-hour"
+
+
+def test_day010_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY010 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["ed_visits"]) == 8000
+    assert int(chk["lwbs_visits"]) == 714
+    assert float(chk["lwbs_rate_pct"]) == 8.9
+    assert int(chk["lwbs_without_provider_ts"]) + int(chk["lwbs_with_provider_ts"]) == 714
+    assert int(chk["seen_visits"]) == 7286
+    assert int(chk["seen_without_provider_ts"]) == 0
+    assert int(chk["door_to_provider_mismatch"]) == 0
+
+    h = r["hourly"]
+    assert list(h["hour"]) == list(range(24))
+    assert int(h["visits"].sum()) == 8000
+    assert int(h["lwbs_visits"].sum()) == 714
+    assert int(h["seen_visits"].sum()) == 7286
+    assert float(h.loc[h["hour"] == 19, "lwbs_rate_pct"].iloc[0]) == 13.7
+    assert float(h.loc[h["hour"] == 5, "lwbs_rate_pct"].iloc[0]) == 2.3
+    assert float(h.loc[h["hour"] == 18, "median_door_to_provider"].iloc[0]) == 94.0
+    assert int(h.loc[h["median_door_to_provider"].idxmax(), "hour"]) == 18
+
+    dp = r["daypart"]
+    assert int(dp["visits"].sum()) == 8000
+    assert int(dp["lwbs_visits"].sum()) == 714
+    assert abs(float(dp.loc[dp["part_order"] == 4, "lwbs_vs_afternoon_rate"].iloc[0])) < 0.05
+
+    a = r["acuity_mix"]
+    assert int(a["visits"].sum()) == 8000
+    assert a["lwbs_rate_pct"].is_monotonic_increasing
+    adj = r["hourly_acuity_adjusted"]
+    assert int(adj["observed_lwbs"].sum()) == 714
+    assert abs(float(adj["expected_lwbs"].sum()) - 714) < 1.0
+
+    t = r["lwbs_vs_seen_timing"].iloc[0]
+    assert float(t["lwbs_median_minutes_to_departure"]) < float(t["seen_median_door_to_provider"])
+
+
+def test_day010_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Hourly median, p90 and LWBS counts recomputed from raw rows."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY010 / "query.sql", db_path)
+    h = r["hourly"].set_index("hour")
+    with sqlite3.connect(db_path) as conn:
+        ed = pd.read_sql("SELECT arrival_ts, disposition, door_to_provider_minutes FROM fact_ed_visit", conn)
+    ed["hour"] = pd.to_datetime(ed["arrival_ts"]).dt.hour
+    seen = ed[ed["disposition"] != "lwbs"]
+    for hour, g in seen.groupby("hour"):
+        vals = np.sort(g["door_to_provider_minutes"].to_numpy())
+        assert float(h.loc[hour, "median_door_to_provider"]) == float(np.median(vals))
+        assert int(h.loc[hour, "p90_door_to_provider"]) == int(vals[int(np.ceil(0.9 * len(vals))) - 1])
+    lwbs = ed[ed["disposition"] == "lwbs"].groupby("hour").size()
+    assert (lwbs.reindex(h.index).fillna(0).astype(int) == h["lwbs_visits"]).all()
+
+
+def test_day010_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    import numpy as np
+
+    day = repo_root / "days" / DAY010
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    h = r["hourly"].set_index("hour")
+    t = r["lwbs_vs_seen_timing"].iloc[0]
+    corr = float(np.corrcoef(h["median_door_to_provider"], h["lwbs_rate_pct"])[0, 1])
+    dp = r["daypart"].set_index("part_order")
+    adj = r["hourly_acuity_adjusted"].set_index("hour")
+    ac = r["acuity_mix"].set_index("acuity")
+    excess = float(dp.loc[3, "lwbs_vs_afternoon_rate"] + dp.loc[5, "lwbs_vs_afternoon_rate"])
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return 100 * (c - w), 100 * (c + w)
+
+    lo0, hi0 = wilson(int(h.loc[0, "lwbs_visits"]), int(h.loc[0, "visits"]))
+    required = [
+        f"**{int(chk['lwbs_visits'])}** of **{int(chk['ed_visits']):,}** visits (**{pct(chk['lwbs_rate_pct'])}**)",
+        f"**{int(chk['lwbs_with_provider_ts'])}** LWBS visits do carry a provider timestamp and **{int(chk['lwbs_without_provider_ts'])}** do not",
+        f"the **{int(chk['seen_visits']):,}** seen visits",
+        f"**{int(chk['provider_before_triage'])}** visits have a provider time before the triage time",
+        f"**{h.loc[10, 'median_door_to_provider']:.0f} minutes at 10:00**",
+        f"({h.loc[15, 'median_door_to_provider']:.0f} minutes at 15:00)",
+        f"**{h.loc[18, 'median_door_to_provider']:.0f} minutes at 18:00**",
+        f"**{pct(h.loc[5, 'lwbs_rate_pct'])} at 05:00** to **{pct(h.loc[19, 'lwbs_rate_pct'])} at 19:00**",
+        f"at 18:00 (**{pct(h.loc[18, 'lwbs_rate_pct'])}**), 09:00 (**{pct(h.loc[9, 'lwbs_rate_pct'])}**) and 10:00 (**{pct(h.loc[10, 'lwbs_rate_pct'])}**)",
+        f"a correlation of **{corr:.2f}**",
+        f"about **{excess:.1f}** more LWBS visits",
+        f"stays between **{adj['expected_rate_pct'].min():.1f}%** and **{adj['expected_rate_pct'].max():.1f}%**",
+        f"LWBS rises from **{pct(ac.loc[1, 'lwbs_rate_pct'])}** at acuity 1 to **{pct(ac.loc[5, 'lwbs_rate_pct'])}** at acuity 5",
+        f"from **{ac.loc[1, 'mean_door_to_provider_seen']:.1f}** to **{ac.loc[5, 'mean_door_to_provider_seen']:.1f}** minutes",
+        f"19:00 (**{float(adj.loc[19, 'oe_ratio']):.2f}**) and 18:00 (**{float(adj.loc[18, 'oe_ratio']):.2f}**)",
+        f"median of **{float(t['lwbs_median_minutes_to_departure']):.0f} minutes**, and **{pct(t['lwbs_pct_gone_within_90'])}** had left within 90 minutes",
+        f"median seen patient reached a provider at **{float(t['seen_median_door_to_provider']):.0f} minutes**",
+        f"runs from about {lo0:.1f}% to {hi0:.1f}%",
+        f"LWBS reaches {pct(ac.loc[4, 'lwbs_rate_pct'])} at acuity 4 and {pct(ac.loc[5, 'lwbs_rate_pct'])} at acuity 5, versus {pct(ac.loc[1, 'lwbs_rate_pct'])} at acuity 1",
+        f"LWBS patients left at {float(t['lwbs_median_minutes_to_departure']):.0f} minutes",
+    ]
+    names = {1: "Overnight 00-05", 2: "Early 06-08", 3: "Morning 09-11", 4: "Afternoon 12-16", 5: "Evening 17-19", 6: "Late 20-23"}
+    for k, row in dp.iterrows():
+        required.append(
+            f"| {names[k]} | {int(row['visits'])} | {int(row['lwbs_visits'])} | {pct(row['lwbs_rate_pct'])} | "
+            f"{float(row['median_door_to_provider']):.1f} | {pct(row['pct_seen_within_60'])} | {float(row['lwbs_vs_afternoon_rate']):.1f} |"
+        )
+    for k, row in ac.iterrows():
+        required.append(
+            f"| {k} | {int(row['visits'])} | {pct(row['pct_of_visits'])} | {pct(row['lwbs_rate_pct'])} | "
+            f"{float(row['mean_door_to_provider_seen']):.1f} |"
+        )
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 010 README is missing numbers: {missing}"
+
+
+def test_day010_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY010 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day010_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY010 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 010 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 010 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 010 notebook has error outputs"
