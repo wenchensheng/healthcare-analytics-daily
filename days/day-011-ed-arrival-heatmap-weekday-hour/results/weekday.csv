@@ -1,0 +1,8 @@
+weekday_num,weekday,calendar_days,visits,arrivals_per_day,index_vs_average_day,lwbs_visits,lwbs_rate_pct,median_door_to_provider
+0,Mon,105,1566,14.91,1.36,131,8.4,81.0
+1,Tue,105,1155,11.0,1.01,111,9.6,81.0
+2,Wed,105,1139,10.85,0.99,103,9.0,80.0
+3,Thu,104,1183,11.38,1.04,109,9.2,80.0
+4,Fri,104,1097,10.55,0.96,97,8.8,82.0
+5,Sat,104,948,9.12,0.83,80,8.4,79.0
+6,Sun,104,912,8.77,0.8,83,9.1,80.0

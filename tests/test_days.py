@@ -149,8 +149,10 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[6].startswith("- [x]"), "Day 007 should be checked off"
     assert items[7].startswith("- [x]"), "Day 008 should be checked off"
     assert items[8].startswith("- [x]"), "Day 009 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 20
-    assert "Days 001–010 are done" in text
+    assert items[9].startswith("- [x]"), "Day 010 should be checked off"
+    assert items[10].startswith("- [x]"), "Day 011 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 19
+    assert "Days 001–011 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -1601,3 +1603,195 @@ def test_day010_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 010 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 010 notebook has error outputs"
+
+
+DAY011 = "day-011-ed-arrival-heatmap-weekday-hour"
+
+
+def test_day011_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY011 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["ed_visits"]) == 8000
+    assert int(chk["calendar_days"]) == 731
+    assert int(chk["zero_arrival_days"]) == 0
+    assert int(chk["null_arrival_ts"]) == 0
+
+    wd = r["weekday"].set_index("weekday")
+    assert int(wd["visits"].sum()) == 8000
+    assert int(wd["calendar_days"].sum()) == 731
+    assert list(wd["calendar_days"]) == [105, 105, 105, 104, 104, 104, 104]
+    assert float(wd.loc["Mon", "arrivals_per_day"]) == 14.91
+    assert wd["arrivals_per_day"].idxmax() == "Mon"
+
+    hm = r["heatmap"]
+    assert len(hm) == 168
+    assert int(hm["visits"].sum()) == 8000
+    assert int(hm["lwbs_visits"].sum()) == int(r["weekday"]["lwbs_visits"].sum())
+    assert int((hm["visits_2024"] + hm["visits_2025"]).sum()) == 8000
+    assert int(hm["is_peak"].sum()) == 15
+    top = hm.loc[hm["volume_rank"] == 1].iloc[0]
+    assert (top["weekday"], int(top["hour"]), float(top["arrivals_per_hour"])) == ("Mon", 10, 1.171)
+
+    pk = r["peak_cells"]
+    assert len(pk) == 15
+    assert (pk["arrivals_per_hour"] >= 0.8).all()
+    assert int((pk["weekday"] == "Mon").sum()) == 8
+
+    band = r["intensity_band"]
+    assert int(band["hours_per_week"].sum()) == 168
+    assert int(band["visits"].sum()) == 8000
+    assert int(band.loc[band["band_order"] == 4, "hours_per_week"].iloc[0]) == 15
+
+    cap = r["capacity_scenarios"].set_index("scenario_order")
+    assert list(cap["cells_needing_second_provider"]) == [56, 15, 4, 0]
+    assert int(cap.loc[2, "added_provider_hours_per_week"]) == 15
+
+    opt = r["schedule_options"].set_index("option_order")
+    assert int(opt.loc[1, "peak_cells_covered"]) == 15 and int(opt.loc[1, "added_provider_hours_per_week"]) == 15
+    assert int(opt.loc[2, "added_provider_hours_per_week"]) == 23
+    assert int(opt.loc[2, "peak_cells_covered"]) == 12
+    assert int(opt.loc[4, "added_provider_hours_per_week"]) == 84
+
+
+def test_day011_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """All 168 cell averages recomputed from raw rows with a pandas calendar."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY011 / "query.sql", db_path)
+    hm = r["heatmap"].set_index(["weekday_num", "hour"])
+    with sqlite3.connect(db_path) as conn:
+        ed = pd.read_sql("SELECT arrival_ts FROM fact_ed_visit", conn, parse_dates=["arrival_ts"])
+    cal = pd.Series(pd.date_range(ed["arrival_ts"].min().normalize(), ed["arrival_ts"].max().normalize(), freq="D"))
+    ndays = cal.dt.day_of_week.value_counts().sort_index()
+    idx = pd.MultiIndex.from_product([range(7), range(24)])
+    counts = ed.groupby([ed["arrival_ts"].dt.day_of_week, ed["arrival_ts"].dt.hour]).size().reindex(idx, fill_value=0)
+    days = counts.index.get_level_values(0).map(ndays).to_numpy()
+    assert (counts.to_numpy() == hm["visits"].to_numpy()).all()
+    assert np.allclose((counts / days).round(3).to_numpy(), hm["arrivals_per_hour"].to_numpy())
+    assert int((counts.to_numpy() * 10 >= 8 * days).sum()) == int(hm["is_peak"].sum())
+
+
+def test_day011_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    import numpy as np
+
+    day = repo_root / "days" / DAY011
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    wd = r["weekday"].set_index("weekday")
+    hm = r["heatmap"]
+    pk = r["peak_cells"]
+    band = r["intensity_band"].set_index("band_order")
+    cap = r["capacity_scenarios"].set_index("scenario_order")
+    opt = r["schedule_options"].set_index("option_order")
+    top = hm.loc[hm["arrivals_per_hour"].idxmax()]
+    low = hm.loc[hm["arrivals_per_hour"].idxmin()]
+    full = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday", "Sun": "Sunday"}
+
+    yr_corr = float(np.corrcoef(hm["arrivals_per_hour_2024"], hm["arrivals_per_hour_2025"])[0, 1])
+    p24 = set(hm.loc[hm["visits_2024"] * 10 >= 8 * hm["days_2024"], ["weekday", "hour"]].itertuples(index=False))
+    p25 = set(hm.loc[hm["visits_2025"] * 10 >= 8 * hm["days_2025"], ["weekday", "hour"]].itertuples(index=False))
+
+    def byar_lo(k, z=1.96):
+        return k * (1 - 1 / (9 * k) - z / (3 * np.sqrt(k))) ** 3
+
+    clear = [int(h) for k, d, h in zip(pk["visits"], pk["calendar_days"], pk["hour"]) if byar_lo(k) / d > 0.80]
+    clear_rows = pk[[byar_lo(k) / d > 0.80 for k, d in zip(pk["visits"], pk["calendar_days"])]]
+    assert set(clear_rows["weekday"]) == {"Mon"}
+    clear_txt = ", ".join(f"{h:02d}:00" for h in sorted(clear)[:-1]) + f" and {sorted(clear)[-1]:02d}:00"
+
+    missed = hm[(hm["is_peak"] == 1) & ~(
+        ((hm["weekday_num"] == 0) & hm["hour"].between(9, 19))
+        | (hm["weekday_num"].between(1, 4) & hm["hour"].between(17, 19))
+    )]
+    assert len(missed) == int(opt.loc[2, "peak_cells_total"] - opt.loc[2, "peak_cells_covered"])
+
+    required = [
+        f"**{int(chk['ed_visits']):,}** visits across **{int(chk['calendar_days'])}** calendar days, **{int(chk['zero_arrival_days'])}** days without an arrival",
+        f"averages **{float(chk['mean_arrivals_per_day']):.2f}** arrivals a day (range {int(chk['min_arrivals_day'])} to {int(chk['max_arrivals_day'])}), or **{float(chk['mean_arrivals_per_hour']):.3f}** an hour",
+        f"occur **{int(wd.loc['Mon', 'calendar_days'])}** times in the range and the other weekdays **{int(wd.loc['Sun', 'calendar_days'])}**",
+        f"Monday averages **{float(wd.loc['Mon', 'arrivals_per_day']):.2f}** arrivals, **{float(wd.loc['Mon', 'index_vs_average_day']):.2f}×** an average day",
+        f"Sunday averages **{float(wd.loc['Sun', 'arrivals_per_day']):.2f}** (**{float(wd.loc['Sun', 'index_vs_average_day']):.2f}×**)",
+        f"**{full[top['weekday']]} {int(top['hour']):02d}:00 at {float(top['arrivals_per_hour']):.2f} arrivals an hour** (**{float(pk.iloc[0]['times_average_hour']):.2f}×** the average hour)",
+        f"**{full[low['weekday']]} {int(low['hour']):02d}:00 at {float(low['arrivals_per_hour']):.2f}**",
+        f"**{int(hm['is_peak'].sum())} of the 168 weekly hours are peak cells, and {int((pk['weekday'] == 'Mon').sum())} of them fall on Monday**",
+        f"hold **{pct(band.loc[4, 'pct_of_arrivals'])}** of arrivals in **{pct(band.loc[4, 'pct_of_week'])}** of the week",
+        f"Their LWBS rate is **{pct(band.loc[4, 'lwbs_rate_pct'])}**, twice the **{pct(band.loc[1, 'lwbs_rate_pct'])}** in the quietest hours",
+        f"median wait is **{float(band.loc[4, 'median_door_to_provider']):.1f}** minutes against **{float(band.loc[1, 'median_door_to_provider']):.1f}**",
+        f"at **{pct(band.loc[3, 'lwbs_rate_pct'])}** LWBS and an **{float(band.loc[3, 'median_door_to_provider']):.1f}**-minute median wait",
+        f"calls for **{int(cap.loc[2, 'added_provider_hours_per_week'])}** extra provider-hours a week",
+        f"adds **{int(opt.loc[2, 'added_provider_hours_per_week'])}** provider-hours and covers **{int(opt.loc[2, 'peak_cells_covered'])}** of the {int(opt.loc[2, 'peak_cells_total'])} peak cells",
+        f"at {missed['arrivals_per_hour'].min():.2f} to {missed['arrivals_per_hour'].max():.2f} an hour",
+        f"covers **{int(opt.loc[4, 'peak_cells_covered'])}** but costs **{int(opt.loc[4, 'added_provider_hours_per_week'])}** hours",
+        f"at **{float(opt.loc[4, 'arrivals_per_added_provider_hour']):.2f}** arrivals per added hour against **{float(opt.loc[2, 'arrivals_per_added_provider_hour']):.2f}**",
+        f"reads {pct(opt.loc[1, 'pct_of_weekly_arrivals_covered'])} for the peak cells where the visit-count table reads {pct(band.loc[4, 'pct_of_arrivals'])}",
+        f"cell-by-cell correlation of **{yr_corr:.2f}**",
+        f"There were **{len(p24)}** peak cells in 2024 and **{len(p25)}** in 2025, but only **{len(p24 & p25)}** appear in both years",
+        f"only **{len(clear)}** of the 15 peak cells are clearly above 0.80: Monday {clear_txt}",
+        f"LWBS rate (**{pct(wd.loc['Mon', 'lwbs_rate_pct'])}**, tied for the lowest of the week)",
+        f"An average of {float(chk['mean_arrivals_per_day']):.2f} arrivals a day hides a range from {float(low['arrivals_per_hour']):.2f} to {float(top['arrivals_per_hour']):.2f} arrivals an hour",
+        f"that is {int(opt.loc[2, 'added_provider_hours_per_week'])} extra provider-hours a week covering {int(opt.loc[2, 'peak_cells_covered'])} of the {int(opt.loc[2, 'peak_cells_total'])} peak hours",
+        f"ranges from {int(cap.loc[3, 'added_provider_hours_per_week'])} to {int(cap.loc[1, 'added_provider_hours_per_week'])} hours a week",
+        f"(now {pct(opt.loc[2, 'lwbs_rate_in_covered_hours_pct'])})",
+    ]
+    assert float(wd.loc["Mon", "lwbs_rate_pct"]) == float(wd["lwbs_rate_pct"].min())
+    for name, row in wd.iterrows():
+        required.append(
+            f"| {name} | {int(row['calendar_days'])} | {int(row['visits']):,} | {float(row['arrivals_per_day']):.2f} | "
+            f"{float(row['index_vs_average_day']):.2f} | {pct(row['lwbs_rate_pct'])} | {float(row['median_door_to_provider']):.1f} |"
+        )
+    for _, row in pk.head(4).iterrows():
+        required.append(
+            f"| {int(row['peak_rank'])} | {row['weekday']} {int(row['hour']):02d}:00 | {float(row['arrivals_per_hour']):.3f} | "
+            f"{float(row['times_average_hour']):.2f} | {int(row['one_provider_utilization_pct'])}% | {pct(row['lwbs_rate_pct'])} | "
+            f"{float(row['median_door_to_provider']):.1f} |"
+        )
+    for _, row in band.iterrows():
+        required.append(
+            f"| {row['intensity_band']} | {int(row['hours_per_week'])} | {pct(row['pct_of_week'])} | {int(row['visits']):,} | "
+            f"{pct(row['pct_of_arrivals'])} | {float(row['mean_arrivals_per_hour']):.2f} | {pct(row['lwbs_rate_pct'])} | "
+            f"{float(row['median_door_to_provider']):.1f} | {pct(row['pct_seen_within_60'])} |"
+        )
+    for _, row in opt.iterrows():
+        required.append(
+            f"| {row['option_name']} | {int(row['added_provider_hours_per_week'])} | {int(row['peak_cells_covered'])} of {int(row['peak_cells_total'])} | "
+            f"{pct(row['pct_of_weekly_arrivals_covered'])} | {float(row['arrivals_per_added_provider_hour']):.2f} | {pct(row['lwbs_rate_in_covered_hours_pct'])} |"
+        )
+    for _, row in cap.iterrows():
+        required.append(
+            f"| {float(row['capacity_per_provider_hour']):.2f} | {float(row['second_provider_threshold_per_hour']):.1f} | "
+            f"{int(row['cells_needing_second_provider'])} | {pct(row['pct_of_arrivals_in_those_cells'])} | {int(row['added_provider_hours_per_week'])} |"
+        )
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 011 README is missing numbers: {missing}"
+
+
+def test_day011_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY011 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day011_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY011 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 011 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 011 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 011 notebook has error outputs"

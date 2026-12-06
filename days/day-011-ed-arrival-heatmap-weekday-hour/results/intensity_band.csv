@@ -1,0 +1,5 @@
+band_order,intensity_band,hours_per_week,pct_of_week,visits,pct_of_arrivals,mean_arrivals_per_hour,lwbs_visits,lwbs_rate_pct,median_door_to_provider,pct_seen_within_60
+1,Quiet (<0.25/h),49,29.2,747,9.3,0.15,37,5.0,54.0,64.5
+2,Low (0.25-0.49/h),39,23.2,1508,18.9,0.37,118,7.8,70.0,29.3
+3,Busy (0.50-0.79/h),65,38.7,4299,53.7,0.63,414,9.6,84.0,8.1
+4,Peak (0.80+/h),15,8.9,1446,18.1,0.92,145,10.0,89.0,4.5

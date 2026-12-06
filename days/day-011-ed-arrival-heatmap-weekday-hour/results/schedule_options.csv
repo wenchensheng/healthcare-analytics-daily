@@ -1,0 +1,5 @@
+option_order,option_name,added_provider_hours_per_week,peak_cells_covered,peak_cells_total,pct_of_weekly_arrivals_covered,arrivals_per_added_provider_hour,lwbs_rate_in_covered_hours_pct
+1,Peak hours only (reference),15,15,15,18.0,0.92,10.0
+2,Mon 09-20 + Tue-Fri 17-20,23,12,15,25.5,0.85,10.7
+3,Every day 16-20,28,8,15,26.7,0.73,11.0
+4,Every day 09-21,84,14,15,72.2,0.66,9.8

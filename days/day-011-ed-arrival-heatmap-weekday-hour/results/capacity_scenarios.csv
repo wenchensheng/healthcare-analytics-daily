@@ -1,0 +1,5 @@
+scenario_order,capacity_per_provider_hour,second_provider_threshold_per_hour,cells_needing_second_provider,pct_of_arrivals_in_those_cells,added_provider_hours_per_week,max_providers_needed
+1,0.75,0.6,56,55.0,56,2
+2,1.0,0.8,15,18.1,15,2
+3,1.25,1.0,4,5.7,4,2
+4,1.5,1.2,0,0.0,0,1
