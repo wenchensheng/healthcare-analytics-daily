@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. Days 001–011 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Thirty concrete day topics. Days 001–012 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -15,7 +15,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 009.** Heart-failure readmissions: observed rate vs a simple age-band expected rate. Data: synthetic `fact_inpatient_stay`, `dim_patient`.
 - [x] **Day 010.** ED door-to-provider time and left-without-being-seen rate by hour of day. Data: synthetic `fact_ed_visit`.
 - [x] **Day 011.** ED arrival heatmap (weekday × hour) and a staffing implication for the peak cells. Data: synthetic `fact_ed_visit`.
-- [ ] **Day 012.** A simple 14-day forecast of ED arrivals from the recent daily trend. Data: synthetic `fact_ed_visit`.
+- [x] **Day 012.** A simple 14-day forecast of ED arrivals from the recent daily trend. Data: synthetic `fact_ed_visit`.
 - [ ] **Day 013.** Late and missed medication administration rate by night vs day shift (Willow-style pharmacy operations; not Epic's schema). Data: synthetic `fact_medication_admin`.
 - [ ] **Day 014.** High-alert medication orders and cancellation rate vs other drug classes. Data: synthetic `fact_medication_order`, `dim_drug`.
 - [ ] **Day 015.** Generic substitution opportunity: brand vs generic share and estimated cost difference for the same drug class. Data: synthetic `fact_medication_order`, `dim_drug`.

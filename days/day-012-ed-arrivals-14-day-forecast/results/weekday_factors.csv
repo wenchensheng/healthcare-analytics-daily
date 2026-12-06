@@ -1,0 +1,8 @@
+weekday_num,weekday,calendar_days,arrivals_per_day,weekday_factor
+0,Mon,105,14.91,1.363
+1,Tue,105,11.0,1.005
+2,Wed,105,10.85,0.991
+3,Thu,104,11.38,1.039
+4,Fri,104,10.55,0.964
+5,Sat,104,9.12,0.833
+6,Sun,104,8.77,0.801

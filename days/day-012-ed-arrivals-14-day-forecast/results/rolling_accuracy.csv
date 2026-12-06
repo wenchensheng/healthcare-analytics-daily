@@ -1,0 +1,6 @@
+method_order,method,folds,forecast_days,mae,mape_pct,bias,skill_vs_naive,folds_best,folds_beating_naive,mae_rank
+1,Naive (last day),26,364,3.84,42.5,-0.09,0.0,3,0,5
+2,Seasonal naive (same weekday last week),26,364,3.77,42.9,0.07,0.017,0,13,4
+3,28-day moving average,26,364,3.08,36.0,0.01,0.198,2,20,3
+4,28-day average x weekday factor,26,364,2.68,30.9,0.0,0.301,13,23,1
+5,91-day linear trend x weekday factor,26,364,2.69,31.1,0.05,0.297,8,23,2

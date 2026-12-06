@@ -1,0 +1,6 @@
+method_order,method,forecast_days,mae,mape_pct,bias,actual_total,forecast_total,skill_vs_naive
+1,Naive (last day),14,3.93,33.5,-3.36,159,112.0,0.0
+2,Seasonal naive (same weekday last week),14,2.79,27.4,-0.36,159,154.0,0.291
+3,28-day moving average,14,2.21,25.2,0.21,159,162.0,0.436
+4,28-day average x weekday factor,14,2.34,24.1,0.21,159,161.9,0.404
+5,91-day linear trend x weekday factor,14,2.33,24.0,0.2,159,161.8,0.407

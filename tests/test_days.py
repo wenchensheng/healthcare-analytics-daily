@@ -151,8 +151,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[8].startswith("- [x]"), "Day 009 should be checked off"
     assert items[9].startswith("- [x]"), "Day 010 should be checked off"
     assert items[10].startswith("- [x]"), "Day 011 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 19
-    assert "Days 001–011 are done" in text
+    assert items[11].startswith("- [x]"), "Day 012 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 18
+    assert "Days 001–012 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -1795,3 +1796,197 @@ def test_day011_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 011 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 011 notebook has error outputs"
+
+
+DAY012 = "day-012-ed-arrivals-14-day-forecast"
+
+
+def test_day012_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY012 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["ed_visits"]) == 8000
+    assert int(chk["arrivals_in_series"]) == 8000
+    assert int(chk["calendar_days"]) == 731
+    assert int(chk["zero_arrival_days"]) == 0
+    assert int(chk["null_arrival_ts"]) == 0
+
+    daily = r["daily_series"]
+    assert len(daily) == 731 and int(daily["arrivals"].sum()) == 8000
+    assert int(r["monthly_trend"]["arrivals"].sum()) == 8000
+    assert len(r["monthly_trend"]) == 24
+
+    wf = r["weekday_factors"].set_index("weekday")
+    assert int(wf["calendar_days"].sum()) == 731
+    assert float(wf.loc["Mon", "weekday_factor"]) == 1.363
+
+    hold = r["holdout_forecasts"]
+    assert len(hold) == 14
+    assert (hold["date"].min(), hold["date"].max()) == ("2025-12-18", "2025-12-31")
+
+    ha = r["holdout_accuracy"].set_index("method_order")
+    assert (ha["forecast_days"] == 14).all()
+    assert int(ha.loc[1, "actual_total"]) == int(hold["actual"].sum()) == 159
+    assert float(ha.loc[1, "mae"]) == 3.93
+
+    ra = r["rolling_accuracy"].set_index("method_order")
+    assert (ra["folds"] == 26).all() and (ra["forecast_days"] == 364).all()
+    assert int(ra.loc[ra["mae_rank"] == 1].index[0]) == 4, "forward forecast assumes method 4 wins the backtest"
+    assert float(ra.loc[4, "mae"]) == 2.68 and float(ra.loc[1, "mae"]) == 3.84
+    assert int(ra["folds_best"].sum()) >= 26
+
+    folds = r["rolling_folds"]
+    assert len(folds) == 26
+    assert (folds["window_start"].min(), folds["window_end"].max()) == ("2025-01-02", "2025-12-31")
+    assert int(folds["actual_total"].sum()) == int(daily.loc[daily["date"] >= "2025-01-02", "arrivals"].sum())
+
+    ic = r["interval_check"]
+    assert list(ic["error_days"]) == [364, 350]
+    assert float(ic.iloc[0]["coverage_pct"]) == 80.2
+
+    fc = r["forecast_14d"]
+    assert len(fc) == 14
+    assert (fc["date"].iloc[0], fc["date"].iloc[-1]) == ("2026-01-01", "2026-01-14")
+    assert (fc["lower_80"] <= fc["forecast"]).all() and (fc["forecast"] <= fc["upper_80"]).all()
+    assert round(float(fc["forecast"].sum()), 1) == 161.2
+
+
+def test_day012_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Backtest MAE for all five methods and the forward forecast recomputed from raw rows."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY012 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        ed = pd.read_sql("SELECT arrival_ts FROM fact_ed_visit", conn, parse_dates=["arrival_ts"])
+    s = ed.groupby(ed["arrival_ts"].dt.normalize()).size()
+    s = s.reindex(pd.date_range(s.index.min(), s.index.max(), freq="D"), fill_value=0).astype(float)
+
+    def methods(train: pd.Series, idx: pd.DatetimeIndex) -> list[np.ndarray]:
+        f = (train.groupby(train.index.day_of_week).mean() / train.mean()).reindex(idx.day_of_week).to_numpy()
+        ma28 = train.iloc[-28:].mean()
+        t = train.iloc[-91:]
+        slope, intercept = np.polyfit(np.arange(-len(t), 0), t.to_numpy(), 1)
+        step = np.arange(len(idx))
+        return [
+            np.repeat(train.iloc[-1], len(idx)),
+            train.to_numpy()[len(train) + step - 7 * (step // 7 + 1)],
+            np.repeat(ma28, len(idx)),
+            ma28 * f,
+            (intercept + slope * step) * f,
+        ]
+
+    errs: list[list[np.ndarray]] = [[] for _ in range(5)]
+    for fold in range(26):
+        o = len(s) - 14 - 14 * fold
+        actual = s.iloc[o:o + 14]
+        for i, fc in enumerate(methods(s.iloc[:o], actual.index)):
+            errs[i].append(fc - actual.to_numpy())
+    mae = [np.abs(np.concatenate(e)).mean() for e in errs]
+    ra = r["rolling_accuracy"].sort_values("method_order")
+    assert np.allclose(np.round(mae, 2), ra["mae"].to_numpy())
+    hold_mae = [np.abs(e[0]).mean() for e in errs]
+    assert np.allclose(np.round(hold_mae, 2), r["holdout_accuracy"].sort_values("method_order")["mae"].to_numpy())
+
+    # Forward forecast and its 80% band (nearest-rank percentiles of actual - forecast for method 4).
+    resid = np.sort(-np.concatenate(errs[3]))
+    p10, p90 = resid[int(np.ceil(0.10 * len(resid))) - 1], resid[int(np.ceil(0.90 * len(resid))) - 1]
+    idx = pd.date_range(s.index.max() + pd.Timedelta(days=1), periods=14, freq="D")
+    point = methods(s, idx)[3]
+    fc = r["forecast_14d"]
+    assert np.allclose(point.round(1), fc["forecast"].to_numpy())
+    assert np.allclose((point + p10).clip(min=0).round(1), fc["lower_80"].to_numpy())
+    assert np.allclose((point + p90).round(1), fc["upper_80"].to_numpy())
+
+
+def test_day012_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY012
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def f2(v) -> str:
+        return f"{float(v) + 0.0:.2f}"
+
+    chk = r["cohort_check"].iloc[0]
+    tc = r["trend_check"].iloc[0]
+    wf = r["weekday_factors"].set_index("weekday")
+    hold = r["holdout_forecasts"]
+    ha = r["holdout_accuracy"].set_index("method_order")
+    ra = r["rolling_accuracy"].set_index("method_order")
+    ic = r["interval_check"]
+    fc = r["forecast_14d"]
+    mon = fc[fc["weekday"] == "Mon"].iloc[0]
+    sun = fc[fc["weekday"] == "Sun"].iloc[0]
+    skill = f"{100 * float(ra.loc[4, 'skill_vs_naive']):.0f}%"
+    pre = ic.iloc[1]
+    inside = round(float(pre["coverage_pct"]) * int(pre["days_checked"]) / 100)
+
+    required = [
+        f"**{int(chk['ed_visits']):,}** visits across **{int(chk['calendar_days'])}** calendar days, **{int(chk['zero_arrival_days'])}** days without an arrival",
+        f"averages **{float(chk['mean_arrivals_per_day']):.2f}** arrivals a day, ranging from {int(chk['min_arrivals_day'])} to {int(chk['max_arrivals_day'])}",
+        f"Arrivals averaged **{f2(tc['arrivals_per_day_2024'])}** a day in 2024 and **{f2(tc['arrivals_per_day_2025'])}** in 2025 (**{pct(tc['change_2025_vs_2024_pct'])}**)",
+        f"slope over both years is **{f2(tc['full_period_slope_per_day_per_year'])}** arrivals a day per year",
+        f"between **{f2(tc['lowest_month_per_day'])}** and **{f2(tc['highest_month_per_day'])}**",
+        f"**Holdout ({hold['date'].min()} to {hold['date'].max()}, {int(hold['actual'].sum())} arrivals).**",
+        f"under-forecast the fortnight by {int(ha.loc[1, 'actual_total'] - ha.loc[1, 'forecast_total'])} visits",
+        f"started from an {int(hold['naive_last_day'].iloc[0])}-arrival day",
+        f"MAE {f2(ra.loc[4, 'mae'])} arrivals a day vs {f2(ra.loc[1, 'mae'])} for the naive guess, a {skill} cut",
+        f"best method in **{int(ra.loc[4, 'folds_best'])}** of 26 windows and beat naive in **{int(ra.loc[4, 'folds_beating_naive'])}**",
+        f"barely beats naive ({f2(ra.loc[2, 'mae'])})",
+        f"Adding a 91-day trend gives **{f2(ra.loc[5, 'mae'])}**",
+        f"the last 28 days' mean, **{f2(fc['base_ma28'].iloc[0])}** arrivals a day",
+        f"(**{f2(ic.iloc[0]['err_p10'])}** to **+{f2(ic.iloc[0]['err_p90'])}** arrivals), which cover **{pct(ic.iloc[0]['coverage_pct'])}** of the {int(ic.iloc[0]['days_checked'])} backtest days",
+        f"the forecast totals **{float(fc['forecast'].sum()):.1f}** arrivals",
+        f"covers **{pct(pre['coverage_pct'])}** of the {int(pre['days_checked'])} days ({inside} of {int(pre['days_checked'])})",
+        f"missed by {f2(ra.loc[1, 'mae'])} arrivals a day across 2025; a 28-day average × weekday factor missed by {f2(ra.loc[4, 'mae'])}, {skill} less",
+        f"Expect about {float(mon['forecast']):.1f} arrivals on the next two Mondays against {float(sun['forecast']):.1f} on Sundays",
+        f"a {float(mon['forecast']):.1f} Monday can plausibly run anywhere from {float(mon['lower_80']):.1f} to {float(mon['upper_80']):.1f}",
+    ]
+    for name, row in wf.iterrows():
+        required.append(f"| {name} | {int(row['calendar_days'])} | {float(row['arrivals_per_day']):.2f} | {float(row['weekday_factor']):.3f} |")
+    for _, row in ha.iterrows():
+        required.append(
+            f"| {row['method']} | {f2(row['mae'])} | {pct(row['mape_pct'])} | {f2(row['bias'])} | "
+            f"{float(row['forecast_total']):.1f} | {float(row['skill_vs_naive']):.3f} |"
+        )
+    for _, row in ra.iterrows():
+        required.append(
+            f"| {row['method']} | {f2(row['mae'])} | {pct(row['mape_pct'])} | {f2(row['bias'])} | "
+            f"{float(row['skill_vs_naive']):.3f} | {int(row['folds_best'])} | {int(row['folds_beating_naive'])} |"
+        )
+    for _, row in fc.head(7).iterrows():
+        required.append(
+            f"| {row['date']} | {row['weekday']} | {float(row['forecast']):.1f} | {float(row['lower_80']):.1f}–{float(row['upper_80']):.1f} |"
+        )
+    # The second week repeats the first.
+    assert fc["forecast"].iloc[:7].tolist() == fc["forecast"].iloc[7:].tolist()
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 012 README is missing numbers: {missing}"
+
+
+def test_day012_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY012 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day012_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY012 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 012 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 012 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 012 notebook has error outputs"

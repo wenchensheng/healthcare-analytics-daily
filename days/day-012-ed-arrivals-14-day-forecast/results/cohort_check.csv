@@ -1,0 +1,2 @@
+ed_visits,first_date,last_date,calendar_days,zero_arrival_days,arrivals_in_series,mean_arrivals_per_day,min_arrivals_day,max_arrivals_day,null_arrival_ts
+8000,2024-01-01,2025-12-31,731,0,8000,10.94,2,28,0
