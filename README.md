@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 012: A simple 14-day forecast of ED arrivals from the recent daily trend](days/day-012-ed-arrivals-14-day-forecast/)**.
+The latest entry is **[Day 013: Late and missed medication administration rate by night vs day shift](days/day-013-late-missed-medication-admin-by-shift/)**.
 
 ## Days
 
@@ -22,6 +22,7 @@ The latest entry is **[Day 012: A simple 14-day forecast of ED arrivals from the
 | 010 | 2026-12-04 | ED door-to-provider time and left-without-being-seen rate by hour of day | SQL hour bucketing (strftime), median and p90 from window functions, CASE day parts, acuity standardization, pandas cross-check, Wilson intervals, Matplotlib | [day-010-ed-door-to-provider-and-lwbs-by-hour](days/day-010-ed-door-to-provider-and-lwbs-by-hour/) |
 | 011 | 2026-12-05 | ED arrival heatmap (weekday × hour) and a staffing implication for the peak cells | SQL recursive calendar CTE, weekday × hour grid (strftime, CROSS JOIN), RANK and window medians, VALUES scenario tables, pandas cross-check, Poisson (Byar) intervals, Matplotlib heatmap | [day-011-ed-arrival-heatmap-weekday-hour](days/day-011-ed-arrival-heatmap-weekday-hour/) |
 | 012 | 2026-12-06 | A simple 14-day forecast of ED arrivals from the recent daily trend | SQL recursive calendar CTE, window moving averages, rolling-origin backtest, least-squares slope, nearest-rank percentiles, MAE/MAPE, pandas cross-check, empirical intervals, Matplotlib | [day-012-ed-arrivals-14-day-forecast](days/day-012-ed-arrivals-14-day-forecast/) |
+| 013 | 2026-12-07 | Late and missed medication administration rate by night vs day shift | SQL hour bucketing (strftime), CASE shift mapping, UNION ALL shift schemes and segment tables, window shares, RANK, median and p90 from ROW_NUMBER, excess-vs-reference counts, pandas cross-check, Wilson intervals, Matplotlib | [day-013-late-missed-medication-admin-by-shift](days/day-013-late-missed-medication-admin-by-shift/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -85,7 +86,8 @@ healthcare-analytics-daily/
 │   ├── day-009-heart-failure-readmission-observed-vs-expected/
 │   ├── day-010-ed-door-to-provider-and-lwbs-by-hour/
 │   ├── day-011-ed-arrival-heatmap-weekday-hour/
-│   └── day-012-ed-arrivals-14-day-forecast/
+│   ├── day-012-ed-arrivals-14-day-forecast/
+│   └── day-013-late-missed-medication-admin-by-shift/
 ├── scripts/new_day.py
 └── tests/
 ```

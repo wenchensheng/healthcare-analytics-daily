@@ -152,8 +152,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[9].startswith("- [x]"), "Day 010 should be checked off"
     assert items[10].startswith("- [x]"), "Day 011 should be checked off"
     assert items[11].startswith("- [x]"), "Day 012 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 18
-    assert "Days 001–012 are done" in text
+    assert items[12].startswith("- [x]"), "Day 013 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 17
+    assert "Days 001–013 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -1990,3 +1991,178 @@ def test_day012_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 012 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 012 notebook has error outputs"
+
+
+DAY013 = "day-013-late-missed-medication-admin-by-shift"
+
+
+def test_day013_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY013 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["scheduled_doses"]) == 20410
+    assert int(chk["given_doses"] + chk["late_doses"] + chk["missed_doses"] + chk["refused_doses"]) == 20410
+    for col in ("doses_without_order", "doses_on_cancelled_orders", "given_without_time", "missed_with_time",
+                "minutes_mismatch", "late_within_60", "given_after_60"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["facilities"]) == 1
+
+    h = r["hourly"]
+    assert list(h["hour"]) == list(range(24))
+    assert int(h["doses"].sum()) == 20410
+    night = h[h["shift_8h"] == "night"]
+    assert sorted(night["hour"]) == [0, 1, 2, 3, 4, 5, 6, 23]
+    assert float(night["late_or_missed_pct"].min()) > float(h[h["shift_8h"] != "night"]["late_or_missed_pct"].max())
+
+    s = r["shift_summary"].set_index("shift")
+    assert int(s["doses"].sum()) == 20410
+    assert int(s["late_or_missed"].sum()) == int(chk["late_doses"] + chk["missed_doses"])
+    assert float(s.loc["night", "late_or_missed_pct"]) == 25.5
+    assert float(s.loc["day", "late_or_missed_pct"]) == 10.4
+    assert float(s.loc["night", "ratio_vs_daytime"]) == 2.44
+    assert abs(float(s.loc["day", "excess_vs_daytime_rate"] + s.loc["evening", "excess_vs_daytime_rate"])) < 0.2
+    assert abs(float(s["share_of_late_or_missed_pct"].sum()) - 100) < 0.2
+
+    d = r["shift_definitions"]
+    for scheme, g in d.groupby("scheme"):
+        assert int(g["doses"].sum()) == 20410, scheme
+    seg = r["night_gap_by_segment"].set_index("segment")
+    assert int(seg.loc["High-alert drugs", "night_doses"] + seg.loc["Other drugs", "night_doses"]) == int(seg.loc["All doses", "night_doses"])
+    assert int(seg.loc["2024", "daytime_doses"] + seg.loc["2025", "daytime_doses"]) == int(seg.loc["All doses", "daytime_doses"])
+    assert (seg["night_ratio"] > 2.0).all()
+
+    dc = r["night_by_drug_class"]
+    assert int(dc["night_doses"].sum()) == int(s.loc["night", "doses"])
+    lm = r["late_minutes"]
+    assert int(lm["late_doses"].sum()) == int(chk["late_doses"])
+    wb = r["weekly_burden"].iloc[0]
+    assert abs(float(wb["excess_two_years"]) - float(s.loc["night", "excess_vs_daytime_rate"])) <= 1
+
+
+def test_day013_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Shift rates, segment counts and late-dose medians recomputed from raw rows."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY013 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        a = pd.read_sql(
+            "SELECT a.scheduled_at, a.admin_status, a.minutes_from_schedule, o.is_high_alert "
+            "FROM fact_medication_admin a JOIN fact_medication_order o ON o.med_order_id = a.med_order_id",
+            conn,
+            parse_dates=["scheduled_at"],
+        )
+    a["hour"] = a["scheduled_at"].dt.hour
+    a["failed"] = a["admin_status"].isin(["late", "missed"])
+    a["shift"] = np.select([(a["hour"] >= 23) | (a["hour"] < 7), a["hour"] < 15], ["night", "day"], "evening")
+    s = r["shift_summary"].set_index("shift")
+    for shift, g in a.groupby("shift"):
+        assert len(g) == int(s.loc[shift, "doses"])
+        assert int(g["failed"].sum()) == int(s.loc[shift, "late_or_missed"])
+        late = g.loc[g["admin_status"] == "late", "minutes_from_schedule"]
+        assert float(late.median()) == float(r["late_minutes"].set_index("shift").loc[shift, "median_minutes_late"])
+    ha = a[(a["is_high_alert"] == 1) & (a["shift"] == "night")]
+    seg = r["night_gap_by_segment"].set_index("segment")
+    assert len(ha) == int(seg.loc["High-alert drugs", "night_doses"])
+    assert int(ha["failed"].sum()) == int(seg.loc["High-alert drugs", "night_late_or_missed"])
+
+
+def test_day013_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY013
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return f"{100 * (c - w):.1f}%–{100 * (c + w):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    h = r["hourly"].set_index("hour")
+    s = r["shift_summary"].set_index("shift")
+    d = r["shift_definitions"]
+    seg = r["night_gap_by_segment"].set_index("segment")
+    dc = r["night_by_drug_class"]
+    lm = r["late_minutes"].set_index("shift")
+    wb = r["weekly_burden"].iloc[0]
+    night_h = h[h["shift_8h"] == "night"]["late_or_missed_pct"]
+    day_h = h[h["shift_8h"] != "night"]["late_or_missed_pct"]
+    n, dy, ev = s.loc["night"], s.loc["day"], s.loc["evening"]
+
+    required = [
+        f"**{int(chk['scheduled_doses']):,}** scheduled doses on **{int(chk['orders_with_doses']):,}** orders across **{int(chk['stays']):,}** stays",
+        f"**{int(chk['given_doses']):,}** were given on time, **{int(chk['late_doses']):,}** late, **{int(chk['missed_doses']):,}** missed and **{int(chk['refused_doses']):,}** refused",
+        f"overall late-or-missed rate of **{pct(chk['late_or_missed_pct'])}**",
+        f"(**{int(chk['minutes_mismatch'])}** mismatches)",
+        f"**Night doses are late or missed {float(n['ratio_vs_daytime']):.2f}× as often as daytime doses.**",
+        f"but **{pct(n['share_of_late_or_missed_pct'])}** of the late or missed ones",
+        f"**{pct(n['late_pct'])}** of night doses are late (vs {pct(dy['late_pct'])} day)",
+        f"**{pct(n['missed_pct'])}** are missed (vs {pct(dy['missed_pct'])} day)",
+        f"missed doses run **{float(n['missed_ratio_vs_daytime']):.2f}×** the daytime rate",
+        f"({pct(n['refused_pct'])} vs {pct(dy['refused_pct'])})",
+        f"night **{wilson(int(n['late_or_missed']), int(n['doses']))}**",
+        f"day **{wilson(int(dy['late_or_missed']), int(dy['doses']))}**",
+        f"evening **{wilson(int(ev['late_or_missed']), int(ev['doses']))}**",
+        f"(**{pct(night_h.min())}** at {int(night_h.idxmin()):02d}:00)",
+        f"(**{pct(day_h.max())}** at {int(day_h.idxmax()):02d}:00)",
+        f"the peak is {int(h['late_or_missed_pct'].idxmax()):02d}:00 at **{pct(h['late_or_missed_pct'].max())}**",
+        f"**{int(seg.loc['High-alert drugs', 'night_late_or_missed'])}** of their **{int(seg.loc['High-alert drugs', 'night_doses']):,}** night doses",
+        f"night rates run from **{pct(dc['night_pct'].min())}** ({dc.loc[dc['night_pct'].idxmin(), 'drug_class']})",
+        f"to **{pct(dc['night_pct'].max())}** ({dc.loc[dc['night_pct'].idxmax(), 'drug_class']})",
+        f"**{float(lm.loc['day', 'median_minutes_late']):.0f}** minutes late on day shift, **{float(lm.loc['evening', 'median_minutes_late']):.0f}** on evening and **{float(lm.loc['night', 'median_minutes_late']):.0f}** on night",
+        f"Night averages **{float(wb['night_doses_per_week']):.1f}** scheduled doses a week and **{float(wb['night_late_or_missed_per_week']):.1f}** late or missed ones",
+        f"at the daytime rate it would be **{float(wb['expected_at_daytime_rate_per_week']):.1f}**",
+        f"an excess of **{float(wb['excess_per_week']):.1f}** a week, or **{int(wb['excess_two_years'])}** doses over the two years, **{int(wb['excess_missed_two_years'])}** of them missed outright",
+        f"about {float(wb['excess_per_week']):.1f} late or missed doses a week ({int(wb['excess_two_years'])} over two years)",
+        f"({int(seg.loc['High-alert drugs', 'night_late_or_missed'])} late or missed over two years)",
+        f"the overnight block at {float(n['ratio_vs_daytime']):.2f}× daytime",
+    ]
+    for shift, row in s.iterrows():
+        required.append(
+            f"| {shift.capitalize()} | {row['hours']} | {int(row['doses']):,} | {int(row['late']):,} | {int(row['missed']):,} | "
+            f"{int(row['refused']):,} | {pct(row['late_or_missed_pct'])} | {pct(row['share_of_doses_pct'])} | {pct(row['share_of_late_or_missed_pct'])} |"
+        )
+    for _, row in d[(d["scheme"] == "12-hour") | (d["shift"] == "night")].iterrows():
+        required.append(
+            f"| {row['scheme']} | {row['shift']} | {row['hours']} | {int(row['doses']):,} | {pct(row['late_or_missed_pct'])} | {float(row['ratio_vs_day']):.2f} |"
+        )
+    d12 = d[d["scheme"] == "12-hour"].set_index("shift")
+    d8 = d[d["scheme"] == "8-hour"].set_index("shift")
+    required.append(f"looks like {float(d12.loc['night', 'ratio_vs_day']):.1f}× instead of {float(d8.loc['night', 'ratio_vs_day']):.1f}×")
+    for name, row in seg.iterrows():
+        required.append(
+            f"| {name} | {int(row['daytime_doses']):,} | {int(row['night_doses']):,} | {pct(row['daytime_pct'])} | {pct(row['night_pct'])} | "
+            f"{float(row['gap_points']):.1f} | {float(row['night_ratio']):.2f} |"
+        )
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 013 README is missing numbers: {missing}"
+
+
+def test_day013_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY013 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day013_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY013 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 013 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 013 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 013 notebook has error outputs"

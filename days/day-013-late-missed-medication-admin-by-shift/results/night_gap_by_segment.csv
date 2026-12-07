@@ -1,0 +1,10 @@
+segment_order,segment,daytime_doses,night_doses,daytime_late_or_missed,night_late_or_missed,daytime_pct,night_pct,gap_points,night_ratio
+1,All doses,13779,6631,1439,1689,10.4,25.5,15.0,2.44
+2,High-alert drugs,4197,1986,425,520,10.1,26.2,16.1,2.59
+3,Other drugs,9582,4645,1014,1169,10.6,25.2,14.6,2.38
+4,IV route,1604,756,152,177,9.5,23.4,13.9,2.47
+5,Oral route,12175,5875,1287,1512,10.6,25.7,15.2,2.43
+6,Weekday (Mon-Fri),9855,4814,1057,1242,10.7,25.8,15.1,2.41
+7,Weekend (Sat-Sun),3924,1817,382,447,9.7,24.6,14.9,2.53
+8,2024,7111,3411,727,868,10.2,25.4,15.2,2.49
+9,2025,6668,3220,712,821,10.7,25.5,14.8,2.39

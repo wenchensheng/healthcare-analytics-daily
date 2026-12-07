@@ -1,0 +1,6 @@
+scheme_order,scheme,shift,hours,doses,late_or_missed,late_or_missed_pct,ratio_vs_day
+1,8-hour,day,07:00-14:59,6861,711,10.4,1.0
+1,8-hour,evening,15:00-22:59,6918,728,10.5,1.02
+1,8-hour,night,23:00-06:59,6631,1689,25.5,2.46
+2,12-hour,day,07:00-18:59,10387,1071,10.3,1.0
+2,12-hour,night,19:00-06:59,10023,2057,20.5,1.99

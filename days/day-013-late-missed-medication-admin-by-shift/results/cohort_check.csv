@@ -1,0 +1,2 @@
+scheduled_doses,orders_with_doses,stays,facilities,first_scheduled_date,last_scheduled_date,given_doses,late_doses,missed_doses,refused_doses,late_or_missed_pct,doses_without_order,doses_on_cancelled_orders,given_without_time,missed_with_time,minutes_mismatch,late_within_60,given_after_60
+20410,11986,2802,1,2024-01-01,2025-12-31,16875,2062,1066,407,15.3,0,0,0,0,0,0,0

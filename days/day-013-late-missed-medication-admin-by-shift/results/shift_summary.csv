@@ -1,0 +1,4 @@
+shift_order,shift,hours,doses,given_on_time,late,missed,refused,late_or_missed,late_pct,missed_pct,refused_pct,late_or_missed_pct,share_of_doses_pct,share_of_late_or_missed_pct,ratio_vs_daytime,missed_ratio_vs_daytime,excess_vs_daytime_rate
+1,day,07:00-14:59,6861,6022,471,240,128,711,6.9,3.5,1.9,10.4,33.6,22.7,0.99,1.04,-5.5
+2,evening,15:00-22:59,6918,6057,506,222,133,728,7.3,3.2,1.9,10.5,33.9,23.3,1.01,0.96,5.5
+3,night,23:00-06:59,6631,4796,1085,604,146,1689,16.4,9.1,2.2,25.5,32.5,54.0,2.44,2.72,996.5
