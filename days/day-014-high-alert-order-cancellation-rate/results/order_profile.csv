@@ -1,0 +1,5 @@
+drug_group,outcome,orders,median_hours_from_admission,first_24h_pct,mean_quantity,median_estimated_cost,total_estimated_cost
+High-alert,cancelled,1301,38.5,34.1,4.46,4.36,25581.47
+High-alert,not cancelled,3665,38.5,33.9,4.54,4.4,75921.31
+Other,cancelled,2109,40.9,31.7,4.55,0.54,4021.81
+Other,not cancelled,8321,40.1,32.6,4.46,0.55,15222.8

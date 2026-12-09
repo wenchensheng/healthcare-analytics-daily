@@ -1,0 +1,31 @@
+drug_id,drug_name,drug_class,drug_group,orders,cancelled,cancelled_pct,rank_highest
+D13,oxycodone,opioid,High-alert,450,131,29.1,1
+D25,insulin lispro (generic),antidiabetic,High-alert,389,111,28.5,2
+D11,insulin glargine,antidiabetic,High-alert,440,125,28.4,3
+D15,enoxaparin,anticoagulant,High-alert,449,124,27.6,4
+D22,warfarin,anticoagulant,High-alert,438,118,26.9,5
+D19,hydromorphone,opioid,High-alert,442,115,26.0,6
+D12,hydrocodone-acetaminophen,opioid,High-alert,432,111,25.7,7
+D23,apixaban,anticoagulant,High-alert,448,114,25.4,8
+D14,heparin,anticoagulant,High-alert,654,163,24.9,9
+D03,atorvastatin,statin,Other,626,151,24.1,10
+D24,insulin lispro (brand),antidiabetic,High-alert,404,96,23.8,11
+D21,aspirin,antiplatelet,Other,641,149,23.2,12
+D28,acetaminophen,analgesic,Other,429,96,22.4,13
+D16,vancomycin,antibiotic,High-alert,420,93,22.1,14
+D30,prednisone,corticosteroid,Other,565,122,21.6,15
+D29,ipratropium,bronchodilator,Other,520,106,20.4,16
+D18,ondansetron,antiemetic,Other,596,121,20.3,17
+D09,metoprolol,beta_blocker,Other,716,144,20.1,18
+D20,pantoprazole,ppi,Other,763,153,20.1,19
+D01,metformin,antidiabetic,Other,631,126,20.0,20
+D04,amlodipine,antihypertensive,Other,411,82,20.0,21
+D07,albuterol,bronchodilator,Other,618,123,19.9,22
+D02,lisinopril,antihypertensive,Other,630,124,19.7,24
+D08,furosemide,diuretic,Other,751,148,19.7,23
+D26,rosuvastatin (brand),statin,Other,444,86,19.4,25
+D05,omeprazole,ppi,Other,430,83,19.3,26
+D17,cefazolin,antibiotic,Other,443,81,18.3,27
+D27,rosuvastatin (generic),statin,Other,380,69,18.2,28
+D10,losartan,antihypertensive,Other,412,72,17.5,29
+D06,levothyroxine,thyroid,Other,424,73,17.2,30

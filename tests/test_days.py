@@ -153,8 +153,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[10].startswith("- [x]"), "Day 011 should be checked off"
     assert items[11].startswith("- [x]"), "Day 012 should be checked off"
     assert items[12].startswith("- [x]"), "Day 013 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 17
-    assert "Days 001–013 are done" in text
+    assert items[13].startswith("- [x]"), "Day 014 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 16
+    assert "Days 001–014 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -2166,3 +2167,205 @@ def test_day013_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 013 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 013 notebook has error outputs"
+
+
+DAY014 = "day-014-high-alert-order-cancellation-rate"
+
+
+def test_day014_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY014 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["orders"]) == 15396
+    assert int(chk["completed_orders"] + chk["discontinued_orders"] + chk["cancelled_orders"]) == 15396
+    assert int(chk["cancelled_orders"]) == 3410
+    assert float(chk["cancelled_pct"]) == 22.1
+    for col in ("other_status", "orders_without_drug", "drug_attribute_mismatch", "orders_without_stay",
+                "ordered_outside_stay", "cancelled_with_doses", "active_without_doses", "cost_mismatch"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["facilities"]) == 1
+    assert int(chk["drugs_ordered"]) == 30
+
+    hs = r["high_alert_summary"].set_index("drug_group")
+    assert int(hs["orders"].sum()) == 15396
+    assert int(hs["cancelled"].sum()) == 3410
+    assert int(hs["drugs"].sum()) == 30
+    assert float(hs.loc["High-alert", "cancelled_pct"]) == 26.2
+    assert float(hs.loc["Other", "cancelled_pct"]) == 20.2
+    assert float(hs.loc["High-alert", "ratio_vs_other"]) == 1.30
+    assert float(hs.loc["High-alert", "excess_vs_other_rate"]) == 296.8
+    assert abs(float(hs["share_of_cancelled_pct"].sum()) - 100) < 0.2
+
+    dc = r["by_drug_class"]
+    assert int(dc["orders"].sum()) == 15396
+    assert int(dc["cancelled"].sum()) == 3410
+    top3 = dc.sort_values("rank_highest").head(3)
+    assert set(top3["drug_group"]) == {"High-alert"}
+    assert set(top3["drug_class"]) == {"opioid", "antidiabetic", "anticoagulant"}
+
+    bd = r["by_drug"]
+    assert len(bd) == 30
+    assert set(bd.sort_values("cancelled_pct", ascending=False).head(9)["drug_group"]) == {"High-alert"}
+
+    wc = r["within_class"].set_index("drug_class")
+    assert sorted(wc.index) == ["antibiotic", "antidiabetic"]
+    assert (wc["ratio"] > 1).all()
+
+    seg = r["gap_by_segment"].set_index("segment")
+    for a, b in (("IV route", "Oral route"), ("Ordered 07:00-22:59", "Ordered 23:00-06:59"),
+                 ("Weekday (Mon-Fri)", "Weekend (Sat-Sun)"), ("2024", "2025")):
+        for col in ("ha_orders", "ha_cancelled", "other_orders", "other_cancelled"):
+            assert int(seg.loc[a, col] + seg.loc[b, col]) == int(seg.loc["All orders", col]), (a, col)
+    assert (seg["ratio"] > 1.1).all()
+
+    bc = r["by_condition"]
+    assert int(bc["orders"].sum()) == 15396
+    assert (bc["ratio"] > 1).all()
+
+    op = r["order_profile"]
+    assert int(op["orders"].sum()) == 15396
+    wb = r["weekly_burden"].iloc[0]
+    assert abs(float(wb["excess_two_years"]) - float(hs.loc["High-alert", "excess_vs_other_rate"])) <= 1
+
+
+def test_day014_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Group, class and segment rates and order-profile medians recomputed from raw rows."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY014 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        o = pd.read_sql(
+            "SELECT o.order_status, o.route, o.ordered_at, d.drug_class, d.is_high_alert, s.admission_date "
+            "FROM fact_medication_order o JOIN dim_drug d ON d.drug_id = o.drug_id "
+            "JOIN fact_inpatient_stay s ON s.stay_id = o.stay_id",
+            conn,
+            parse_dates=["ordered_at", "admission_date"],
+        )
+    o["cancelled"] = o["order_status"].eq("cancelled")
+    o["group"] = np.where(o["is_high_alert"] == 1, "High-alert", "Other")
+    hs = r["high_alert_summary"].set_index("drug_group")
+    for grp, g in o.groupby("group"):
+        assert len(g) == int(hs.loc[grp, "orders"])
+        assert int(g["cancelled"].sum()) == int(hs.loc[grp, "cancelled"])
+    dc = r["by_drug_class"].set_index(["drug_class", "drug_group"])
+    for key, g in o.groupby(["drug_class", "group"]):
+        assert int(g["cancelled"].sum()) == int(dc.loc[key, "cancelled"]), key
+    seg = r["gap_by_segment"].set_index("segment")
+    iv = o[o["route"] == "IV"]
+    assert int(iv.loc[iv["is_high_alert"] == 1, "cancelled"].sum()) == int(seg.loc["IV route", "ha_cancelled"])
+    hour = o["ordered_at"].dt.hour
+    night = o[(hour >= 23) | (hour < 7)]
+    assert int((night["is_high_alert"] == 0).sum()) == int(seg.loc["Ordered 23:00-06:59", "other_orders"])
+    o["hours"] = (o["ordered_at"] - o["admission_date"]).dt.total_seconds() / 3600
+    o["outcome"] = np.where(o["cancelled"], "cancelled", "not cancelled")
+    op = r["order_profile"].set_index(["drug_group", "outcome"])
+    for key, g in o.groupby(["group", "outcome"]):
+        assert abs(round(float(g["hours"].median()), 1) - float(op.loc[key, "median_hours_from_admission"])) <= 0.05, key
+
+
+def test_day014_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY014
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return f"{100 * (c - w):.1f}%–{100 * (c + w):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    hs = r["high_alert_summary"].set_index("drug_group")
+    ha, ot = hs.loc["High-alert"], hs.loc["Other"]
+    dc = r["by_drug_class"]
+    dci = dc.set_index(["drug_class", "drug_group"])
+    other_cls = dc[dc["drug_group"] == "Other"]
+    bd = r["by_drug"]
+    top = bd.sort_values("cancelled_pct", ascending=False).iloc[0]
+    ator = bd.set_index("drug_name").loc["atorvastatin"]
+    wc = r["within_class"].set_index("drug_class")
+    seg = r["gap_by_segment"].set_index("segment")
+    bc = r["by_condition"]
+    op = r["order_profile"].set_index(["drug_group", "outcome"])
+    wb = r["weekly_burden"].iloc[0]
+
+    required = [
+        f"**{int(chk['orders']):,}** orders on **{int(chk['stays']):,}** stays for **{int(chk['patients']):,}** patients, across **{int(chk['drugs_ordered'])}** drugs",
+        f"**{int(chk['completed_orders']):,}** orders were completed, **{int(chk['discontinued_orders']):,}** discontinued and **{int(chk['cancelled_orders']):,}** cancelled",
+        f"overall cancellation rate of **{pct(chk['cancelled_pct'])}**",
+        f"(**{int(chk['drug_attribute_mismatch'])}** mismatches)",
+        f"**High-alert orders are cancelled {float(ha['ratio_vs_other']):.2f}× as often as other orders.**",
+        f"The gap is **{float(ha['gap_points']):.1f}** points",
+        f"high-alert **{wilson(int(ha['cancelled']), int(ha['orders']))}**",
+        f"other **{wilson(int(ot['cancelled']), int(ot['orders']))}**",
+        f"Opioids (**{pct(dci.loc[('opioid', 'High-alert'), 'cancelled_pct'])}**)",
+        f"high-alert antidiabetics (insulins, **{pct(dci.loc[('antidiabetic', 'High-alert'), 'cancelled_pct'])}**)",
+        f"anticoagulants (**{pct(dci.loc[('anticoagulant', 'High-alert'), 'cancelled_pct'])}**)",
+        f"lower at **{pct(dci.loc[('antibiotic', 'High-alert'), 'cancelled_pct'])}**",
+        f"from **{pct(other_cls['cancelled_pct'].min())}** ({other_cls.loc[other_cls['cancelled_pct'].idxmin(), 'drug_class']})",
+        f"to **{pct(other_cls['cancelled_pct'].max())}** ({other_cls.loc[other_cls['cancelled_pct'].idxmax(), 'drug_class']})",
+        f"led by {top['drug_name']} at **{pct(top['cancelled_pct'])}**",
+        f"atorvastatin (**{pct(ator['cancelled_pct'])}**)",
+        f"Insulin orders are cancelled **{pct(wc.loc['antidiabetic', 'ha_cancelled_pct'])}** of the time against **{pct(wc.loc['antidiabetic', 'other_cancelled_pct'])}** for metformin ({float(wc.loc['antidiabetic', 'ratio']):.2f}×)",
+        f"vancomycin **{pct(wc.loc['antibiotic', 'ha_cancelled_pct'])}** against **{pct(wc.loc['antibiotic', 'other_cancelled_pct'])}** for cefazolin ({float(wc.loc['antibiotic', 'ratio']):.2f}×)",
+        f"only {int(seg.loc['IV route', 'other_orders'])} IV orders are for routine drugs",
+        f"from **{float(bc['ratio'].min()):.2f}** ({bc.loc[bc['ratio'].idxmin(), 'principal_condition']})",
+        f"to **{float(bc['ratio'].max()):.2f}** ({bc.loc[bc['ratio'].idxmax(), 'principal_condition']})",
+        f"median **{float(op.loc[('High-alert', 'cancelled'), 'median_hours_from_admission']):.1f}** hours after admission",
+        f"(**{float(op.loc[('High-alert', 'not cancelled'), 'median_hours_from_admission']):.1f}**)",
+        f"average **{float(wb['ha_orders_per_week']):.1f}** orders a week and **{float(wb['ha_cancelled_per_week']):.1f}** cancellations",
+        f"at the other-drug rate it would be **{float(wb['expected_at_other_rate_per_week']):.1f}**",
+        f"an excess of **{float(wb['excess_per_week']):.1f}** a week, or **{int(wb['excess_two_years'])}** orders over the two years",
+        f"**${float(wb['ha_cancelled_estimated_cost']):,.2f}**",
+        f"At {pct(ha['cancelled_pct'])} vs {pct(ot['cancelled_pct'])} for other drugs",
+        f"but {pct(ha['share_of_cancelled_pct'])} of cancellations",
+        f"led by {top['drug_name']} at {pct(top['cancelled_pct'])}",
+        f"about {float(wb['excess_per_week']):.1f} extra high-alert cancellations a week ({int(wb['excess_two_years'])} over two years)",
+    ]
+    for grp, row in hs.iterrows():
+        required.append(
+            f"| {grp} | {int(row['drugs'])} | {int(row['orders']):,} | {pct(row['completed_pct'])} | {pct(row['discontinued_pct'])} | "
+            f"{int(row['cancelled']):,} | {pct(row['cancelled_pct'])} | {pct(row['share_of_orders_pct'])} | {pct(row['share_of_cancelled_pct'])} |"
+        )
+    for (cls, grp), row in dci.iterrows():
+        if grp == "High-alert" or cls in wc.index:
+            required.append(
+                f"| {cls} | {grp} | {int(row['orders']):,} | {pct(row['cancelled_pct'])} | {float(row['ratio_vs_other']):.2f} |"
+            )
+    for name, row in seg.iterrows():
+        required.append(
+            f"| {name} | {int(row['ha_orders']):,} | {int(row['other_orders']):,} | {pct(row['ha_cancelled_pct'])} | "
+            f"{pct(row['other_cancelled_pct'])} | {float(row['gap_points']):.1f} | {float(row['ratio']):.2f} |"
+        )
+    missing = sorted({item for item in required if item not in readme})
+    assert not missing, f"Day 014 README is missing numbers: {missing}"
+
+
+def test_day014_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY014 / "chart.png"
+    if not chart.exists():
+        pytest.skip("chart.png not built yet; run python run_all.py first")
+    assert chart.stat().st_size > 10_000, "chart.png looks too small to be a real figure"
+
+
+def test_day014_notebook_has_outputs(repo_root: Path) -> None:
+    import nbformat
+
+    path = repo_root / "days" / DAY014 / "analysis.ipynb"
+    if not path.exists():
+        pytest.fail("Day 014 notebook is missing")
+    nb = nbformat.read(path, as_version=4)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    executed = [c for c in code_cells if c.get("outputs")]
+    if not executed:
+        pytest.skip("notebook has not been executed yet; run python run_all.py first")
+    assert len(executed) >= 3, "Expected executed outputs in the Day 014 notebook"
+    errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
+    assert not errors, "Day 014 notebook has error outputs"

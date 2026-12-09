@@ -1,0 +1,8 @@
+principal_condition,orders,high_alert_share_pct,ha_orders,ha_cancelled_pct,other_orders,other_cancelled_pct,ratio
+pneumonia,1769,38.3,678,27.3,1091,18.9,1.45
+heart_failure,2761,23.3,643,27.2,2118,19.9,1.37
+other_surgical,2287,37.5,858,26.6,1429,20.3,1.31
+joint_replacement,1357,37.7,511,25.2,846,19.7,1.28
+other_medical,4006,36.8,1473,26.2,2533,20.9,1.25
+sepsis,1250,36.6,458,25.1,792,20.5,1.23
+copd,1966,17.5,345,24.1,1621,20.5,1.17

@@ -1,0 +1,18 @@
+drug_class,drug_group,drugs,drug_names,orders,cancelled,cancelled_pct,ratio_vs_other,rank_highest
+opioid,High-alert,3,"oxycodone,hydrocodone-acetaminophen,hydromorphone",1324,357,27.0,1.33,1
+antidiabetic,High-alert,3,"insulin lispro (generic),insulin lispro (brand),insulin glargine",1233,332,26.9,1.33,2
+anticoagulant,High-alert,4,"enoxaparin,heparin,warfarin,apixaban",1989,519,26.1,1.29,3
+antiplatelet,Other,1,aspirin,641,149,23.2,1.15,4
+analgesic,Other,1,acetaminophen,429,96,22.4,1.11,5
+antibiotic,High-alert,1,vancomycin,420,93,22.1,1.1,6
+corticosteroid,Other,1,prednisone,565,122,21.6,1.07,7
+statin,Other,3,"rosuvastatin (brand),atorvastatin,rosuvastatin (generic)",1450,306,21.1,1.04,8
+antiemetic,Other,1,ondansetron,596,121,20.3,1.0,9
+bronchodilator,Other,2,"albuterol,ipratropium",1138,229,20.1,1.0,10
+beta_blocker,Other,1,metoprolol,716,144,20.1,0.99,11
+antidiabetic,Other,1,metformin,631,126,20.0,0.99,12
+ppi,Other,2,"omeprazole,pantoprazole",1193,236,19.8,0.98,13
+diuretic,Other,1,furosemide,751,148,19.7,0.97,14
+antihypertensive,Other,3,"losartan,amlodipine,lisinopril",1453,278,19.1,0.95,15
+antibiotic,Other,1,cefazolin,443,81,18.3,0.9,16
+thyroid,Other,1,levothyroxine,424,73,17.2,0.85,17

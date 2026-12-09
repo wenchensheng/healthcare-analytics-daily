@@ -1,0 +1,3 @@
+drug_class,high_alert_drugs,other_drugs,ha_orders,ha_cancelled,ha_cancelled_pct,other_orders,other_cancelled,other_cancelled_pct,gap_points,ratio
+antibiotic,vancomycin,cefazolin,420,93,22.1,443,81,18.3,3.9,1.21
+antidiabetic,"insulin lispro (generic),insulin lispro (brand),insulin glargine",metformin,1233,332,26.9,631,126,20.0,7.0,1.35

@@ -1,0 +1,2 @@
+orders,stays,patients,facilities,drugs_ordered,first_order_date,last_order_date,completed_orders,discontinued_orders,cancelled_orders,other_status,cancelled_pct,orders_without_drug,drug_attribute_mismatch,orders_without_stay,ordered_outside_stay,cancelled_with_doses,active_without_doses,cost_mismatch
+15396,2806,2014,1,30,2024-01-01,2025-12-30,9079,2907,3410,0,22.1,0,0,0,0,0,0,0
