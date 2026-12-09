@@ -154,8 +154,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[11].startswith("- [x]"), "Day 012 should be checked off"
     assert items[12].startswith("- [x]"), "Day 013 should be checked off"
     assert items[13].startswith("- [x]"), "Day 014 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 16
-    assert "Days 001–014 are done" in text
+    assert items[14].startswith("- [x]"), "Day 015 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 15
+    assert "Days 001–015 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -2369,3 +2370,168 @@ def test_day014_notebook_has_outputs(repo_root: Path) -> None:
     assert len(executed) >= 3, "Expected executed outputs in the Day 014 notebook"
     errors = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     assert not errors, "Day 014 notebook has error outputs"
+
+
+DAY015 = "day-015-generic-substitution-opportunity"
+
+
+def test_day015_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY015 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["orders"]) == 15396
+    assert int(chk["dispensed_orders"]) == 11986
+    assert int(chk["drugs_ordered"]) == 30
+    assert int(chk["brand_products"]) == 3
+    assert int(chk["substitutable_molecules"]) == 2
+    for col in ("pairs_split_across_classes", "orders_without_drug", "drug_attribute_mismatch",
+                "cost_mismatch", "bad_quantity_or_price"):
+        assert int(chk[col]) == 0, col
+
+    bo = r["brand_share_overall"].set_index("product_type")
+    assert int(bo["orders"].sum()) == 11986
+    assert abs(float(bo["spend"].sum()) - float(chk["dispensed_spend"])) < 0.05
+    assert float(bo.loc["Brand", "share_of_orders_pct"]) == 8.3
+    assert float(bo.loc["Brand", "share_of_spend_pct"]) == 61.5
+
+    bc = r["by_class"]
+    assert sorted(bc["drug_class"]) == ["anticoagulant", "antidiabetic", "statin"]
+    assert abs(float(bc["brand_spend"].sum()) - float(bo.loc["Brand", "spend"])) < 0.05
+
+    ps = r["pair_savings"].set_index("molecule")
+    assert sorted(ps.index) == ["insulin lispro", "rosuvastatin"]
+    assert (ps["price_ratio"] > 1).all()
+    assert (ps["savings_two_years"] > 0).all()
+    for m, row in ps.iterrows():
+        assert abs(float(row["brand_spend"] - row["brand_units_at_generic_price"] - row["savings_two_years"])) < 0.02, m
+        assert abs(float(row["savings_per_year"]) * 2 - float(row["savings_two_years"])) < 0.02, m
+    assert float(ps.loc["insulin lispro", "savings_per_year"]) == 7670.08
+    assert float(ps.loc["rosuvastatin", "savings_per_year"]) == 4658.38
+
+    sc = r["savings_scenarios"].set_index("conversion_pct")
+    assert abs(float(sc.loc[100, "savings_per_year"]) - float(ps["savings_per_year"].sum())) < 0.02
+    for pct in (25, 50, 80):
+        assert abs(float(sc.loc[pct, "savings_per_year"]) - float(sc.loc[100, "savings_per_year"]) * pct / 100) < 0.02
+
+    by = r["by_year"]
+    for m, g in by.groupby("molecule"):
+        assert int(g["orders"].sum()) == int(ps.loc[m, "brand_orders"] + ps.loc[m, "generic_orders"]), m
+        assert int(g["brand_orders"].sum()) == int(ps.loc[m, "brand_orders"]), m
+    cond = r["by_condition"]
+    assert int(cond["brand_orders"].sum()) == int(ps["brand_orders"].sum())
+
+    bw = r["brand_without_generic"]
+    assert list(bw["drug_name"]) == ["apixaban"]
+    assert abs(float(bw["spend"].sum()) + float(ps["brand_spend"].sum()) - float(bo.loc["Brand", "spend"])) < 0.05
+
+
+def test_day015_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Brand share, generic prices and savings recomputed from raw rows."""
+    import sqlite3
+
+    r = _result_map(repo_root / "days" / DAY015 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        o = pd.read_sql(
+            "SELECT o.quantity, o.estimated_cost, o.order_status, d.drug_name, d.is_brand "
+            "FROM fact_medication_order o JOIN dim_drug d ON d.drug_id = o.drug_id",
+            conn,
+        )
+    o = o[o["order_status"] != "cancelled"].copy()
+    o["molecule"] = o["drug_name"].str.replace(r" \((brand|generic)\)$", "", regex=True)
+    ps = r["pair_savings"].set_index("molecule")
+    for m, g in o[o["molecule"].isin(ps.index)].groupby("molecule"):
+        br, ge = g[g["is_brand"] == 1], g[g["is_brand"] == 0]
+        price = ge["estimated_cost"].sum() / ge["quantity"].sum()
+        assert len(br) == int(ps.loc[m, "brand_orders"]) and len(ge) == int(ps.loc[m, "generic_orders"]), m
+        assert round(price, 2) == float(ps.loc[m, "generic_price_per_unit"]), m
+        assert abs(br["estimated_cost"].sum() - br["quantity"].sum() * price - float(ps.loc[m, "savings_two_years"])) < 0.01, m
+    bo = r["brand_share_overall"].set_index("product_type")
+    assert round(100 * o["is_brand"].mean(), 1) == float(bo.loc["Brand", "share_of_orders_pct"])
+
+
+def test_day015_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY015
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def usd(v) -> str:
+        return "$" + f"{float(v):,.2f}"
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return f"{100 * (c - w):.1f}%–{100 * (c + w):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    bo = r["brand_share_overall"].set_index("product_type")
+    ps = r["pair_savings"].set_index("molecule")
+    sc = r["savings_scenarios"].set_index("conversion_pct")
+    by = r["by_year"].set_index(["molecule", "order_year"])
+    cond = r["by_condition"]
+    bw = r["brand_without_generic"].iloc[0]
+    full_two_years = float(ps["savings_two_years"].sum())
+
+    required = [
+        f"**{int(chk['orders']):,}** orders, of which **{int(chk['dispensed_orders']):,}** were dispensed, across **{int(chk['drugs_ordered'])}** drugs, **{int(chk['brand_products'])}** of them brand products",
+        f"**{int(chk['substitutable_molecules'])}** molecules have both a brand and a generic",
+        f"(**{int(chk['drug_attribute_mismatch'])}** mismatches)",
+        f"**{usd(chk['dispensed_spend'])}** of estimated spend",
+        f"**Brand products are {pct(bo.loc['Brand', 'share_of_orders_pct'])} of dispensed orders but {pct(bo.loc['Brand', 'share_of_spend_pct'])} of spend.**",
+        f"**{usd(bo.loc['Brand', 'spend_per_unit'])}** a unit on average against **{usd(bo.loc['Generic', 'spend_per_unit'])}**",
+        f"Brand insulin lispro takes **{pct(ps.loc['insulin lispro', 'brand_share_of_spend_pct'])}**",
+        f"brand rosuvastatin **{pct(ps.loc['rosuvastatin', 'brand_share_of_spend_pct'])}**",
+        f"remove **{pct(ps.loc['rosuvastatin', 'savings_pct_of_molecule_spend'])}**",
+        f"(insulin lispro: **{pct(ps.loc['insulin lispro', 'savings_pct_of_molecule_spend'])}**)",
+        f"A full like-for-like switch is worth **{usd(sc.loc[100, 'savings_per_year'])}** a year, about **{100 * full_two_years / float(chk['dispensed_spend']):.1f}%**",
+        f"from **{pct(by.loc[('insulin lispro', '2024'), 'brand_share_of_orders_pct'])}** to **{pct(by.loc[('insulin lispro', '2025'), 'brand_share_of_orders_pct'])}** for insulin lispro",
+        f"from **{pct(by.loc[('rosuvastatin', '2024'), 'brand_share_of_orders_pct'])}** to **{pct(by.loc[('rosuvastatin', '2025'), 'brand_share_of_orders_pct'])}** for rosuvastatin",
+        f"from **{pct(cond['brand_share_of_orders_pct'].min())}** ({cond.loc[cond['brand_share_of_orders_pct'].idxmin(), 'principal_condition']})",
+        f"to **{pct(cond['brand_share_of_orders_pct'].max())}** ({cond.loc[cond['brand_share_of_orders_pct'].idxmax(), 'principal_condition']})",
+        f"**{int(bw['dispensed_orders'])}** dispensed orders and **{usd(bw['spend'])}** of spend (**{usd(bw['spend_per_year'])}** a year, **{pct(bw['share_of_all_spend_pct'])}** of all spend)",
+        f"worth up to {usd(sc.loc[100, 'savings_per_year'])} a year",
+        f"Insulin lispro carries {usd(ps.loc['insulin lispro', 'savings_per_year'])}",
+        f"brand rosuvastatin costs {float(ps.loc['rosuvastatin', 'price_ratio']):.1f}× its generic",
+        f"Apixaban ({pct(bw['share_of_all_spend_pct'])} of spend)",
+    ]
+    for _, row in r["by_class"].iterrows():
+        required.append(
+            f"| {row['drug_class']} | {int(row['orders']):,} | {pct(row['brand_share_of_orders_pct'])} | "
+            f"{usd(row['brand_spend'])} | {pct(row['brand_share_of_spend_pct'])} |"
+        )
+    for m, row in ps.iterrows():
+        n = int(row["brand_orders"] + row["generic_orders"])
+        required.append(
+            f"| {m} | {int(row['brand_orders'])} | {int(row['generic_orders'])} | "
+            f"{pct(row['brand_share_of_orders_pct'])} ({wilson(int(row['brand_orders']), n)}) | "
+            f"{usd(row['brand_price_per_unit'])} | {usd(row['generic_price_per_unit'])} | {float(row['price_ratio']):.1f}× | "
+            f"{usd(row['brand_spend'])} | {usd(row['savings_two_years'])} | {usd(row['savings_per_year'])} |"
+        )
+    for p, row in sc.iterrows():
+        required.append(f"| {int(p)}% | {usd(row['savings_per_year'])} |")
+    missing = [s for s in required if s not in readme]
+    assert not missing, "README figures not found:\n" + "\n".join(missing)
+
+
+def test_day015_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY015 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day015_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY015 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)

@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 014: High-alert medication orders and cancellation rate vs other drug classes](days/day-014-high-alert-order-cancellation-rate/)**.
+The latest entry is **[Day 015: Generic substitution opportunity: brand vs generic share and estimated cost difference](days/day-015-generic-substitution-opportunity/)**.
 
 ## Days
 
@@ -24,6 +24,7 @@ The latest entry is **[Day 014: High-alert medication orders and cancellation ra
 | 012 | 2026-12-06 | A simple 14-day forecast of ED arrivals from the recent daily trend | SQL recursive calendar CTE, window moving averages, rolling-origin backtest, least-squares slope, nearest-rank percentiles, MAE/MAPE, pandas cross-check, empirical intervals, Matplotlib | [day-012-ed-arrivals-14-day-forecast](days/day-012-ed-arrivals-14-day-forecast/) |
 | 013 | 2026-12-07 | Late and missed medication administration rate by night vs day shift | SQL hour bucketing (strftime), CASE shift mapping, UNION ALL shift schemes and segment tables, window shares, RANK, median and p90 from ROW_NUMBER, excess-vs-reference counts, pandas cross-check, Wilson intervals, Matplotlib | [day-013-late-missed-medication-admin-by-shift](days/day-013-late-missed-medication-admin-by-shift/) |
 | 014 | 2026-12-08 | High-alert medication orders and cancellation rate vs other drug classes | SQL joins to a drug dimension, CASE status rates, UNION ALL segment tables, window shares and ratios, RANK, medians from ROW_NUMBER, excess-vs-reference counts, pandas cross-check, Wilson intervals, Matplotlib | [day-014-high-alert-order-cancellation-rate](days/day-014-high-alert-order-cancellation-rate/) |
+| 015 | 2026-12-09 | Generic substitution opportunity: brand vs generic share and estimated cost difference | SQL joins to a drug dimension, REPLACE string keys to pair brand and generic products, conditional aggregation, HAVING, units-weighted prices, window shares, RANK, VALUES scenario tables, pandas cross-check, Wilson intervals, Matplotlib | [day-015-generic-substitution-opportunity](days/day-015-generic-substitution-opportunity/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -89,7 +90,8 @@ healthcare-analytics-daily/
 │   ├── day-011-ed-arrival-heatmap-weekday-hour/
 │   ├── day-012-ed-arrivals-14-day-forecast/
 │   ├── day-013-late-missed-medication-admin-by-shift/
-│   └── day-014-high-alert-order-cancellation-rate/
+│   ├── day-014-high-alert-order-cancellation-rate/
+│   └── day-015-generic-substitution-opportunity/
 ├── scripts/new_day.py
 └── tests/
 ```

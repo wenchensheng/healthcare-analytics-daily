@@ -1,0 +1,4 @@
+drug_class,products,orders,brand_orders,brand_share_of_orders_pct,spend,brand_spend,brand_share_of_spend_pct
+antidiabetic,"metformin,insulin lispro (generic),insulin lispro (brand),insulin glargine",1406,308,21.9,44686.21,24045.79,53.8
+anticoagulant,"enoxaparin,heparin,warfarin,apixaban",1470,334,22.7,25830.64,22222.67,86.0
+statin,"rosuvastatin (brand),atorvastatin,rosuvastatin (generic)",1144,358,31.3,10455.67,9755.83,93.3

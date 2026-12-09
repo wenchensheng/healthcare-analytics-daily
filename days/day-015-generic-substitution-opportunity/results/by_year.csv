@@ -1,0 +1,5 @@
+molecule,order_year,orders,brand_orders,brand_share_of_orders_pct
+insulin lispro,2024,294,150,51.0
+insulin lispro,2025,292,158,54.1
+rosuvastatin,2024,327,167,51.1
+rosuvastatin,2025,342,191,55.8

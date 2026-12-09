@@ -1,0 +1,8 @@
+principal_condition,orders,brand_orders,brand_share_of_orders_pct,rank_highest
+joint_replacement,138,84,60.9,1
+sepsis,138,78,56.5,2
+pneumonia,179,96,53.6,3
+other_medical,382,202,52.9,4
+other_surgical,213,110,51.6,5
+heart_failure,108,54,50.0,6
+copd,97,42,43.3,7

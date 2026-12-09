@@ -1,0 +1,2 @@
+orders,dispensed_orders,drugs_ordered,brand_products,substitutable_molecules,pairs_split_across_classes,first_order_date,last_order_date,orders_without_drug,drug_attribute_mismatch,cost_mismatch,bad_quantity_or_price,dispensed_spend
+15396,11986,30,3,2,0,2024-01-01,2025-12-30,0,0,0,0,91144.11

@@ -1,0 +1,3 @@
+molecule,drug_class,brand_orders,generic_orders,brand_share_of_orders_pct,brand_units,brand_price_per_unit,generic_price_per_unit,price_ratio,brand_spend,generic_spend,brand_share_of_spend_pct,brand_units_at_generic_price,savings_two_years,savings_per_year,savings_pct_of_molecule_spend
+insulin lispro,antidiabetic,308,278,52.6,1336,18.0,6.52,2.8,24045.79,8229.95,74.5,8705.63,15340.16,7670.08,47.5
+rosuvastatin,statin,358,311,53.5,1568,6.22,0.28,22.2,9755.83,386.43,96.2,439.07,9316.76,4658.38,91.9
