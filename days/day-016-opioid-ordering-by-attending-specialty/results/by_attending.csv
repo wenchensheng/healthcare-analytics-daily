@@ -1,0 +1,9 @@
+provider_id,specialty,stays,patient_days,opioid_stays,opioid_stay_rate_pct,surgical_share_pct,expected_opioid_stays,expected_rate_pct,o_to_e,adjusted_rate_pct,z,lower_95_rate_pct,upper_95_rate_pct,funnel_flag,opioid_orders,opioid_orders_per_100_patient_days,rank_raw,rank_adjusted
+PR031,Hospital Medicine,354,1397,120,33.9,21.8,134.2,37.9,0.89,34.3,-1.59,33.0,42.9,within limits,150,10.7,8,8
+PR032,Hospital Medicine,326,1294,131,40.2,25.8,127.1,39.0,1.03,39.5,0.45,33.8,44.2,within limits,165,12.8,4,4
+PR033,Hospital Medicine,405,1565,154,38.0,26.7,156.3,38.6,0.99,37.8,-0.24,33.9,43.2,within limits,195,12.5,5,6
+PR034,Hospital Medicine,325,1257,131,40.3,23.1,123.2,37.9,1.06,40.8,0.92,32.7,43.0,within limits,160,12.7,3,2
+PR035,Hospital Medicine,333,1246,116,34.8,21.6,126.4,37.9,0.92,35.2,-1.2,32.9,43.0,within limits,145,11.6,7,7
+PR036,Hospital Medicine,359,1425,145,40.4,23.4,140.5,39.1,1.03,39.5,0.5,34.2,44.1,within limits,178,12.5,2,3
+PR037,Hospital Medicine,374,1467,153,40.9,21.7,143.0,38.2,1.07,41.0,1.09,33.4,43.1,within limits,184,12.5,1,1
+PR038,Hospital Medicine,330,1325,125,37.9,25.2,124.4,37.7,1.0,38.5,0.07,32.6,42.8,within limits,147,11.1,6,5

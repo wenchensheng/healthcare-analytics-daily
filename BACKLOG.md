@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. Days 001–015 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Thirty concrete day topics. Days 001–016 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -19,7 +19,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 013.** Late and missed medication administration rate by night vs day shift (Willow-style pharmacy operations; not Epic's schema). Data: synthetic `fact_medication_admin`.
 - [x] **Day 014.** High-alert medication orders and cancellation rate vs other drug classes. Data: synthetic `fact_medication_order`, `dim_drug`.
 - [x] **Day 015.** Generic substitution opportunity: brand vs generic share and estimated cost difference for the same drug class. Data: synthetic `fact_medication_order`, `dim_drug`.
-- [ ] **Day 016.** Opioid ordering rate by attending specialty during inpatient stays. Data: synthetic `fact_medication_order`, `fact_inpatient_stay`, `dim_provider`.
+- [x] **Day 016.** Opioid ordering rate by attending specialty during inpatient stays. Data: synthetic `fact_medication_order`, `fact_inpatient_stay`, `dim_provider`.
 - [ ] **Day 017.** Patient retention: share of patients with a return primary-care visit within 12 months of an index visit. Data: synthetic `fact_appointment`.
 - [ ] **Day 018.** New-to-established: time from first completed visit to the third visit (window `LAG` / `LEAD`). Data: synthetic `fact_appointment`.
 - [ ] **Day 019.** Provider productivity: completed visits versus weekday session capacity. Data: synthetic `fact_appointment`, `fact_provider_session`.

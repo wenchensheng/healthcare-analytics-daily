@@ -1,0 +1,2 @@
+stays,patient_days,orders,opioid_orders,opioid_products,opioid_stays,specialties_in_directory,specialties_attending,attending_providers,stays_without_provider,orders_without_stay,order_patient_mismatch,orders_outside_stay,drug_class_mismatch,iv_hydrocodone_orders,first_admission,last_admission
+2806,10976,15396,1324,3,1075,5,1,8,0,0,0,0,0,173,2024-01-01,2025-12-30

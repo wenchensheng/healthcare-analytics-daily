@@ -1,0 +1,8 @@
+principal_condition,stays,patient_days,opioid_stays,opioid_stay_rate_pct,opioid_orders,opioid_orders_per_100_patient_days,share_of_stays_pct,share_of_opioid_stays_pct,rank_highest
+other_surgical,417,1684,204,48.9,252,15.0,14.9,19.0,1
+sepsis,225,1266,105,46.7,132,10.4,8.0,9.8,2
+joint_replacement,247,805,115,46.6,144,17.9,8.8,10.7,3
+other_medical,729,2421,315,43.2,400,16.5,26.0,29.3,4
+pneumonia,329,1238,136,41.3,168,13.6,11.7,12.7,5
+copd,359,1365,85,23.7,100,7.3,12.8,7.9,6
+heart_failure,500,2197,115,23.0,128,5.8,17.8,10.7,7

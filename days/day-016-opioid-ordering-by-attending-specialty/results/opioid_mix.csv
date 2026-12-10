@@ -1,0 +1,7 @@
+drug_name,route,orders,dispensed_orders,share_of_opioid_orders_pct,cancelled_pct,route_implausible
+hydrocodone-acetaminophen,IV,173,126,13.1,27.2,1
+hydrocodone-acetaminophen,PO,259,195,19.6,24.7,0
+hydromorphone,IV,210,156,15.9,25.7,0
+hydromorphone,PO,232,171,17.5,26.3,0
+oxycodone,IV,190,138,14.4,27.4,0
+oxycodone,PO,260,181,19.6,30.4,0

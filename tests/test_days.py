@@ -155,8 +155,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[12].startswith("- [x]"), "Day 013 should be checked off"
     assert items[13].startswith("- [x]"), "Day 014 should be checked off"
     assert items[14].startswith("- [x]"), "Day 015 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 15
-    assert "Days 001–015 are done" in text
+    assert items[15].startswith("- [x]"), "Day 016 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 14
+    assert "Days 001–016 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -2529,6 +2530,183 @@ def test_day015_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY015 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY016 = "day-016-opioid-ordering-by-attending-specialty"
+
+
+def test_day016_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY016 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["stays"]) == 2806
+    assert int(chk["orders"]) == 15396
+    assert int(chk["opioid_orders"]) == 1324
+    assert int(chk["opioid_products"]) == 3
+    assert int(chk["opioid_stays"]) == 1075
+    assert int(chk["specialties_in_directory"]) == 5
+    assert int(chk["specialties_attending"]) == 1
+    assert int(chk["attending_providers"]) == 8
+    for col in ("stays_without_provider", "orders_without_stay", "order_patient_mismatch",
+                "orders_outside_stay", "drug_class_mismatch"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["iv_hydrocodone_orders"]) == 173
+
+    sp = r["by_specialty"].set_index("specialty")
+    assert len(sp) == 5
+    assert int(sp["stays"].sum()) == 2806
+    assert int(sp.loc["Hospital Medicine", "stays"]) == 2806
+    assert int(sp.loc["Hospital Medicine", "opioid_stays"]) == 1075
+    assert float(sp.loc["Hospital Medicine", "opioid_stay_rate_pct"]) == 38.3
+    assert int(sp["opioid_orders"].sum()) == 1324
+
+    bc = r["by_condition"].set_index("principal_condition")
+    assert int(bc["stays"].sum()) == 2806 and int(bc["opioid_stays"].sum()) == 1075
+    assert int(bc["opioid_orders"].sum()) == 1324
+    assert bc["opioid_stay_rate_pct"].idxmax() == "other_surgical"
+    assert bc["opioid_stay_rate_pct"].idxmin() == "heart_failure"
+    assert abs(float(bc["share_of_opioid_stays_pct"].sum()) - 100) < 0.3
+
+    ba = r["by_attending"].set_index("provider_id")
+    assert len(ba) == 8 and (ba["specialty"] == "Hospital Medicine").all()
+    assert int(ba["stays"].sum()) == 2806 and int(ba["opioid_stays"].sum()) == 1075
+    # Indirect standardization: expected counts add back to the observed total.
+    assert abs(float(ba["expected_opioid_stays"].sum()) - 1075) < 0.5
+    assert (ba["funnel_flag"] == "within limits").all()
+    assert (ba["z"].abs() < 1.96).all()
+
+    s = r["attending_spread"].iloc[0]
+    assert int(s["outside_95"]) == 0 and int(s["outside_99_8"]) == 0
+    assert float(s["lowest_raw_rate_pct"]) == float(ba["opioid_stay_rate_pct"].min())
+    assert float(s["highest_raw_rate_pct"]) == float(ba["opioid_stay_rate_pct"].max())
+    assert float(s["largest_abs_z"]) == float(ba["z"].abs().max())
+    assert float(s["hospital_rate_pct"]) == 38.3
+
+    mix = r["opioid_mix"]
+    assert int(mix["orders"].sum()) == 1324
+    assert int(mix.loc[mix["route_implausible"] == 1, "orders"].sum()) == 173
+
+    mm = r["multimodal"].set_index("stay_group")
+    assert int(mm["stays"].sum()) == 2806
+    assert int(mm.loc["opioid stay", "stays"]) == 1075
+    assert int(mm.loc["no opioid", "with_iv_opioid"]) == 0
+
+    by = r["by_year"]
+    assert int(by["stays"].sum()) == 2806 and int(by["opioid_stays"].sum()) == 1075
+
+
+def test_day016_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Stay flags, condition rates, expected counts and z recomputed from raw rows."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY016 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        o = pd.read_sql(
+            "SELECT o.stay_id, d.drug_class FROM fact_medication_order o JOIN dim_drug d ON d.drug_id = o.drug_id",
+            conn,
+        )
+        s = pd.read_sql("SELECT stay_id, provider_id, principal_condition FROM fact_inpatient_stay", conn)
+    flag = (o["drug_class"] == "opioid").groupby(o["stay_id"]).max().astype(int).rename("op")
+    s = s.join(flag, on="stay_id")
+    s["p"] = s.groupby("principal_condition")["op"].transform("mean")
+    g = s.groupby("provider_id").agg(obs=("op", "sum"), exp=("p", "sum"), v=("p", lambda p: (p * (1 - p)).sum()))
+    z = (g["obs"] - g["exp"]) / np.sqrt(g["v"])
+    ba = r["by_attending"].set_index("provider_id")
+    assert (g["obs"] == ba["opioid_stays"]).all()
+    assert np.allclose(g["exp"].round(1), ba["expected_opioid_stays"])
+    assert np.allclose(z.round(2), ba["z"])
+    cond = s.groupby("principal_condition")["op"].mean().mul(100).round(1)
+    bc = r["by_condition"].set_index("principal_condition")
+    assert (cond == bc.loc[cond.index, "opioid_stay_rate_pct"]).all()
+
+
+def test_day016_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY016
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return f"{100 * (c - w):.1f}%–{100 * (c + w):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    hm = r["by_specialty"].set_index("specialty").loc["Hospital Medicine"]
+    bc = r["by_condition"].set_index("principal_condition")
+    s = r["attending_spread"].iloc[0]
+    mix = r["opioid_mix"]
+    mm = r["multimodal"].set_index("stay_group")
+    by = r["by_year"].set_index("admit_year")
+    hydro = 100 * mix.loc[mix["drug_name"] == "hydromorphone", "orders"].sum() / mix["orders"].sum()
+    ratio = float(bc.loc["other_surgical", "opioid_stay_rate_pct"]) / float(bc.loc["heart_failure", "opioid_stay_rate_pct"])
+
+    required = [
+        f"**{int(chk['stays']):,}** stays (**{int(chk['patient_days']):,}** patient-days) and **{int(chk['orders']):,}** orders, **{int(chk['opioid_orders']):,}** of them for **{int(chk['opioid_products'])}** opioid products",
+        f"(**{int(chk['orders_without_stay'])}** orphans)",
+        f"(**{int(chk['order_patient_mismatch'])}** mismatches)",
+        f"(**{int(chk['orders_outside_stay'])}** outside)",
+        f"(**{int(chk['stays_without_provider'])}** missing)",
+        f"**{int(chk['iv_hydrocodone_orders'])}** hydrocodone-acetaminophen orders are coded IV",
+        f"**{pct(hm['opioid_stay_rate_pct'])} of stays had at least one opioid ordered** (**{int(hm['opioid_stays']):,}** of {int(hm['stays']):,})",
+        f"**{float(hm['opioid_orders_per_100_patient_days']):.1f}** opioid orders per 100 patient-days",
+        f"the rate is **{pct(hm['dispensed_opioid_stay_rate_pct'])}**",
+        f"The directory lists **{int(chk['specialties_in_directory'])}** specialties, but **{int(chk['specialties_attending'])}** of them attends inpatients: Hospital Medicine, through **{int(chk['attending_providers'])}** hospitalists",
+        f"about **{ratio:.1f}×** as often as heart failure stays",
+        f"Raw rates run from **{pct(s['lowest_raw_rate_pct'])}** to **{pct(s['highest_raw_rate_pct'])}**, a **{float(s['raw_spread_pts']):.1f}**-point spread",
+        f"Case-mix adjusted rates run from **{pct(s['lowest_adjusted_rate_pct'])}** to **{pct(s['highest_adjusted_rate_pct'])}** (O/E **{float(s['lowest_o_to_e']):.2f}** to **{float(s['highest_o_to_e']):.2f}**)",
+        f"all **{int(s['attendings'])}** sit inside their 95% range: the largest |z| is **{float(s['largest_abs_z']):.2f}**, and **{int(s['outside_95'])}** are outside",
+        f"about **{float(s['expected_outside_95_by_chance']):.1f}** there",
+        f"about **±{float(s['chance_band_pts_at_avg_caseload']):.1f}** points",
+        f"**{pct(mm.loc['opioid stay', 'iv_opioid_pct'])}** of opioid stays had an IV opioid ordered",
+        f"is **{hydro:.1f}%** of opioid orders",
+        f"Only **{pct(mm.loc['opioid stay', 'acetaminophen_pct'])}** of opioid stays also had acetaminophen ordered, no more than stays without an opioid (**{pct(mm.loc['no opioid', 'acetaminophen_pct'])}**)",
+        f"**{pct(by.loc['2024', 'opioid_stay_rate_pct'])}** of stays admitted in 2024 and **{pct(by.loc['2025', 'opioid_stay_rate_pct'])}** in 2025",
+        f"The {float(s['raw_spread_pts']):.1f}-point spread between hospitalists is inside the ±{float(s['chance_band_pts_at_avg_caseload']):.1f}-point chance band",
+        f"separates {pct(bc.loc['other_surgical', 'opioid_stay_rate_pct'])} (other surgical) from {pct(bc.loc['heart_failure', 'opioid_stay_rate_pct'])} (heart failure)",
+        f"Only {pct(mm.loc['opioid stay', 'acetaminophen_pct'])} of opioid stays also had acetaminophen ordered and {pct(mm.loc['opioid stay', 'iv_opioid_pct'])} had an IV opioid",
+        f"fix the {int(chk['iv_hydrocodone_orders'])} IV hydrocodone-acetaminophen route codes",
+    ]
+    for c, row in bc.iterrows():
+        required.append(
+            f"| {c} | {int(row['stays']):,} | {int(row['opioid_stays']):,} | "
+            f"{pct(row['opioid_stay_rate_pct'])} ({wilson(int(row['opioid_stays']), int(row['stays']))}) | "
+            f"{float(row['opioid_orders_per_100_patient_days']):.1f} | {pct(row['share_of_opioid_stays_pct'])} |"
+        )
+    for pid, row in r["by_attending"].set_index("provider_id").iterrows():
+        required.append(
+            f"| {pid} | {int(row['stays'])} | {pct(row['surgical_share_pct'])} | {pct(row['opioid_stay_rate_pct'])} | "
+            f"{pct(row['expected_rate_pct'])} | {pct(row['lower_95_rate_pct'])}–{pct(row['upper_95_rate_pct'])} | "
+            f"{float(row['o_to_e']):.2f} | {float(row['z']):.2f} | {float(row['opioid_orders_per_100_patient_days']):.1f} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "README figures not found:\n" + "\n".join(missing)
+
+
+def test_day016_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY016 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day016_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY016 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

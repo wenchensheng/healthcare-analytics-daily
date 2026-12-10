@@ -1,0 +1,2 @@
+attendings,lowest_raw_rate_pct,highest_raw_rate_pct,raw_spread_pts,lowest_adjusted_rate_pct,highest_adjusted_rate_pct,adjusted_spread_pts,lowest_o_to_e,highest_o_to_e,largest_abs_z,outside_95,outside_99_8,expected_outside_95_by_chance,hospital_rate_pct,chance_band_pts_at_avg_caseload
+8,33.9,40.9,7.0,34.3,41.0,6.7,0.89,1.07,1.59,0,0,0.4,38.3,5.1
