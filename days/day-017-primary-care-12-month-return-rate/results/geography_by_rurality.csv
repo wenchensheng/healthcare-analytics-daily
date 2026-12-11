@@ -1,0 +1,7 @@
+clinic_geography,patient_rurality,index_patients,returned,return_rate_pct,fu_appts_per_patient
+Rural,non_rural,224,188,83.9,2.74
+Rural,rural,1569,1506,96.0,4.29
+Suburban,non_rural,2332,2091,89.7,2.96
+Suburban,rural,209,184,88.0,3.23
+Urban,non_rural,2503,2112,84.4,2.61
+Urban,rural,209,183,87.6,2.88

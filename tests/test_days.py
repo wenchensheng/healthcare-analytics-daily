@@ -156,8 +156,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[13].startswith("- [x]"), "Day 014 should be checked off"
     assert items[14].startswith("- [x]"), "Day 015 should be checked off"
     assert items[15].startswith("- [x]"), "Day 016 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 14
-    assert "Days 001–016 are done" in text
+    assert items[16].startswith("- [x]"), "Day 017 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 13
+    assert "Days 001–017 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -2707,6 +2708,185 @@ def test_day016_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY016 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY017 = "day-017-primary-care-12-month-return-rate"
+
+
+def test_day017_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY017 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["appointments"]) == 49538
+    assert int(chk["non_primary_care_appts"]) == 0
+    assert int(chk["index_patients"]) == 7046
+    assert int(chk["patients_with_completed_visit"]) == 7888
+    for col in ("duplicate_appointment_ids", "orphan_patient_ids", "visit_before_booking", "out_of_window"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["same_day_second_visit_patients"]) == 39
+    # Every index visit has a full 365-day window inside the data.
+    assert chk["last_window_end"] <= "2025-12-31"
+
+    o = r["overall"].iloc[0]
+    assert int(o["index_patients"]) == 7046
+    assert int(o["returned_12m"]) == 6264
+    assert float(o["return_rate_pct"]) == 88.9
+    assert int(o["booked_not_kept"]) + int(o["not_rebooked"]) == int(o["not_returned"]) == 782
+    assert int(o["booked_not_kept"]) == 428 and int(o["not_rebooked"]) == 354
+    assert float(o["median_days_to_return"]) == 93.5
+    assert int(o["returned_after_12m"]) + int(o["not_back_by_end_2025"]) == 782
+
+    cv = r["return_curve"].set_index("days")
+    assert list(cv.index) == [30, 60, 90, 120, 180, 270, 365]
+    assert cv["returned_by_day"].is_monotonic_increasing
+    assert int(cv.loc[365, "returned_by_day"]) == 6264
+    assert float(cv.loc[365, "cumulative_return_pct"]) == float(o["return_rate_pct"])
+
+    bc = r["by_clinic"].set_index("clinic_id")
+    assert len(bc) == 6
+    assert int(bc["index_patients"].sum()) == 7046 and int(bc["returned"].sum()) == 6264
+    assert int(bc["booked_not_kept"].sum()) == 428 and int(bc["not_rebooked"].sum()) == 354
+    assert abs(float(bc["share_of_network_lost_pct"].sum()) - 100) < 0.3
+    assert bc["return_rate_pct"].idxmin() == "C05" and bc["return_rate_pct"].idxmax() == "C06"
+    assert bc["booked_not_kept_pct"].idxmax() == "C05" and bc["not_rebooked_pct"].idxmax() == "C01"
+    assert bc["fu_no_show_rate_pct"].idxmax() == "C05"
+    assert int(bc.loc["C06", "return_rank"]) == 1 and int(bc.loc["C05", "return_rank"]) == 6
+
+    seg = r["by_segment"]
+    for dim, part in seg.groupby("dimension"):
+        assert int(part["index_patients"].sum()) == 7046, dim
+        assert int(part["returned"].sum()) == 6264, dim
+
+    gr = r["geography_by_rurality"]
+    assert int(gr["index_patients"].sum()) == 7046 and int(gr["returned"].sum()) == 6264
+
+
+def test_day017_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Index cohort, outcome classes, median and clinic counts recomputed from raw rows."""
+    import sqlite3
+
+    import numpy as np
+
+    r = _result_map(repo_root / "days" / DAY017 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        a = pd.read_sql(
+            "SELECT a.appointment_id, a.patient_id, a.clinic_id, a.visit_date, a.status FROM fact_appointment a "
+            "JOIN dim_clinic c ON c.clinic_id = a.clinic_id WHERE c.site_type = 'primary_care'",
+            conn,
+            parse_dates=["visit_date"],
+        )
+    comp = a[a["status"] == "completed"].sort_values(["patient_id", "visit_date", "appointment_id"])
+    idx = comp[comp["visit_date"].dt.year == 2024].groupby("patient_id").head(1).set_index("patient_id")
+    x = a.join(idx[["visit_date"]].rename(columns={"visit_date": "d0"}), on="patient_id", how="inner")
+    x["gap"] = (x["visit_date"] - x["d0"]).dt.days
+    w = x[(x["gap"] >= 1) & (x["gap"] <= 365)]
+    first = w[w["status"] == "completed"].groupby("patient_id")["gap"].min()
+    missed = w[w["status"].isin(["no_show", "cancelled"])]["patient_id"].unique()
+    idx["days"] = first
+    idx["outcome"] = np.where(
+        idx["days"].notna(), "returned", np.where(idx.index.isin(missed), "booked_not_kept", "not_rebooked")
+    )
+    o = r["overall"].iloc[0]
+    assert len(idx) == int(o["index_patients"])
+    assert (idx["outcome"] == "returned").sum() == int(o["returned_12m"])
+    assert (idx["outcome"] == "booked_not_kept").sum() == int(o["booked_not_kept"])
+    assert idx["days"].median() == float(o["median_days_to_return"])
+    pc = pd.crosstab(idx["clinic_id"], idx["outcome"])
+    bc = r["by_clinic"].set_index("clinic_id")
+    for col in ("returned", "booked_not_kept", "not_rebooked"):
+        assert (pc[col] == bc[col]).all(), col
+
+
+def test_day017_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY017
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return f"{100 * (c - w):.1f}%–{100 * (c + w):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    o = r["overall"].iloc[0]
+    bc = r["by_clinic"].set_index("clinic_id")
+    seg = r["by_segment"].set_index(["dimension", "segment"])["return_rate_pct"]
+    gr = r["geography_by_rurality"].set_index(["clinic_geography", "patient_rurality"])
+    cv = r["return_curve"].set_index("days")["cumulative_return_pct"]
+    urban_lost = float(bc.loc[["C01", "C05"], "share_of_network_lost_pct"].sum())
+    urban_index = 100 * int(bc.loc[["C01", "C05"], "index_patients"].sum()) / int(o["index_patients"])
+
+    required = [
+        f"**{int(chk['appointments']):,}** appointments",
+        f"**{int(chk['index_patients']):,}** patients had a completed visit in 2024",
+        f"**{int(chk['patients_with_completed_visit']):,}** patients with any completed visit",
+        f"**{int(chk['same_day_second_visit_patients'])}** patients had a second completed visit",
+        f"ends on **{chk['last_window_end']}**",
+        f"**{pct(o['return_rate_pct'])} of patients came back within 12 months** (**{int(o['returned_12m']):,}** of {int(o['index_patients']):,}; "
+        f"95% CI {wilson(int(o['returned_12m']), int(o['index_patients']))})",
+        f"day **{float(o['median_days_to_return']):.1f}** (quartiles day **{int(o['p25_days_to_return'])}** and day **{int(o['p75_days_to_return'])}**)",
+        "| Back for a completed visit | " + " | ".join(pct(v) for v in cv) + " |",
+        f"**{int(o['not_returned'])} patients ({pct(o['not_returned_pct'])}) were not back",
+        f"**{int(o['booked_not_kept'])}** (**{pct(o['booked_not_kept_share_of_lost_pct'])}** of the non-returners)",
+        f"**{int(o['not_rebooked'])}** were never rebooked",
+        f"**{int(o['returned_after_12m'])}** of the 782 did come back after month 12, so only **{int(o['not_back_by_end_2025'])}**",
+        f"**{float(o['completed_fu_visits_per_returner']):.2f}** completed visits",
+        f"**{pct(o['first_return_same_clinic_pct'])}** came back first",
+        f"hold {urban_index:.1f}% of index patients but **{pct(bc.loc['C01', 'share_of_network_lost_pct'])}** and "
+        f"**{pct(bc.loc['C05', 'share_of_network_lost_pct'])}** of the lost ones, **{urban_lost:.1f}%** together",
+        f"booked-not-kept share (**{pct(bc.loc['C05', 'booked_not_kept_pct'])}**) and a follow-up no-show rate of **{pct(bc.loc['C05', 'fu_no_show_rate_pct'])}**",
+        f"against {pct(bc.drop('C05')['fu_no_show_rate_pct'].min())}–{pct(bc.drop('C05')['fu_no_show_rate_pct'].max())} at the other five clinics",
+        f"Its follow-up no-show rate (**{pct(bc.loc['C01', 'fu_no_show_rate_pct'])}**) is normal, but **{pct(bc.loc['C01', 'not_rebooked_pct'])}**",
+        f"per patient (**{float(bc.loc['C01', 'fu_appts_per_patient']):.2f}**)",
+        f"**{pct(seg[('index_visit_type', 'new_patient')])}** (new patient) to **{pct(seg[('index_visit_type', 'acute')])}** (acute)",
+        f"**{pct(seg[('index_modality', 'in_person')])}** (in person) to **{pct(seg[('index_modality', 'audio')])}** (audio)",
+        f"**{pct(seg[('payer_type', 'medicaid')])}** (Medicaid) to **{pct(seg[('payer_type', 'medicare')])}** (Medicare)",
+        f"**{pct(seg[('age_band', '18-34')])}** (18–34) to **{pct(seg[('age_band', '0-17')])}** (0–17)",
+        f"**{pct(seg[('index_quarter', '2024-Q3')])}** to **{pct(seg[('index_quarter', '2024-Q4')])}**",
+        f"Rural patients return at **{pct(seg[('patient_rural', 'rural')])}** against **{pct(seg[('patient_rural', 'non_rural')])}**",
+        f"**{pct(seg[('clinic_geography', 'Rural')])}** rural, **{pct(seg[('clinic_geography', 'Suburban')])}** suburban and "
+        f"**{pct(seg[('clinic_geography', 'Urban')])}** urban",
+        f"(**{pct(gr.loc[('Rural', 'rural'), 'return_rate_pct'])}**, with **{float(gr.loc[('Rural', 'rural'), 'fu_appts_per_patient']):.2f}** follow-up",
+        f"the **{int(gr.loc[('Rural', 'non_rural'), 'index_patients'])}** non-rural patients seen at rural clinics return at only "
+        f"**{pct(gr.loc[('Rural', 'non_rural'), 'return_rate_pct'])}**",
+        f"({pct(cv[180])} back by day 180 vs {pct(cv[365])} by day 365)",
+        f"With a {pct(bc.loc['C05', 'fu_no_show_rate_pct'])} follow-up no-show rate and {pct(bc.loc['C05', 'booked_not_kept_pct'])} of patients booked but not kept",
+        f"{pct(bc.loc['C01', 'not_rebooked_pct'])} of its patients had no follow-up appointment",
+    ]
+    for cid, row in bc.iterrows():
+        required.append(
+            f"| {cid} {row['clinic_name'].replace(cid + ' ', '')} | {row['geography']} | {int(row['index_patients']):,} | {int(row['returned']):,} | "
+            f"{pct(row['return_rate_pct'])} ({wilson(int(row['returned']), int(row['index_patients']))}) | {pct(row['booked_not_kept_pct'])} | "
+            f"{pct(row['not_rebooked_pct'])} | {pct(row['fu_no_show_rate_pct'])} | {float(row['fu_appts_per_patient']):.2f} | "
+            f"{pct(row['share_of_network_lost_pct'])} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "README figures not found:\n" + "\n".join(missing)
+
+
+def test_day017_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY017 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day017_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY017 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

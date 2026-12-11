@@ -1,0 +1,2 @@
+index_patients,returned_12m,return_rate_pct,not_returned,not_returned_pct,booked_not_kept,not_rebooked,booked_not_kept_share_of_lost_pct,median_days_to_return,p25_days_to_return,p75_days_to_return,returned_after_12m,not_back_by_end_2025,first_return_same_clinic_pct,completed_fu_visits_per_returner
+7046,6264,88.9,782,11.1,428,354,54.7,93.5,39,177,570,212,81.2,2.65

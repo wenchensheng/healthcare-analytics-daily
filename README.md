@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 016: Opioid ordering rate by attending specialty during inpatient stays](days/day-016-opioid-ordering-by-attending-specialty/)**.
+The latest entry is **[Day 017: Patient retention: return primary-care visit within 12 months of an index visit](days/day-017-primary-care-12-month-return-rate/)**.
 
 ## Days
 
@@ -26,6 +26,7 @@ The latest entry is **[Day 016: Opioid ordering rate by attending specialty duri
 | 014 | 2026-12-08 | High-alert medication orders and cancellation rate vs other drug classes | SQL joins to a drug dimension, CASE status rates, UNION ALL segment tables, window shares and ratios, RANK, medians from ROW_NUMBER, excess-vs-reference counts, pandas cross-check, Wilson intervals, Matplotlib | [day-014-high-alert-order-cancellation-rate](days/day-014-high-alert-order-cancellation-rate/) |
 | 015 | 2026-12-09 | Generic substitution opportunity: brand vs generic share and estimated cost difference | SQL joins to a drug dimension, REPLACE string keys to pair brand and generic products, conditional aggregation, HAVING, units-weighted prices, window shares, RANK, VALUES scenario tables, pandas cross-check, Wilson intervals, Matplotlib | [day-015-generic-substitution-opportunity](days/day-015-generic-substitution-opportunity/) |
 | 016 | 2026-12-10 | Opioid ordering rate by attending specialty during inpatient stays | SQL three-table joins to a provider directory, LEFT JOIN from the dimension, MAX(CASE) stay flags, indirect standardization (O/E), funnel z-scores (SQRT), window shares, RANK, pandas cross-check, Wilson intervals, Matplotlib | [day-016-opioid-ordering-by-attending-specialty](days/day-016-opioid-ordering-by-attending-specialty/) |
+| 017 | 2026-12-11 | Patient retention: return primary-care visit within 12 months of an index visit | SQL ROW_NUMBER index visits, julianday and date() 365-day windows, LEFT JOIN follow-up, CASE outcome classes, medians and quartiles from ROW_NUMBER, VALUES day grid with CROSS JOIN, UNION ALL segment tables, window shares, RANK, pandas cross-check, Wilson intervals, Matplotlib | [day-017-primary-care-12-month-return-rate](days/day-017-primary-care-12-month-return-rate/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -93,7 +94,8 @@ healthcare-analytics-daily/
 │   ├── day-013-late-missed-medication-admin-by-shift/
 │   ├── day-014-high-alert-order-cancellation-rate/
 │   ├── day-015-generic-substitution-opportunity/
-│   └── day-016-opioid-ordering-by-attending-specialty/
+│   ├── day-016-opioid-ordering-by-attending-specialty/
+│   └── day-017-primary-care-12-month-return-rate/
 ├── scripts/new_day.py
 └── tests/
 ```
