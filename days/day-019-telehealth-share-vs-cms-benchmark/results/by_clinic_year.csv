@@ -1,0 +1,13 @@
+year,clinic_id,clinic_name,geography,completed_visits,virtual_visits,visit_share_pct,patients,patient_share_pct,visit_share_rank
+2024,C05,Brookfield Medical Group,Urban,2723,839,30.8,1469,47.7,1
+2024,C06,Pine Ridge Clinic,Rural,2934,831,28.3,1043,54.0,2
+2024,C03,Cedar Hollow Clinic,Rural,3013,841,27.9,1214,50.5,3
+2024,C02,Oakridge Family Medicine,Suburban,3238,880,27.2,1559,43.6,4
+2024,C04,Lakeside Family Practice,Suburban,3211,871,27.1,1532,44.4,5
+2024,C01,Maple Street Primary Care,Urban,3337,891,26.7,1765,41.2,6
+2025,C05,Brookfield Medical Group,Urban,2851,975,34.2,1529,50.5,1
+2025,C01,Maple Street Primary Care,Urban,3419,1122,32.8,1800,48.3,2
+2025,C06,Pine Ridge Clinic,Rural,2931,914,31.2,1056,56.9,3
+2025,C03,Cedar Hollow Clinic,Rural,3044,947,31.1,1249,50.8,4
+2025,C02,Oakridge Family Medicine,Suburban,3200,992,31.0,1540,49.4,5
+2025,C04,Lakeside Family Practice,Suburban,3291,999,30.4,1597,48.2,6

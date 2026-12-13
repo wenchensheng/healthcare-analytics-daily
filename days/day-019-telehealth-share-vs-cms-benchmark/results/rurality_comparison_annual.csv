@@ -1,0 +1,5 @@
+year,rurality,completed_visits,ar_visit_share_pct,patients,ar_patient_share_pct,cms_annual_pct
+2024,Rural,6485,28.5,1987,61.3,19.0
+2024,Urban,11971,27.6,5059,49.9,26.4
+2025,Rural,6518,31.7,2011,64.2,18.4
+2025,Urban,12218,31.8,5120,55.0,24.7

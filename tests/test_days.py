@@ -158,8 +158,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[15].startswith("- [x]"), "Day 016 should be checked off"
     assert items[16].startswith("- [x]"), "Day 017 should be checked off"
     assert items[17].startswith("- [x]"), "Day 018 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 12
-    assert "Days 001–018 are done" in text
+    assert items[18].startswith("- [x]"), "Day 019 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 11
+    assert "Days 001–019 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3103,3 +3104,96 @@ def test_day018_notebook_has_outputs(repo_root: Path) -> None:
     assert not [o for o in outputs if o.get("output_type") == "error"]
     assert any("image/png" in o.get("data", {}) for o in outputs)
     assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY019 = "day-019-telehealth-share-vs-cms-benchmark"
+
+
+def test_day019_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY019 / "query.sql", db_path)
+
+    chk = r["data_check"].iloc[0]
+    assert int(chk["appointments"]) == 49538 and int(chk["completed_visits"]) == 37192
+    assert int(chk["unexpected_modality"]) == 0 and int(chk["appts_without_patient"]) == 0
+
+    y = r["ar_by_year"].set_index("year")
+    assert float(y.loc["2024", "visit_share_pct"]) == 27.9 and float(y.loc["2025", "visit_share_pct"]) == 31.8
+    assert float(y.loc["2024", "patient_share_pct"]) == 53.1 and float(y.loc["2025", "patient_share_pct"]) == 57.6
+    assert int(y.loc["2024", "patients"]) + 0 == 7046
+
+    cms = r["cms_national"].set_index("period")
+    assert len(cms) == 10
+    assert float(cms.loc["2024", "cms_telehealth_pct"]) == 24.7 and float(cms.loc["2025", "cms_telehealth_pct"]) == 23.3
+    assert float(cms.loc["2025-Q4", "cms_telehealth_pct"]) == 10.8
+    # The CMS rows copied into query.sql must match the public file in shared/public/.
+    pub = pd.read_csv(repo_root / "shared" / "public" / "cms_medicare_telehealth_national.csv")
+    pub = pub[(pub.dimension == "all") & pub.year.isin([2024, 2025])].set_index("period")
+    assert (cms["telehealth_users"].astype(int) == pub["telehealth_users"].astype(int)).all()
+    assert (cms["eligible_users"].astype(int) == pub["eligible_users"].astype(int)).all()
+
+    a = r["annual_comparison"].set_index("year")
+    assert float(a.loc["2024", "patient_share_over_cms"]) == 2.15 and float(a.loc["2025", "patient_share_over_cms"]) == 2.48
+
+    qc = r["quarterly_comparison"].set_index("quarter")
+    assert len(qc) == 8
+    assert float(qc.loc["2024-Q1", "patient_share_minus_cms_pts"]) == 18.4
+    assert float(qc.loc["2025-Q4", "patient_share_minus_cms_pts"]) == 27.9
+
+    m = r["medicare_patients_by_year"].set_index("year")
+    assert float(m.loc["2025", "patient_share_pct"]) == 57.6
+
+    ru = r["rurality_comparison_annual"]
+    ru = ru[ru.year.astype(str) == "2025"].set_index("rurality")
+    assert float(ru.loc["Rural", "ar_patient_share_pct"]) == 64.2 and float(ru.loc["Urban", "ar_patient_share_pct"]) == 55.0
+    assert float(ru.loc["Rural", "cms_annual_pct"]) < float(ru.loc["Urban", "cms_annual_pct"])
+
+
+def test_day019_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY019 / "query.sql", db_path)
+    readme = (repo_root / "days" / DAY019 / "README.md").read_text(encoding="utf-8")
+    pct = lambda v: f"{float(v):.1f}%"
+    required = ["49,538", "37,192", "7,888"]
+    for row in r["quarterly_comparison"].itertuples():
+        required.append(
+            f"| {row.quarter} | {int(row.completed_visits):,} | {pct(row.ar_visit_share_pct)} | {int(row.patients):,} | "
+            f"{pct(row.ar_patient_share_pct)} | {pct(row.cms_quarterly_pct)} | {pct(row.patient_share_minus_cms_pts).rstrip('%')} |"
+        )
+    for row in r["annual_comparison"].itertuples():
+        required.append(
+            f"| {row.year} | {pct(row.ar_visit_share_pct)} | {pct(row.ar_patient_share_pct)} | {pct(row.cms_annual_pct)} | "
+            f"{float(row.patient_share_minus_cms_pts):.1f} | {float(row.patient_share_over_cms):.2f}x |"
+        )
+    for row in r["ar_by_year"].itertuples():
+        if row.year != "Both years":
+            required.append(
+                f"| {row.year} | {int(row.completed_visits):,} | {int(row.virtual_visits):,} | {pct(row.visit_share_pct)} | "
+                f"{int(row.patients):,} | {int(row.patients_virtual):,} | **{pct(row.patient_share_pct)}** |"
+            )
+    for row in r["age_comparison_annual"].itertuples():
+        required.append(f"| {row.year} | {row.age_group.replace('-', '–')} | {int(row.completed_visits):,} | {pct(row.ar_visit_share_pct)} |")
+    for row in r["rurality_comparison_annual"].itertuples():
+        required.append(
+            f"| {row.year} | {row.rurality} | {pct(row.ar_visit_share_pct)} | {pct(row.ar_patient_share_pct)} | {pct(row.cms_annual_pct)} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 019 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day019_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY019 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day019_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY019 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+    assert any("CMS rows in query.sql match the public file" in "".join(o.get("text", "")) for o in outputs)

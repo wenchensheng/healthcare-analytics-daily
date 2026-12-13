@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 018: New-to-established: time from first completed visit to the third visit](days/day-018-new-patient-time-to-third-visit/)**.
+The latest entry is **[Day 019: Telehealth share at Amber Ridge versus a CMS national Medicare telehealth benchmark](days/day-019-telehealth-share-vs-cms-benchmark/)**.
 
 ## Days
 
@@ -28,6 +28,7 @@ The latest entry is **[Day 018: New-to-established: time from first completed vi
 | 016 | 2026-12-10 | Opioid ordering rate by attending specialty during inpatient stays | SQL three-table joins to a provider directory, LEFT JOIN from the dimension, MAX(CASE) stay flags, indirect standardization (O/E), funnel z-scores (SQRT), window shares, RANK, pandas cross-check, Wilson intervals, Matplotlib | [day-016-opioid-ordering-by-attending-specialty](days/day-016-opioid-ordering-by-attending-specialty/) |
 | 017 | 2026-12-11 | Patient retention: return primary-care visit within 12 months of an index visit | SQL ROW_NUMBER index visits, julianday and date() 365-day windows, LEFT JOIN follow-up, CASE outcome classes, medians and quartiles from ROW_NUMBER, VALUES day grid with CROSS JOIN, UNION ALL segment tables, window shares, RANK, pandas cross-check, Wilson intervals, Matplotlib | [day-017-primary-care-12-month-return-rate](days/day-017-primary-care-12-month-return-rate/) |
 | 018 | 2026-12-12 | New-to-established: time from first completed visit to the third visit | SQL LEAD for 2nd and 3rd visit dates, LAG gaps between visits, named WINDOW clause, ROW_NUMBER same-day dedupe, six-month look-back cohort, 365-day windows, CASE stage classes, medians from ROW_NUMBER, VALUES day grid with CROSS JOIN, UNION ALL segment tables, RANK, pandas cross-check, Wilson intervals, Matplotlib | [day-018-new-patient-time-to-third-visit](days/day-018-new-patient-time-to-third-visit/) |
+| 019 | 2026-12-13 | Telehealth share at Amber Ridge vs a CMS national Medicare telehealth benchmark | SQL patient-level shares with COUNT(DISTINCT CASE), strftime quarter labels, UNION ALL totals, VALUES benchmark table from a public CMS file joined on period, CASE age-band mapping, RANK by clinic and year, NOT EXISTS data checks, pandas cross-check, Matplotlib | [day-019-telehealth-share-vs-cms-benchmark](days/day-019-telehealth-share-vs-cms-benchmark/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -77,7 +78,8 @@ healthcare-analytics-daily/
 │   ├── generate_synthetic.py       # seeded generator
 │   ├── clinic.db                   # reusable SQLite database
 │   ├── data_dictionary.md
-│   └── samples/appointments_sample.csv
+│   ├── samples/appointments_sample.csv
+│   └── public/                     # cited public CMS files (Day 019)
 ├── days/
 │   ├── _template/                  # copied by scripts/new_day.py
 │   ├── day-001-monthly-no-show-by-visit-type/
@@ -97,7 +99,8 @@ healthcare-analytics-daily/
 │   ├── day-015-generic-substitution-opportunity/
 │   ├── day-016-opioid-ordering-by-attending-specialty/
 │   ├── day-017-primary-care-12-month-return-rate/
-│   └── day-018-new-patient-time-to-third-visit/
+│   ├── day-018-new-patient-time-to-third-visit/
+│   └── day-019-telehealth-share-vs-cms-benchmark/
 ├── scripts/new_day.py
 └── tests/
 ```
