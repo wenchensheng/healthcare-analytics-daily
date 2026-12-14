@@ -159,8 +159,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[16].startswith("- [x]"), "Day 017 should be checked off"
     assert items[17].startswith("- [x]"), "Day 018 should be checked off"
     assert items[18].startswith("- [x]"), "Day 019 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 11
-    assert "Days 001–019 are done" in text
+    assert items[19].startswith("- [x]"), "Day 020 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 10
+    assert "Days 001–020 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3197,3 +3198,84 @@ def test_day019_notebook_has_outputs(repo_root: Path) -> None:
     assert any("image/png" in o.get("data", {}) for o in outputs)
     assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
     assert any("CMS rows in query.sql match the public file" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY020 = "day-020-audio-only-by-rurality-and-age"
+
+
+def test_day020_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY020 / "query.sql", db_path)
+
+    chk = r["data_check"].iloc[0]
+    assert int(chk["completed_visits"]) == 37192 and int(chk["unexpected_modality"]) == 0
+    assert int(chk["patients_bad_rural_flag"]) == 0
+
+    o = r["overall"].iloc[0]
+    assert int(o["in_person"]) + int(o["video"]) + int(o["audio"]) == int(o["completed_visits"])
+    assert float(o["virtual_pct"]) == 29.9 and float(o["audio_share_of_virtual_pct"]) == 31.8
+
+    br = r["by_rurality"].set_index("patient_residence")
+    assert float(br.loc["Rural", "audio_share_of_virtual_pct"]) == 45.4
+    assert float(br.loc["Urban / suburban", "audio_share_of_virtual_pct"]) == 24.3
+    assert int(br["completed_visits"].sum()) == 37192
+
+    rx = r["rurality_x_age"]
+    top = rx.loc[rx["audio_share_of_virtual_pct"].idxmax()]
+    assert top["patient_residence"] == "Rural" and top["age_band"] == "75+"
+    assert float(top["audio_share_of_virtual_pct"]) == 66.2
+
+    ba = r["by_age_band"].set_index("age_band")
+    assert float(ba.loc["75+", "audio_share_of_virtual_pct"]) == 47.2
+
+    bc = r["by_clinic"]
+    assert list(bc.nsmallest(2, "audio_share_rank")["clinic_id"]) == ["C06", "C03"]
+
+    ac = r["audio_concentration"].iloc[0]
+    assert int(ac["audio_visits"]) == 3528 and float(ac["rural_share_of_audio_pct"]) == 50.4
+    assert float(ac["rural_or_75plus_share_of_audio_pct"]) == 60.2
+
+
+def test_day020_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY020 / "query.sql", db_path)
+    readme = (repo_root / "days" / DAY020 / "README.md").read_text(encoding="utf-8")
+    pct = lambda v: f"{float(v):.1f}%"
+    required = ["49,538", "37,192", "11,102", "3,528", "2,125", "5,875"]
+    for row in r["by_rurality"].itertuples():
+        required.append(
+            f"| {row.patient_residence} | {int(row.completed_visits):,} | {pct(row.in_person_pct)} | {pct(row.video_pct)} | "
+            f"{pct(row.audio_pct)} | {pct(row.virtual_pct)} | **{pct(row.audio_share_of_virtual_pct)}** | {int(row.patients):,} | "
+            f"{int(row.patients_with_audio_visit):,} |"
+        )
+    for row in r["by_age_band"].itertuples():
+        required.append(f"| {row.age_band.replace('-', '–')} | {int(row.completed_visits):,} | {pct(row.in_person_pct)} |")
+    for row in r["rurality_x_age"].itertuples():
+        required.append(
+            f"| {row.patient_residence} | {row.age_band.replace('-', '–')} | {int(row.completed_visits):,} | {int(row.virtual):,} | "
+            f"{int(row.audio):,} | {pct(row.virtual_pct)} |"
+        )
+    for row in r["by_clinic"].itertuples():
+        required.append(
+            f"| {row.clinic_id} {row.clinic_name} | {row.geography} | {int(row.completed_visits):,} | {pct(row.rural_patient_visits_pct)} | "
+            f"{pct(row.virtual_pct)} | {pct(row.audio_share_of_virtual_pct)} | {int(row.audio_share_rank)} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 020 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day020_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY020 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day020_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY020 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)

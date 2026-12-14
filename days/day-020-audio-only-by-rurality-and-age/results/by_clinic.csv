@@ -1,0 +1,7 @@
+clinic_id,clinic_name,geography,completed_visits,rural_patient_visits_pct,in_person_pct,video_pct,audio_pct,virtual_pct,audio_share_of_virtual_pct,audio_share_rank
+C06,Pine Ridge Clinic,Rural,5865,91.2,70.2,16.4,13.4,29.8,44.9,1
+C03,Cedar Hollow Clinic,Rural,6057,90.9,70.5,16.9,12.6,29.5,42.7,2
+C04,Lakeside Family Practice,Suburban,6502,9.6,71.2,20.8,7.9,28.8,27.5,3
+C02,Oakridge Family Medicine,Suburban,6438,7.8,70.9,21.4,7.7,29.1,26.4,4
+C05,Brookfield Medical Group,Urban,5574,8.4,67.5,24.3,8.3,32.5,25.5,5
+C01,Maple Street Primary Care,Urban,6756,8.2,70.2,22.2,7.5,29.8,25.3,6

@@ -1,0 +1,9 @@
+visit_type,patient_residence,completed_visits,virtual_pct,virtual,audio,audio_share_of_virtual_pct
+acute,Urban / suburban,6394,19.1,1222,303,24.8
+acute,Rural,3395,20.4,691,304,44.0
+chronic_followup,Urban / suburban,10935,37.0,4045,969,24.0
+chronic_followup,Rural,5965,36.9,2204,997,45.2
+new_patient,Urban / suburban,2199,22.3,491,131,26.7
+new_patient,Rural,1234,23.7,292,135,46.2
+preventive,Urban / suburban,4661,30.7,1429,347,24.3
+preventive,Rural,2409,30.2,728,342,47.0
