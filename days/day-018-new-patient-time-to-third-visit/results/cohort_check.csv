@@ -1,0 +1,2 @@
+appointments,non_primary_care_appts,duplicate_appointment_ids,orphan_patient_ids,visit_before_booking,out_of_window,completed_appointments,completed_visit_days,patients_with_completed_visit,first_visit_in_lookback,first_completed_in_intake,excluded_earlier_missed_appt,new_patients,cohort_booked_as_new_patient_type,last_window_end
+49538,0,0,0,0,0,37192,37023,7888,5439,1607,555,1052,96,2025-12-31

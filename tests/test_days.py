@@ -157,8 +157,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[14].startswith("- [x]"), "Day 015 should be checked off"
     assert items[15].startswith("- [x]"), "Day 016 should be checked off"
     assert items[16].startswith("- [x]"), "Day 017 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 13
-    assert "Days 001–017 are done" in text
+    assert items[17].startswith("- [x]"), "Day 018 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 12
+    assert "Days 001–018 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -2887,6 +2888,215 @@ def test_day017_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY017 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY018 = "day-018-new-patient-time-to-third-visit"
+
+
+def test_day018_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY018 / "query.sql", db_path)
+
+    chk = r["cohort_check"].iloc[0]
+    assert int(chk["appointments"]) == 49538
+    assert int(chk["non_primary_care_appts"]) == 0
+    for col in ("duplicate_appointment_ids", "orphan_patient_ids", "visit_before_booking", "out_of_window"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["completed_visit_days"]) == 37023
+    assert int(chk["patients_with_completed_visit"]) == 7888
+    assert int(chk["first_completed_in_intake"]) - int(chk["excluded_earlier_missed_appt"]) == int(chk["new_patients"]) == 1052
+    # Every new patient has a full 365-day window inside the data.
+    assert chk["last_window_end"] <= "2025-12-31"
+
+    o = r["overall"].iloc[0]
+    assert int(o["new_patients"]) == 1052
+    assert int(o["established"]) == 680 and float(o["established_pct"]) == 64.6
+    assert int(o["reached_second"]) == 928
+    assert int(o["two_visits_only"]) + int(o["one_visit_only"]) == int(o["not_established"]) == 372
+    assert int(o["third_after_12m"]) + int(o["no_third_by_end_2025"]) == 372
+    assert float(o["median_days_to_second"]) == 98 and float(o["median_days_to_third"]) == 187
+    assert int(o["p25_days_to_third"]) <= float(o["median_days_to_third"]) <= int(o["p75_days_to_third"])
+
+    cv = r["milestone_curve"]
+    for m, part in cv.groupby("milestone"):
+        part = part.sort_values("days")
+        assert list(part["days"]) == [30, 60, 90, 120, 180, 270, 365]
+        assert part["patients_reached"].is_monotonic_increasing, m
+    c = cv.set_index(["milestone", "days"])
+    assert int(c.loc[("second_visit", 365), "patients_reached"]) == 928
+    assert int(c.loc[("third_visit", 365), "patients_reached"]) == 680
+    assert (c.xs("third_visit")["patients_reached"] <= c.xs("second_visit")["patients_reached"]).all()
+
+    g = r["visit_gaps"].set_index("visit_no")
+    assert int(g.loc[2, "transitions"]) == 928 and int(g.loc[3, "transitions"]) == 680
+    assert float(g.loc[2, "median_gap_days"]) == float(o["median_days_to_second"])
+    assert float(g.loc[2, "median_gap_days"]) > float(g.loc[3, "median_gap_days"])
+
+    t = r["by_second_visit_timing"]
+    assert int(t["new_patients"].sum()) == 1052 and int(t["established"].sum()) == 680
+    assert float(t.iloc[0]["established_pct"]) == t["established_pct"].max()
+    assert int(t.iloc[-1]["established"]) == 0 and int(t.iloc[-1]["new_patients"]) == 124
+
+    bc = r["by_clinic"].set_index("clinic_id")
+    assert len(bc) == 6
+    assert int(bc["new_patients"].sum()) == 1052 and int(bc["established"].sum()) == 680
+    assert abs(float(bc["share_of_not_established_pct"].sum()) - 100) < 0.3
+    assert bc["established_pct"].idxmin() == "C05" and bc["established_pct"].idxmax() == "C06"
+    assert bc["window_no_show_rate_pct"].idxmax() == "C05"
+    assert int(bc.loc["C06", "established_rank"]) == 1 and int(bc.loc["C05", "established_rank"]) == 6
+
+    seg = r["by_segment"]
+    for dim, part in seg.groupby("dimension"):
+        assert int(part["new_patients"].sum()) == 1052, dim
+        assert int(part["established"].sum()) == 680, dim
+
+
+def test_day018_matches_pandas(repo_root: Path, db_path: Path) -> None:
+    """Cohort, second/third visit dates and established flags recomputed from raw rows with shift()."""
+    import sqlite3
+
+    r = _result_map(repo_root / "days" / DAY018 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        a = pd.read_sql(
+            "SELECT a.appointment_id, a.patient_id, a.clinic_id, a.visit_date, a.status FROM fact_appointment a "
+            "JOIN dim_clinic c ON c.clinic_id = a.clinic_id WHERE c.site_type = 'primary_care'",
+            conn,
+            parse_dates=["visit_date"],
+        )
+    first_any = a.groupby("patient_id")["visit_date"].min()
+    d = (
+        a[a["status"] == "completed"]
+        .sort_values(["patient_id", "visit_date", "appointment_id"])
+        .drop_duplicates(["patient_id", "visit_date"])
+        .copy()
+    )
+    d["n"] = d.groupby("patient_id").cumcount() + 1
+    d["second"] = d.groupby("patient_id")["visit_date"].shift(-1)
+    d["third"] = d.groupby("patient_id")["visit_date"].shift(-2)
+    f = d[d["n"] == 1].set_index("patient_id")
+    coh = f[f["visit_date"].between("2024-07-01", "2024-12-31")]
+    coh = coh[first_any.loc[coh.index] >= pd.Timestamp("2024-07-01")].copy()
+    coh["d2"] = (coh["second"] - coh["visit_date"]).dt.days
+    coh["d3"] = (coh["third"] - coh["visit_date"]).dt.days
+    o = r["overall"].iloc[0]
+    assert len(coh) == int(o["new_patients"])
+    assert (coh["d2"] <= 365).sum() == int(o["reached_second"])
+    assert (coh["d3"] <= 365).sum() == int(o["established"])
+    assert coh.loc[coh["d3"] <= 365, "d3"].median() == float(o["median_days_to_third"])
+    bc = r["by_clinic"].set_index("clinic_id")
+    pc = coh.assign(est=coh["d3"] <= 365).groupby("clinic_id")["est"].sum()
+    assert (pc == bc["established"]).all()
+
+
+def test_day018_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    """Every figure in the README is pulled from the query results, not typed by hand."""
+    day = repo_root / "days" / DAY018
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    r = _result_map(day / "query.sql", db_path)
+
+    def pct(v) -> str:
+        return f"{float(v):.1f}%"
+
+    def num(v) -> str:
+        v = float(v)
+        return f"{int(v)}" if v == int(v) else f"{v:.1f}"
+
+    def wilson(k, n, z=1.96):
+        p = k / n
+        d = 1 + z**2 / n
+        c = (p + z**2 / (2 * n)) / d
+        w = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / d
+        return f"{100 * (c - w):.1f}%–{100 * (c + w):.1f}%"
+
+    chk = r["cohort_check"].iloc[0]
+    o = r["overall"].iloc[0]
+    cv = r["milestone_curve"]
+    g = r["visit_gaps"].set_index("visit_no")
+    t = r["by_second_visit_timing"]
+    bc = r["by_clinic"].set_index("clinic_id")
+    seg = r["by_segment"].set_index(["dimension", "segment"])["established_pct"]
+    s2 = cv[cv["milestone"] == "second_visit"].set_index("days")["cumulative_pct"]
+    s3 = cv[cv["milestone"] == "third_visit"].set_index("days")["cumulative_pct"]
+    urban = float(bc.loc[["C01", "C05"], "share_of_not_established_pct"].sum())
+
+    required = [
+        f"**{int(chk['appointments']):,}** appointments",
+        f"**{int(chk['completed_appointments']):,}** completed appointments collapse to **{int(chk['completed_visit_days']):,}** visit days "
+        f"for **{int(chk['patients_with_completed_visit']):,}** patients",
+        f"**{int(chk['first_completed_in_intake']):,}** patients had their first completed visit",
+        f"**{int(chk['excluded_earlier_missed_appt'])}** of them had a no-show or cancellation",
+        f"**{int(chk['new_patients']):,} new patients**",
+        f"ends on **{chk['last_window_end']}**",
+        f"Only **{int(chk['cohort_booked_as_new_patient_type'])}** of the 1,052 first visits",
+        f"**{pct(o['established_pct'])} of new patients were established within a year** (**{int(o['established'])}** of "
+        f"{int(o['new_patients']):,} had a third visit within 365 days; 95% CI {wilson(int(o['established']), int(o['new_patients']))})",
+        f"**{pct(o['reached_second_pct'])}** (**{int(o['reached_second'])}**) came back at least once",
+        f"median of day **{num(o['median_days_to_third'])}** (quartiles day **{int(o['p25_days_to_third'])}** and day **{int(o['p75_days_to_third'])}**)",
+        "| Had a 2nd visit | " + " | ".join(pct(v) for v in s2) + " |",
+        "| Had a 3rd visit (established) | " + " | ".join(pct(v) for v in s3) + " |",
+        f"Of the **{int(o['not_established'])}** not established, **{int(o['two_visits_only'])}** (**{pct(o['two_visits_share_of_not_established_pct'])}**)",
+        f"and **{int(o['one_visit_only'])}** never came back in 12 months",
+        f"**{int(o['third_after_12m'])}** of the 372 reached a third visit after day 365, so **{int(o['no_third_by_end_2025'])}**",
+        f"**{int(o['not_established_with_missed_appt'])}** (**{pct(o['not_established_with_missed_appt_pct'])}**) of the 372",
+        f"window no-show rate for the cohort was **{pct(o['window_no_show_rate_pct'])}**",
+        f"within 30 days were established **{pct(t.iloc[0]['established_pct'])}** of the time; those whose second visit came after day 180 only "
+        f"**{pct(t.iloc[4]['established_pct'])}**",
+        f"(about {num(t.iloc[:4]['median_days_second_to_third'].min())}–{num(t.iloc[:4]['median_days_second_to_third'].max())} days in the first four groups)",
+        f"the share back within 60 days, only {pct(s2[60])} today",
+        f"against {pct(t.iloc[4]['established_pct'])} when the second visit slips past day 180",
+        f"(median {num(g.loc[2, 'median_gap_days'])} days vs {num(g.loc[3, 'median_gap_days'])} for visit 2→3)",
+        f"They hold {urban:.1f}% of the new patients",
+        f"together they hold **{urban:.1f}%**",
+        f"its {pct(bc.loc['C05', 'window_no_show_rate_pct'])} window no-show rate",
+        f"establishes the fewest new patients (**{pct(bc.loc['C05', 'established_pct'])}**), has the slowest second visit (median "
+        f"**{num(bc.loc['C05', 'median_days_to_second'])}** days) and the highest window no-show rate (**{pct(bc.loc['C05', 'window_no_show_rate_pct'])}**)",
+        f"**C01 Maple Street** (**{pct(bc.loc['C01', 'established_pct'])}**) has the most new patients and the largest share of those not established "
+        f"(**{pct(bc.loc['C01', 'share_of_not_established_pct'])}**)",
+        f"gets **{pct(bc.loc['C06', 'second_within_60_pct'])}** of new patients back within 60 days and establishes **{pct(bc.loc['C06', 'established_pct'])}**",
+        f"**{pct(seg[('clinic_geography', 'Rural')])}** rural, **{pct(seg[('clinic_geography', 'Suburban')])}** suburban and "
+        f"**{pct(seg[('clinic_geography', 'Urban')])}** urban",
+        f"rural patients are established at **{pct(seg[('patient_rural', 'rural')])}** against **{pct(seg[('patient_rural', 'non_rural')])}**",
+        f"**{pct(seg[('first_visit_type', 'new_patient')])}** (new patient) to **{pct(seg[('first_visit_type', 'chronic_followup')])}** (chronic follow-up)",
+        f"**{pct(seg[('first_modality', 'in_person')])}** (in person) to **{pct(seg[('first_modality', 'audio')])}** (audio)",
+        f"**{pct(seg[('payer_type', 'self_pay')])}** (self-pay) to **{pct(seg[('payer_type', 'medicare')])}** (Medicare)",
+        f"**{pct(seg[('age_band', '18-34')])}** (18–34) to **{pct(seg[('age_band', '75+')])}** (75+)",
+        f"at **{pct(seg[('first_visit_at_home_clinic', 'home_clinic')])}**, against **{pct(seg[('first_visit_at_home_clinic', 'other_clinic')])}**",
+    ]
+    for v, row in g.iterrows():
+        required.append(f"| Visit {v - 1} → {v} | {int(row['transitions'])} | {num(row['median_gap_days'])} | {pct(row['within_30_days_pct'])} |")
+    for _, row in t.iterrows():
+        med = "–" if pd.isna(row["median_days_second_to_third"]) else f"{float(row['median_days_second_to_third']):.1f}"
+        required.append(
+            f"| {row['second_visit_timing']} | {int(row['new_patients'])} | {pct(row['share_of_new_patients_pct'])} | "
+            f"{pct(row['established_pct'])} | {med} |"
+        )
+    for cid, row in bc.iterrows():
+        required.append(
+            f"| {cid} {row['clinic_name']} | {row['geography']} | {int(row['new_patients'])} | {int(row['established'])} | "
+            f"{pct(row['established_pct'])} ({wilson(int(row['established']), int(row['new_patients']))}) | {pct(row['reached_second_pct'])} | "
+            f"{pct(row['second_within_60_pct'])} | {num(row['median_days_to_second'])} | {num(row['median_days_to_third'])} | "
+            f"{pct(row['window_no_show_rate_pct'])} | {pct(row['share_of_not_established_pct'])} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "README figures not found:\n" + "\n".join(missing)
+
+
+def test_day018_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY018 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day018_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY018 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

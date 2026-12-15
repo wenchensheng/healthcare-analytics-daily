@@ -1,0 +1,2 @@
+new_patients,reached_second,reached_second_pct,established,established_pct,two_visits_only,one_visit_only,not_established,two_visits_share_of_not_established_pct,third_after_12m,no_third_by_end_2025,median_days_to_second,median_days_to_third,p25_days_to_third,p75_days_to_third,median_days_second_to_third_established,window_no_show_rate_pct,not_established_with_missed_appt,not_established_with_missed_appt_pct
+1052,928,88.2,680,64.6,248,124,372,66.7,115,257,98.0,187.0,116,259,71.0,17.4,184,49.5

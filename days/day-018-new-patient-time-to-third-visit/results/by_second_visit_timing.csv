@@ -1,0 +1,7 @@
+bucket_order,second_visit_timing,new_patients,share_of_new_patients_pct,established,established_pct,median_days_second_to_third
+1,1-30 days,155,14.7,140,90.3,86.5
+2,31-60 days,145,13.8,123,84.8,76.0
+3,61-90 days,132,12.5,112,84.8,88.0
+4,91-180 days,252,24.0,193,76.6,70.0
+5,181-365 days,244,23.2,112,45.9,38.0
+6,no 2nd visit in 12 months,124,11.8,0,0.0,

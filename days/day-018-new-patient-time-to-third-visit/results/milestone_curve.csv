@@ -1,0 +1,15 @@
+milestone,milestone_order,days,patients_reached,new_patients,cumulative_pct
+second_visit,1,30,155,1052,14.7
+second_visit,1,60,300,1052,28.5
+second_visit,1,90,432,1052,41.1
+second_visit,1,120,529,1052,50.3
+second_visit,1,180,684,1052,65.0
+second_visit,1,270,847,1052,80.5
+second_visit,1,365,928,1052,88.2
+third_visit,2,30,11,1052,1.0
+third_visit,2,60,50,1052,4.8
+third_visit,2,90,109,1052,10.4
+third_visit,2,120,185,1052,17.6
+third_visit,2,180,320,1052,30.4
+third_visit,2,270,535,1052,50.9
+third_visit,2,365,680,1052,64.6

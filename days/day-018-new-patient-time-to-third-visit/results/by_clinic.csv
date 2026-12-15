@@ -1,0 +1,7 @@
+clinic_id,clinic_name,geography,new_patients,reached_second,established,reached_second_pct,established_pct,two_visits_only_pct,one_visit_only_pct,second_within_60_pct,median_days_to_second,median_days_to_third,window_no_show_rate_pct,not_established,share_of_not_established_pct,established_rank
+C01,Maple Street Primary Care,Urban,289,247,170,85.5,58.8,26.6,14.5,27.3,95.0,196.0,15.4,119,32.0,5
+C02,Oakridge Family Medicine,Suburban,213,187,144,87.8,67.6,20.2,12.2,26.3,103.0,189.5,16.9,69,18.5,3
+C03,Cedar Hollow Clinic,Rural,97,91,76,93.8,78.4,15.5,6.2,33.0,98.0,201.0,19.1,21,5.6,2
+C04,Lakeside Family Practice,Suburban,187,171,124,91.4,66.3,25.1,8.6,26.2,103.0,182.5,17.0,63,16.9,4
+C05,Brookfield Medical Group,Urban,201,169,109,84.1,54.2,29.9,15.9,28.9,108.0,188.0,21.0,92,24.7,6
+C06,Pine Ridge Clinic,Rural,65,63,57,96.9,87.7,9.2,3.1,40.0,81.0,162.0,15.0,8,2.2,1
