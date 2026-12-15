@@ -1,0 +1,2 @@
+flu_rows,rows_2024_25,rows_2025_26,duplicate_patient_seasons,rows_not_in_denominator,bad_numerator_flags,rows_without_patient,patients_2024_25,patients_2025_26,first_shot_2024_25,last_shot_2024_25,first_shot_2025_26,last_shot_2025_26,not_immunized_dates_2024_25,not_immunized_date_2024_25,not_immunized_date_2025_26
+16000,8000,8000,0,0,0,0,8000,8000,2024-09-01,2025-03-30,2025-09-01,2025-12-30,1,2025-03-31,2025-12-31

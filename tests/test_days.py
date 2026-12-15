@@ -160,8 +160,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[17].startswith("- [x]"), "Day 018 should be checked off"
     assert items[18].startswith("- [x]"), "Day 019 should be checked off"
     assert items[19].startswith("- [x]"), "Day 020 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 10
-    assert "Days 001–020 are done" in text
+    assert items[20].startswith("- [x]"), "Day 021 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 9
+    assert "Days 001–021 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3273,6 +3274,89 @@ def test_day020_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY020 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY021 = "day-021-flu-immunization-two-seasons"
+
+
+def test_day021_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY021 / "query.sql", db_path)
+
+    chk = r["data_check"].iloc[0]
+    assert int(chk["flu_rows"]) == 16000 and int(chk["duplicate_patient_seasons"]) == 0
+    assert int(chk["rows_without_patient"]) == 0
+
+    bs = r["by_season"].set_index("season")
+    assert float(bs.loc["2024-25", "immunization_rate_pct"]) == 49.5
+    assert float(bs.loc["2025-26", "immunization_rate_pct"]) == 49.8
+
+    sp = r["same_point_dec31"].set_index("season")
+    assert int(sp.loc["2024-25", "immunized_by_dec31"]) == 2367 and float(sp.loc["2024-25", "rate_by_dec31_pct"]) == 29.6
+    assert int(sp.loc["2025-26", "immunized_by_dec31"]) == 3980
+
+    age = r["by_age_band"].set_index("age_band")
+    assert float(age.loc["18-34", "rate_2025_26_pct"]) == 30.2 and float(age.loc["75+", "rate_2025_26_pct"]) == 73.0
+
+    tr = r["season_transitions"].set_index("pattern")
+    assert int(tr["patients"].sum()) == 8000
+    assert int(tr.loc["Both seasons", "patients"]) == 2140 and int(tr.loc["Neither season", "patients"]) == 2199
+
+    rp = r["repeat_by_age"].set_index("age_band")
+    assert int(rp["immunized_both"].sum()) == 2140
+
+    g = r["gap_to_targets"].set_index("age_band")
+    assert int(g.loc["All patients", "extra_needed_for_60pct"]) == 820
+
+
+def test_day021_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY021 / "query.sql", db_path)
+    readme = (repo_root / "days" / DAY021 / "README.md").read_text(encoding="utf-8")
+    pct = lambda v: f"{float(v):.1f}%"
+    dash = lambda s: s.replace("-", "–")
+    required = ["16,000", "820", "54.0%"]
+    for row in r["by_season"].itertuples():
+        season = row.season + (" (through Dec)" if row.season == "2025-26" else "")
+        required.append(
+            f"| {season} | {int(row.denominator):,} | {int(row.numerator):,} | {int(row.not_immunized):,} | {pct(row.immunization_rate_pct)} |"
+        )
+    for row in r["same_point_dec31"].itertuples():
+        required.append(
+            f"| {row.season} | {int(row.denominator):,} | {int(row.immunized_by_dec31):,} | {int(row.immunized_full_record):,} | "
+            f"{pct(row.rate_by_dec31_pct)} | {pct(row.rate_full_record_pct)} |"
+        )
+    for row in r["season_transitions"].itertuples():
+        required.append(f"| {row.pattern} | {int(row.patients):,} | {pct(row.share_pct)} |")
+    for row in r["repeat_by_age"].itertuples():
+        required.append(
+            f"| {dash(row.age_band)} | {int(row.patients):,} | {int(row.immunized_2024_25):,} | {int(row.immunized_both):,} | "
+            f"{pct(row.repeat_rate_pct)} | {int(row.immunized_neither):,} | {pct(row.neither_share_pct)} |"
+        )
+    for row in r["by_clinic"].itertuples():
+        required.append(
+            f"| {row.clinic_id} {row.clinic_name} | {row.geography} | {int(row.denominator_2025_26):,} | {pct(row.rate_2024_25_pct)} | "
+            f"{pct(row.rate_2025_26_pct)} | {int(row.rank_2025_26)} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 021 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day021_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY021 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day021_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY021 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

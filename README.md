@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 020: Audio-only use and in-person versus virtual mix by rurality and age band](days/day-020-audio-only-by-rurality-and-age/)**.
+The latest entry is **[Day 021: Influenza immunization rate among eligible patients, two seasons](days/day-021-flu-immunization-two-seasons/)**.
 
 ## Days
 
@@ -30,6 +30,7 @@ The latest entry is **[Day 020: Audio-only use and in-person versus virtual mix 
 | 018 | 2026-12-12 | New-to-established: time from first completed visit to the third visit | SQL LEAD for 2nd and 3rd visit dates, LAG gaps between visits, named WINDOW clause, ROW_NUMBER same-day dedupe, six-month look-back cohort, 365-day windows, CASE stage classes, medians from ROW_NUMBER, VALUES day grid with CROSS JOIN, UNION ALL segment tables, RANK, pandas cross-check, Wilson intervals, Matplotlib | [day-018-new-patient-time-to-third-visit](days/day-018-new-patient-time-to-third-visit/) |
 | 019 | 2026-12-13 | Telehealth share at Amber Ridge vs a CMS national Medicare telehealth benchmark | SQL patient-level shares with COUNT(DISTINCT CASE), strftime quarter labels, UNION ALL totals, VALUES benchmark table from a public CMS file joined on period, CASE age-band mapping, RANK by clinic and year, NOT EXISTS data checks, pandas cross-check, Matplotlib | [day-019-telehealth-share-vs-cms-benchmark](days/day-019-telehealth-share-vs-cms-benchmark/) |
 | 020 | 2026-12-14 | Audio-only use and in-person versus virtual mix by rurality and age band | SQL conditional modality counts, shares of shares, CASE rurality grouping, COUNT(DISTINCT CASE) patient counts, RANK by clinic, AVG of a flag, concentration shares, Wilson intervals, pandas cross-check, Matplotlib | [day-020-audio-only-by-rurality-and-age](days/day-020-audio-only-by-rurality-and-age/) |
+| 021 | 2026-12-15 | Influenza immunization rate among eligible patients, two seasons | SQL measure numerator/denominator logic, same-point season comparison with date cut-offs, VALUES month list with CROSS JOIN cumulative curve, patient self-join across seasons, CASE age ordering, RANK by clinic, gap-to-target counts, Wilson intervals, pandas pivot cross-check, Matplotlib | [day-021-flu-immunization-two-seasons](days/day-021-flu-immunization-two-seasons/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -102,7 +103,8 @@ healthcare-analytics-daily/
 │   ├── day-017-primary-care-12-month-return-rate/
 │   ├── day-018-new-patient-time-to-third-visit/
 │   ├── day-019-telehealth-share-vs-cms-benchmark/
-│   └── day-020-audio-only-by-rurality-and-age/
+│   ├── day-020-audio-only-by-rurality-and-age/
+│   └── day-021-flu-immunization-two-seasons/
 ├── scripts/new_day.py
 └── tests/
 ```
