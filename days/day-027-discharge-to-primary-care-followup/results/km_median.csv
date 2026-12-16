@@ -1,0 +1,12 @@
+grouping,group_name,stays,followed_up,km_median_days,km_30d_pct,km_90d_pct
+all,All eligible,2603,2031,112,17.8,43.2
+disposition,home,1744,1358,108,16.7,43.9
+disposition,home_with_services,506,399,112,20.5,41.7
+disposition,snf,353,274,123,19.5,41.6
+condition,pneumonia,302,229,100,18.1,47.7
+condition,heart_failure,467,362,104,21.4,47.2
+condition,sepsis,211,155,106,14.6,42.6
+condition,copd,335,273,113,18.1,43.3
+condition,other_medical,683,547,115,17.0,42.6
+condition,other_surgical,377,281,121,16.2,39.9
+condition,joint_replacement,228,184,130,17.7,36.5

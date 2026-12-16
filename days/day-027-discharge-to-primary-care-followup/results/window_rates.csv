@@ -1,0 +1,6 @@
+window_days,eligible_stays,stays_full_window,completed_within,completed_within_pct,any_scheduled_within,any_scheduled_within_pct,scheduled_not_completed_within,naive_pct_all_eligible
+7,2603,2600,115,4.4,148,5.7,33,4.5
+14,2603,2577,235,9.1,300,11.6,65,9.1
+30,2603,2511,447,17.8,571,22.7,124,17.6
+60,2603,2394,756,31.6,929,38.8,173,30.4
+90,2603,2280,982,43.1,1182,51.8,200,40.9

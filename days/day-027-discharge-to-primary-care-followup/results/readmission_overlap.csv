@@ -1,0 +1,3 @@
+readmission_group,stays,completed_followup_30d,completed_followup_30d_pct,followup_before_readmission,no_followup_before_readmission
+Readmitted within 30 days,351,63,17.9,28,323
+Not readmitted within 30 days,2160,384,17.8,0,0

@@ -1,0 +1,8 @@
+principal_condition,home_stays,home_30d,home_30d_pct,hhs_stays,hhs_30d,hhs_30d_pct,snf_stays,snf_30d,snf_30d_pct,stays_30d,all_30d_pct
+heart_failure,320,70,21.9,71,13,18.3,58,12,20.7,449,21.2
+pneumonia,189,32,16.9,60,13,21.7,45,9,20.0,294,18.4
+copd,206,29,14.1,72,23,31.9,47,7,14.9,325,18.2
+joint_replacement,143,24,16.8,45,7,15.6,33,7,21.2,221,17.2
+other_medical,448,71,15.8,133,27,20.3,82,15,18.3,663,17.0
+other_surgical,242,34,14.0,68,14,20.6,50,11,22.0,360,16.4
+sepsis,136,20,14.7,38,4,10.5,25,5,20.0,199,14.6

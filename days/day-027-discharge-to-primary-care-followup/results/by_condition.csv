@@ -1,0 +1,8 @@
+principal_condition,eligible_stays,stays_7d,completed_7d,completed_7d_pct,stays_14d,completed_14d,completed_14d_pct,stays_30d,completed_30d,completed_30d_pct,scheduled_not_completed_30d,stays_90d,completed_90d,completed_90d_pct
+heart_failure,467,465,30,6.5,460,53,11.5,449,95,21.2,21,397,185,46.6
+pneumonia,302,302,10,3.3,300,20,6.7,294,54,18.4,15,266,131,49.2
+copd,335,335,19,5.7,331,35,10.6,325,59,18.2,24,295,126,42.7
+joint_replacement,228,228,12,5.3,226,23,10.2,221,38,17.2,13,197,68,34.5
+other_medical,683,683,28,4.1,678,65,9.6,663,113,17.0,26,615,260,42.3
+other_surgical,377,377,10,2.7,374,26,7.0,360,59,16.4,23,328,134,40.9
+sepsis,211,210,6,2.9,208,13,6.3,199,29,14.6,2,182,78,42.9

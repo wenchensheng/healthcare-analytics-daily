@@ -167,8 +167,8 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 4
-    assert "Days 001–026 are done" in text
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 3
+    assert "Days 001–027 are done." in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4014,3 +4014,79 @@ def test_day026_notebook_has_outputs(repo_root: Path) -> None:
     assert any("image/png" in o.get("data", {}) for o in outputs)
     assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
 
+
+def _day_common_checks(repo_root: Path, day_name: str, date: str) -> str:
+    day = repo_root / "days" / day_name
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    assert f"**Date:** {date} (America/New_York)" in readme, f"{day_name} README date should be {date}"
+    chart = day / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+    return readme
+
+
+def _notebook_checks(repo_root: Path, day_name: str) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / day_name / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code" and "".join(c.get("source", [])).strip()]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+def _saved_results_match_sql(repo_root: Path, db_path: Path, day_name: str) -> dict[str, pd.DataFrame]:
+    day = repo_root / "days" / day_name
+    sql = _result_map(day / "query.sql", db_path)
+    for name, live in sql.items():
+        path = day / "results" / f"{name}.csv"
+        assert path.exists(), f"missing results/{name}.csv"
+        saved = pd.read_csv(path)
+        assert list(saved.columns) == list(live.columns), name
+        live = live.copy()
+        for col in saved.columns:  # year columns come back from SQL as text but read from CSV as integers
+            if pd.api.types.is_numeric_dtype(saved[col]) and not pd.api.types.is_numeric_dtype(live[col]):
+                live[col] = pd.to_numeric(live[col])
+        pd.testing.assert_frame_equal(saved.reset_index(drop=True), live.reset_index(drop=True),
+                                      check_dtype=False, rtol=1e-9, atol=1e-9)
+    return sql
+
+
+DAY027 = "day-027-discharge-to-primary-care-followup"
+DAY028 = "day-028-denial-rework-queue"
+DAY029 = "day-029-inpatient-pharmacy-spend-concentration"
+DAY030 = "day-030-year-in-review-executive-brief"
+
+
+def test_day027_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _saved_results_match_sql(repo_root, db_path, DAY027)
+    flow = r["cohort_flow"].set_index("step_order")
+    assert int(flow.loc[1, "stays"]) == 2806
+    assert int(flow.loc[3, "stays"]) == 2603
+    assert int(flow.loc[6, "stays"]) == 2511
+    w = r["window_rates"].set_index("window_days")
+    assert int(w.loc[30, "completed_within"]) == 447
+    assert float(w.loc[30, "completed_within_pct"]) == 17.8
+    assert float(w.loc[7, "completed_within_pct"]) == 4.4
+    assert float(w.loc[14, "completed_within_pct"]) == 9.1
+    assert float(w.loc[90, "completed_within_pct"]) == 43.1
+    assert int(w.loc[30, "scheduled_not_completed_within"]) == 124
+    km = r["km_median"]
+    allev = km[km["grouping"] == "all"].iloc[0]
+    assert int(allev["km_median_days"]) == 112
+    hc = r["by_home_clinic"].set_index("home_clinic_id")
+    assert float(hc.loc["C06", "completed_30d_pct"]) == 30.6
+    assert float(hc.loc["C01", "completed_30d_pct"]) == 12.9
+    ro = r["readmission_overlap"]
+    readm = ro[ro["readmission_group"].str.startswith("Readmitted")].iloc[0]
+    assert int(readm["stays"]) == 351 and int(readm["no_followup_before_readmission"]) == 323
+
+
+def test_day027_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
+    readme = _day_common_checks(repo_root, DAY027, "2026-12-16")
+    for x in ["17.8%", "447 of 2,511", "112 days", "30.6%", "12.9%", "323", "pandas matches SQL"]:
+        assert x in readme, f"Day 027 README missing {x}"
+    _notebook_checks(repo_root, DAY027)
