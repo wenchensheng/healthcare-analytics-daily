@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 021: Influenza immunization rate among eligible patients, two seasons](days/day-021-flu-immunization-two-seasons/)**.
+The latest entry is **[Day 022: Provider productivity: completed visits versus weekday session capacity](days/day-022-provider-visits-vs-session-capacity/)**.
 
 ## Days
 
@@ -31,6 +31,7 @@ The latest entry is **[Day 021: Influenza immunization rate among eligible patie
 | 019 | 2026-12-13 | Telehealth share at Amber Ridge vs a CMS national Medicare telehealth benchmark | SQL patient-level shares with COUNT(DISTINCT CASE), strftime quarter labels, UNION ALL totals, VALUES benchmark table from a public CMS file joined on period, CASE age-band mapping, RANK by clinic and year, NOT EXISTS data checks, pandas cross-check, Matplotlib | [day-019-telehealth-share-vs-cms-benchmark](days/day-019-telehealth-share-vs-cms-benchmark/) |
 | 020 | 2026-12-14 | Audio-only use and in-person versus virtual mix by rurality and age band | SQL conditional modality counts, shares of shares, CASE rurality grouping, COUNT(DISTINCT CASE) patient counts, RANK by clinic, AVG of a flag, concentration shares, Wilson intervals, pandas cross-check, Matplotlib | [day-020-audio-only-by-rurality-and-age](days/day-020-audio-only-by-rurality-and-age/) |
 | 021 | 2026-12-15 | Influenza immunization rate among eligible patients, two seasons | SQL measure numerator/denominator logic, same-point season comparison with date cut-offs, VALUES month list with CROSS JOIN cumulative curve, patient self-join across seasons, CASE age ordering, RANK by clinic, gap-to-target counts, Wilson intervals, pandas pivot cross-check, Matplotlib | [day-021-flu-immunization-two-seasons](days/day-021-flu-immunization-two-seasons/) |
+| 022 | 2026-12-16 | Provider productivity: completed visits versus weekday session capacity | SQL provider × calendar capacity grid from a weekday session template, LEFT JOIN with COALESCE for empty session days, conditional SUM status counts, utilization and fill ratios, RANK on template vs master capacity, running share with SUM OVER, peer no-show counterfactual with CROSS JOIN, NOT EXISTS data checks, pandas cross-check, Matplotlib | [day-022-provider-visits-vs-session-capacity](days/day-022-provider-visits-vs-session-capacity/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -104,7 +105,8 @@ healthcare-analytics-daily/
 │   ├── day-018-new-patient-time-to-third-visit/
 │   ├── day-019-telehealth-share-vs-cms-benchmark/
 │   ├── day-020-audio-only-by-rurality-and-age/
-│   └── day-021-flu-immunization-two-seasons/
+│   ├── day-021-flu-immunization-two-seasons/
+│   └── day-022-provider-visits-vs-session-capacity/
 ├── scripts/new_day.py
 └── tests/
 ```

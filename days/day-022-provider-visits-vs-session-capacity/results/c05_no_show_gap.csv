@@ -1,0 +1,3 @@
+clinic_group,providers,capacity_slots,completed,no_shows,no_show_rate_pct,completed_util_pct,completed_at_peer_no_show_rate,extra_completed_visits_2y,completed_util_at_peer_rate_pct
+C05 Brookfield,4,12552,5574,1930,25.7,44.4,6312,738,50.3
+Peer clinics,20,62760,31618,5968,15.9,50.4,,,

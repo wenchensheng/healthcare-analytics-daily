@@ -161,8 +161,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[18].startswith("- [x]"), "Day 019 should be checked off"
     assert items[19].startswith("- [x]"), "Day 020 should be checked off"
     assert items[20].startswith("- [x]"), "Day 021 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 9
-    assert "Days 001–021 are done" in text
+    assert items[21].startswith("- [x]"), "Day 022 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 8
+    assert "Days 001–022 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3357,6 +3358,116 @@ def test_day021_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY021 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY022 = "day-022-provider-visits-vs-session-capacity"
+
+
+def test_day022_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY022 / "query.sql", db_path)
+
+    chk = r["data_check"].iloc[0]
+    assert int(chk["session_rows"]) == 120 and int(chk["providers_with_sessions"]) == 24
+    assert int(chk["providers_missing_a_weekday"]) == 0
+    assert int(chk["session_rows_differing_from_master"]) == 60
+    for col in ("appts_provider_without_sessions", "weekend_appointments", "appts_outside_calendar",
+                "appts_clinic_differs_from_provider", "session_clinic_mismatch"):
+        assert int(chk[col]) == 0, col
+    assert int(chk["weekdays_in_window"]) == 523
+    assert int(chk["provider_session_days"]) == 24 * 523
+
+    o = r["overall"].iloc[0]
+    assert int(o["capacity_slots"]) == 75312 and int(o["booked"]) == 49538 and int(o["completed"]) == 37192
+    assert int(o["completed"]) + int(o["no_shows"]) + int(o["cancelled"]) + int(o["unfilled_slots"]) == int(o["capacity_slots"])
+    assert float(o["completed_util_pct"]) == 49.4 and float(o["booked_fill_pct"]) == 65.8
+    assert float(o["unfilled_pct_of_capacity"]) == 34.2 and float(o["no_show_pct_of_capacity"]) == 10.5
+
+    bc = r["by_clinic"].set_index("clinic_id")
+    assert int(bc["capacity_slots"].sum()) == 75312 and int(bc["completed"].sum()) == 37192
+    assert bc["completed_util_pct"].idxmin() == "C05" and float(bc.loc["C05", "completed_util_pct"]) == 44.4
+    assert bc["booked_fill_pct"].idxmin() == "C06"
+
+    tm = r["template_vs_master"].set_index("master_capacity_per_day")
+    assert int(tm.loc[5, "template_minus_master_slots"]) == 6276 and int(tm.loc[6, "template_minus_master_slots"]) == 0
+    assert float(tm.loc[5, "completed_util_master_pct"]) == 53.2 and float(tm.loc[6, "completed_util_master_pct"]) == 54.4
+
+    bp = r["by_provider"]
+    assert len(bp) == 24 and int(bp["completed"].sum()) == 37192
+    assert set(bp.nsmallest(8, "completed_util_pct")["master_capacity_per_day"]) == {5}
+    assert set(bp.nsmallest(4, "completed_util_vs_master_pct")["clinic_id"]) == {"C05"}
+
+    wd = r["by_weekday"]
+    assert list(wd["weekday"]) == ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+    assert int(wd["completed"].sum()) == 37192
+    assert len(r["by_month"]) == 24 and int(r["by_month"]["capacity_slots"].sum()) == 75312
+
+    d = r["session_day_distribution"]
+    assert int(d["session_days"].sum()) == 12552 and float(d["cumulative_pct"].iloc[-1]) == 100.0
+
+    g = r["c05_no_show_gap"].set_index("clinic_group")
+    assert float(g.loc["C05 Brookfield", "no_show_rate_pct"]) == 25.7 and float(g.loc["Peer clinics", "no_show_rate_pct"]) == 15.9
+    assert int(g.loc["C05 Brookfield", "extra_completed_visits_2y"]) == 738
+
+
+def test_day022_matches_pandas(db_path: Path, repo_root: Path) -> None:
+    import sqlite3
+
+    r = _result_map(repo_root / "days" / DAY022 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        sess = pd.read_sql("SELECT provider_id, weekday, slot_capacity FROM fact_provider_session", conn)
+        cal = pd.read_sql("SELECT date, weekday FROM dim_date WHERE is_weekend = 0", conn)
+        appt = pd.read_sql("SELECT provider_id, status FROM fact_appointment", conn)
+    cap = sess.merge(cal, on="weekday").groupby("provider_id")["slot_capacity"].sum()
+    comp = appt[appt.status == "completed"].groupby("provider_id").size()
+    bp = r["by_provider"].set_index("provider_id")
+    assert (cap == bp["capacity_slots"]).all()
+    assert (comp == bp["completed"]).all()
+
+
+def test_day022_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY022 / "query.sql", db_path)
+    readme = (repo_root / "days" / DAY022 / "README.md").read_text(encoding="utf-8")
+    pct = lambda v: f"{float(v):.1f}%"
+    o = r["overall"].iloc[0]
+    required = [
+        "37,192", "75,312", "25,774", "6,276", "738", "12,552",
+        pct(o["completed_util_pct"]), pct(o["booked_fill_pct"]), pct(o["unfilled_pct_of_capacity"]),
+        pct(o["no_show_pct_of_capacity"]), pct(o["cancelled_pct_of_capacity"]),
+    ]
+    for row in r["by_clinic"].itertuples():
+        required.append(
+            f"| {row.clinic_id} {row.clinic_name} | {row.geography} | {int(row.capacity_slots):,} | {int(row.booked):,} | "
+            f"{int(row.completed):,} | **{pct(row.completed_util_pct)}** | {pct(row.booked_fill_pct)} | "
+            f"{pct(row.no_show_pct_of_capacity)} | {pct(row.cancelled_pct_of_capacity)} | {pct(row.unfilled_pct_of_capacity)} | "
+            f"{pct(row.no_show_rate_pct)} | {int(row.util_rank)} |"
+        )
+    for row in r["template_vs_master"].itertuples():
+        required.append(f"| {pct(row.completed_util_template_pct)} | {pct(row.completed_util_master_pct)} | {pct(row.booked_fill_master_pct)} |")
+    for row in r["by_weekday"].itertuples():
+        required.append(f"| {row.weekday} | {int(row.capacity_slots):,} | {int(row.completed):,} | {pct(row.completed_util_pct)} |")
+    for row in r["session_day_distribution"].itertuples():
+        required.append(f"| {row.completed_visits} | {int(row.session_days):,} | {pct(row.share_pct)} | {pct(row.cumulative_pct)} |")
+    missing = [x for x in required if x not in readme]
+    assert not missing, "README figures not found:\n" + "\n".join(missing)
+
+
+def test_day022_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY022 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day022_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY022 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

@@ -1,0 +1,6 @@
+weekday_num,weekday,provider_session_days,capacity_slots,booked,completed,no_shows,cancelled,unfilled_slots,completed_util_pct,booked_fill_pct,no_show_pct_of_capacity,cancelled_pct_of_capacity,unfilled_pct_of_capacity,no_show_rate_pct,completed_per_session_day
+0,Monday,2520,15120,9959,7438,1627,894,5161,49.2,65.9,10.8,5.9,34.1,17.9,2.95
+1,Tuesday,2520,15120,9871,7471,1521,879,5249,49.4,65.3,10.1,5.8,34.7,16.9,2.96
+2,Wednesday,2520,15120,9989,7441,1656,892,5131,49.2,66.1,11.0,5.9,33.9,18.2,2.95
+3,Thursday,2496,14976,9856,7445,1525,886,5120,49.7,65.8,10.2,5.9,34.2,17.0,2.98
+4,Friday,2496,14976,9863,7397,1569,897,5113,49.4,65.9,10.5,6.0,34.1,17.5,2.96

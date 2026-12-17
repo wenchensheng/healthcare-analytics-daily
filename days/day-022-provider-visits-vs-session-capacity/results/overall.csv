@@ -1,0 +1,2 @@
+providers,provider_session_days,capacity_slots,booked,completed,no_shows,cancelled,unfilled_slots,completed_util_pct,booked_fill_pct,no_show_pct_of_capacity,cancelled_pct_of_capacity,unfilled_pct_of_capacity,no_show_rate_pct,completed_per_session_day,capacity_per_session_day
+24,12552,75312,49538,37192,7898,4448,25774,49.4,65.8,10.5,5.9,34.2,17.5,2.96,6.0
