@@ -162,8 +162,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[19].startswith("- [x]"), "Day 020 should be checked off"
     assert items[20].startswith("- [x]"), "Day 021 should be checked off"
     assert items[21].startswith("- [x]"), "Day 022 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 8
-    assert "Days 001–022 are done" in text
+    assert items[22].startswith("- [x]"), "Day 023 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 7
+    assert "Days 001–023 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3468,6 +3469,140 @@ def test_day022_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY022 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY023 = "day-023-diabetes-a1c-monitoring"
+
+
+def test_day023_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY023 / "query.sql", db_path)
+
+    chk = r["data_check"].iloc[0]
+    assert int(chk["a1c_rows"]) == 2776 and int(chk["patients_with_diabetes"]) == 1388
+    for col in ("duplicate_patient_years", "rows_not_in_denominator", "rows_without_patient",
+                "rows_patient_without_diabetes_flag", "diabetes_patient_years_missing",
+                "tested_without_value", "untested_with_value", "results_outside_year"):
+        assert int(chk[col]) == 0, col
+
+    by = r["by_year"].set_index("year")
+    assert int(by.loc["2024", "tested"]) == 1107 and float(by.loc["2024", "monitoring_rate_pct"]) == 79.8
+    assert int(by.loc["2025", "tested"]) == 1091 and float(by.loc["2025", "monitoring_rate_pct"]) == 78.6
+
+    tr = r["year_transitions"].set_index("pattern")
+    assert int(tr["patients"].sum()) == 1388
+    assert int(tr.loc["Tested both years", "patients"]) == 866 and int(tr.loc["Tested neither year", "patients"]) == 56
+
+    mo = r["missed_opportunities"].set_index("year")
+    assert int(mo.loc["2025", "not_tested"]) == 297 and int(mo.loc["2025", "not_tested_with_visit"]) == 261
+    assert int(mo.loc["2025", "not_tested_with_visit"]) + int(mo.loc["2025", "not_tested_no_visit"]) == 297
+    assert float(mo.loc["2025", "pct_untested_with_visit"]) == 87.9
+
+    bc = r["by_clinic"].set_index("clinic_id")
+    assert int(bc["denominator_2025"].sum()) == 1388 and int(bc["tested_2025"].sum()) == 1091
+    assert bc["rate_2025_pct"].idxmin() == "C03" and float(bc.loc["C03", "rate_2025_pct"]) == 75.1
+    assert float(bc.loc["C03", "change_pts"]) == -6.0 and int(bc.loc["C03", "rank_2025"]) == 6
+
+    seg = r["by_segment"]
+    for dim, sub in seg.groupby("dimension"):
+        assert int(sub["denominator"].sum()) == 1388, dim
+        assert int(sub["tested_2025"].sum()) == 1091, dim
+    age = seg[seg.dimension == "Age band"].set_index("segment")
+    assert float(age.loc["65-74", "rate_2025_pct"]) == 76.6 and int(age.loc["65-74", "not_tested_2025"]) == 98
+
+    rb = r["result_bands"]
+    assert int(rb[rb.year == "2025"]["patients"].sum()) == 1388
+
+    pc = r["poor_control"].set_index("year")
+    assert int(pc.loc["2025", "poor_control_or_missing"]) == 382 and int(pc.loc["2025", "tested_above_9"]) == 85
+    assert float(pc.loc["2025", "missing_share_of_poor_control_pct"]) == 77.7
+
+    cm = r["cumulative_by_month"]
+    assert len(cm) == 24
+    assert int(cm[(cm.year == "2025") & (cm.month_num == 12)]["cumulative_tested"].iloc[0]) == 1091
+    assert float(cm[(cm.year == "2025") & (cm.month_num == 6)]["cumulative_rate_pct"].iloc[0]) == 39.8
+
+    g = r["gap_to_target"].set_index("clinic")
+    assert int(g.loc["All clinics", "extra_needed_for_85pct"]) == 89 and int(g.loc["All clinics", "missed_with_visit"]) == 261
+    assert int(g.drop("All clinics")["missed_with_visit"].sum()) == 261
+
+
+def test_day023_matches_pandas(db_path: Path, repo_root: Path) -> None:
+    import sqlite3
+
+    r = _result_map(repo_root / "days" / DAY023 / "query.sql", db_path)
+    with sqlite3.connect(db_path) as conn:
+        qe = pd.read_sql("SELECT patient_id, measure_period, is_numerator FROM fact_quality_event "
+                         "WHERE measure_id = 'diabetes_a1c_tested' AND is_denominator = 1", conn)
+        pat = pd.read_sql("SELECT patient_id, home_clinic_id FROM dim_patient", conn)
+        appt = pd.read_sql("SELECT patient_id, visit_date, status FROM fact_appointment", conn)
+    den = qe.merge(pat, on="patient_id")
+    d25 = den[den.measure_period == "2025"]
+    rate = (100 * d25.groupby("home_clinic_id").is_numerator.mean()).round(1)
+    assert (rate == r["by_clinic"].set_index("clinic_id")["rate_2025_pct"]).all()
+    seen = set(appt[(appt.status == "completed") & appt.visit_date.str.startswith("2025")].patient_id)
+    missed = d25[(d25.is_numerator == 0) & d25.patient_id.isin(seen)]
+    assert len(missed) == int(r["missed_opportunities"].set_index("year").loc["2025", "not_tested_with_visit"])
+
+
+def test_day023_readme_matches_sql(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY023 / "query.sql", db_path)
+    readme = (repo_root / "days" / DAY023 / "README.md").read_text(encoding="utf-8")
+    pct = lambda v: f"{float(v):.1f}%"
+    dash = lambda s: s.replace("-", "–")
+    required = ["2,776", "1,388", "261 of the 297", "87.9%", "77.7%", "39.8%", "75.1%"]
+    for row in r["by_year"].itertuples():
+        required.append(
+            f"| {row.year} | {int(row.denominator):,} | {int(row.tested):,} | {int(row.not_tested):,} | {pct(row.monitoring_rate_pct)} |"
+        )
+    for row in r["missed_opportunities"].itertuples():
+        required.append(
+            f"| {row.year} | {int(row.not_tested):,} | {int(row.not_tested_with_visit):,} | {int(row.not_tested_with_chronic_followup):,} | "
+            f"{int(row.not_tested_no_visit):,} | {int(row.visits_by_untested):,} | {pct(row.pct_untested_with_visit)} | {pct(row.pct_tested_with_visit)} |"
+        )
+    for row in r["year_transitions"].itertuples():
+        required.append(f"| {row.pattern} | {int(row.patients):,} | {pct(row.share_pct)} |")
+    for row in r["by_clinic"].itertuples():
+        required.append(
+            f"| {row.clinic_id} {row.clinic_name} | {row.geography} | {int(row.denominator_2025):,} | {pct(row.rate_2024_pct)} | "
+            f"{pct(row.rate_2025_pct)} | {row.change_pts:+.1f} | {int(row.not_tested_2025):,} | {int(row.not_tested_with_visit_2025):,} | {int(row.rank_2025)} |"
+        )
+    for row in r["by_segment"].itertuples():
+        required.append(
+            f"| {row.dimension} | {dash(row.segment)} | {int(row.denominator):,} | {pct(row.rate_2024_pct)} | {pct(row.rate_2025_pct)} | {int(row.not_tested_2025):,} |"
+        )
+    for row in r["result_bands"].itertuples():
+        required.append(f"| {row.year} | {dash(row.a1c_band)} | {int(row.patients):,} | {pct(row.share_of_denominator_pct)} |")
+    for row in r["poor_control"].itertuples():
+        required.append(
+            f"| {row.year} | {int(row.denominator):,} | {int(row.controlled_below_8):,} | {int(row.tested_above_9):,} | {int(row.no_result):,} | "
+            f"{int(row.poor_control_or_missing):,} | {pct(row.controlled_pct)} | {pct(row.poor_control_pct)} | {pct(row.missing_share_of_poor_control_pct)} |"
+        )
+    for row in r["gap_to_target"].itertuples():
+        required.append(
+            f"| {row.clinic} | {int(row.denominator):,} | {int(row.tested):,} | {pct(row.rate_pct)} | {int(row.extra_needed_for_85pct):,} | "
+            f"{int(row.missed_with_visit):,} | {pct(row.rate_if_missed_visits_tested_pct)} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 023 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day023_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY023 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day023_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY023 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

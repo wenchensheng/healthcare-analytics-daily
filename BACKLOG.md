@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. Days 001–022 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Thirty concrete day topics. Days 001–023 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -26,7 +26,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 020.** Audio-only use and in-person versus virtual mix by rurality and age band. Data: synthetic `fact_appointment`, `dim_patient`.
 - [x] **Day 021.** Influenza immunization rate among eligible patients, two seasons (CMS-style logic, not an official CMS spec). Data: synthetic `fact_quality_event`, `dim_patient`.
 - [x] **Day 022.** Provider productivity: completed visits versus weekday session capacity. Data: synthetic `fact_appointment`, `fact_provider_session`.
-- [ ] **Day 023.** Diabetes A1C monitoring: share of patients with diabetes who have a result in the calendar year. Data: synthetic `fact_quality_event`, `dim_patient`.
+- [x] **Day 023.** Diabetes A1C monitoring: share of patients with diabetes who have a result in the calendar year. Data: synthetic `fact_quality_event`, `dim_patient`.
 - [ ] **Day 024.** Python cleaning notebook: standardize status and modality labels, repair date order, quarantine bad rows. Data: synthetic `raw_appointment_extract`.
 - [ ] **Day 025.** Loose duplicate-patient check: same home clinic, age band, and tightly clustered visit dates. Data: synthetic `dim_patient`, `fact_appointment`.
 - [ ] **Day 026.** Window-function drill: 3-month running no-show average and monthly clinic rank. Data: synthetic `fact_appointment`.

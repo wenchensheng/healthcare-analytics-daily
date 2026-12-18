@@ -1,0 +1,16 @@
+dimension,segment,denominator,tested_2024,rate_2024_pct,tested_2025,rate_2025_pct,not_tested_2025
+Age band,0-17,19,14,73.7,16,84.2,3
+Age band,18-34,79,64,81.0,64,81.0,15
+Age band,35-49,227,176,77.5,182,80.2,45
+Age band,50-64,347,281,81.0,274,79.0,73
+Age band,65-74,419,336,80.2,321,76.6,98
+Age band,75+,297,236,79.5,234,78.8,63
+Payer,Medicare FFS,408,324,79.4,316,77.5,92
+Payer,Medicaid,257,206,80.2,210,81.7,47
+Payer,Summit PPO,408,327,80.1,313,76.7,95
+Payer,Birch HMO,249,193,77.5,194,77.9,55
+Payer,Self-pay,66,57,86.4,58,87.9,8
+Residence,Urban / suburban,1001,802,80.1,786,78.5,215
+Residence,Rural,387,305,78.8,305,78.8,82
+Sex,Female,751,602,80.2,599,79.8,152
+Sex,Male,637,505,79.3,492,77.2,145

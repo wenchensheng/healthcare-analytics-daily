@@ -1,0 +1,2 @@
+a1c_rows,rows_2024,rows_2025,patients_with_diabetes,all_patients,duplicate_patient_years,rows_not_in_denominator,rows_without_patient,rows_patient_without_diabetes_flag,diabetes_patient_years_missing,tested_without_value,untested_with_value,results_outside_year,min_a1c,max_a1c,first_result_2025,last_result_2025
+2776,1388,1388,1388,8000,0,0,0,0,0,0,0,0,5.0,11.5,2025-01-01,2025-12-26

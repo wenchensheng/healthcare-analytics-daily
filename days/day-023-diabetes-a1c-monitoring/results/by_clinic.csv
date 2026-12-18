@@ -1,0 +1,7 @@
+clinic_id,clinic_name,geography,denominator_2025,tested_2024,rate_2024_pct,tested_2025,rate_2025_pct,change_pts,not_tested_2025,not_tested_with_visit_2025,rank_2025
+C01,Maple Street Primary Care,Urban,331,247,74.6,260,78.5,3.9,71,61,3
+C02,Oakridge Family Medicine,Suburban,218,186,85.3,180,82.6,-2.7,38,32,1
+C03,Cedar Hollow Clinic,Rural,169,137,81.1,127,75.1,-6.0,42,40,6
+C04,Lakeside Family Practice,Suburban,240,194,80.8,188,78.3,-2.5,52,46,4
+C05,Brookfield Medical Group,Urban,279,225,80.6,214,76.7,-3.9,65,56,5
+C06,Pine Ridge Clinic,Rural,151,118,78.1,122,80.8,2.7,29,26,2
