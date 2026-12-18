@@ -1,0 +1,9 @@
+sort_order,check_name,rows_flagged,share_of_rows_pct,planned_action
+1,Duplicate appointment ID (extra copy),120,1.48,deduplicate
+2,Null clinic ID,80,0.99,quarantine; recoverable from provider
+3,Booked date after visit date (reversed),78,0.96,repair: swap dates
+4,Visit date outside 2024-2025,41,0.5,"repair by swap if reversed, else quarantine"
+5,Non-standard status label,60,0.74,repair: map to canonical
+6,Non-standard modality label,60,0.74,repair: map to canonical
+7,Any of the six defects,429,5.28,
+8,lead_days differs from visit - booked (cross-check),118,1.45,flag only

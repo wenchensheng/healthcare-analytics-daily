@@ -1,0 +1,6 @@
+version_order,version,rows,distinct_appointments,completed,no_shows,cancelled,eligible_visits,no_show_rate_pct,completed_share_pct,completed_virtual,virtual_share_of_completed_pct,audio_share_of_virtual_pct,rows_without_clinic,visit_months,negative_lead_time_rows,nonstandard_label_rows,mean_lead_days_from_dates
+1,Raw extract (as delivered),8120,8000,6100,1256,704,7356,17.07,75.12,1814,29.74,31.64,80,26,78,120,12.29
+2,"Raw, labels mapped only",8120,8000,6143,1267,710,7410,17.1,75.65,1831,29.81,31.68,80,26,78,0,12.29
+3,Cleaned (quarantine excluded),7882,7882,5967,1224,691,7191,17.02,75.7,1774,29.73,31.4,0,24,0,0,10.39
+4,Cleaned + recovered quarantined rows,8000,8000,6051,1246,703,7297,17.08,75.64,1805,29.83,31.69,0,24,0,0,10.38
+5,"Trusted source (same 8,000 IDs)",8000,8000,6051,1246,703,7297,17.08,75.64,1805,29.83,31.69,0,24,0,0,10.38

@@ -1,0 +1,8 @@
+anomaly,rows,swapped_visit_in_window,swapped_lead_matches
+Reversed: booked date after visit date,78,78,78
+Visit date 2023-12-16,1,,
+Visit date 2026-03-15,40,,
+lead_days mismatch,118,,
+lead_days mismatch on reversed rows,78,,
+lead_days mismatch on 2026-03-15 rows,40,,
+Booked date before 2024-01-01 (normal lead time),144,,

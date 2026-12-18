@@ -1,0 +1,8 @@
+label,exact_match_rows,after_mapping_rows
+completed,6100,6143
+no_show,1256,1267
+cancelled,704,710
+in_person,5828,5876
+video,1552,1560
+audio,680,684
+virtual (video or audio),2232,2244

@@ -1,0 +1,119 @@
+extract_row_id,appointment_id,patient_id,provider_id,clinic_id,booked_date,visit_date,visit_type,modality,status,lead_days,dates_swapped,quarantine_reason
+13,A022426,P001977,PR011,C03,2025-03-23,2026-03-15,chronic_followup,in_person,completed,11,0,visit_date_out_of_window; lead_days_mismatch
+45,A046367,P007353,PR023,,2024-08-05,2024-08-26,chronic_followup,in_person,no_show,21,0,missing_clinic
+92,A002864,P006084,PR002,C01,2024-05-26,2026-03-15,chronic_followup,in_person,no_show,18,0,visit_date_out_of_window; lead_days_mismatch
+106,A007526,P006385,PR004,C01,2024-09-13,2026-03-15,chronic_followup,in_person,no_show,10,0,visit_date_out_of_window; lead_days_mismatch
+310,A024965,P007670,PR012,C03,2025-11-16,2026-03-15,chronic_followup,in_person,completed,9,0,visit_date_out_of_window; lead_days_mismatch
+366,A046073,P003865,PR023,C06,2024-04-11,2026-03-15,preventive,in_person,completed,21,0,visit_date_out_of_window; lead_days_mismatch
+619,A007977,P000555,PR004,,2025-02-25,2025-03-11,new_patient,in_person,completed,14,0,missing_clinic
+627,A037134,P000529,PR018,,2025-04-09,2025-04-25,chronic_followup,audio,completed,16,0,missing_clinic
+651,A013990,P004495,PR007,,2024-11-17,2024-12-02,preventive,in_person,completed,15,0,missing_clinic
+775,A018695,P007909,PR009,,2025-06-03,2025-06-20,chronic_followup,in_person,completed,17,0,missing_clinic
+798,A032694,P001363,PR016,,2025-01-19,2025-01-29,chronic_followup,in_person,no_show,10,0,missing_clinic
+826,A036833,P007418,PR018,,2024-12-27,2025-01-13,chronic_followup,in_person,completed,17,0,missing_clinic
+853,A044311,P005994,PR022,,2024-05-11,2024-05-15,acute,in_person,completed,4,0,missing_clinic
+979,A013357,P002249,PR007,,2024-05-02,2024-05-10,preventive,in_person,completed,8,0,missing_clinic
+1140,A028166,P000831,PR014,C04,2024-10-20,2026-03-15,acute,video,cancelled,4,0,visit_date_out_of_window; lead_days_mismatch
+1183,A019003,P003870,PR009,,2025-10-12,2025-10-13,chronic_followup,video,completed,1,0,missing_clinic
+1190,A044313,P001701,PR022,,2024-05-12,2024-05-15,chronic_followup,audio,completed,3,0,missing_clinic
+1242,A029654,P000880,PR015,,2024-04-14,2024-04-18,chronic_followup,audio,completed,4,0,missing_clinic
+1432,A024930,P001228,PR012,C03,2025-10-20,2026-03-15,chronic_followup,in_person,no_show,18,0,visit_date_out_of_window; lead_days_mismatch
+1461,A046870,P001372,PR023,,2025-02-02,2025-02-05,preventive,video,completed,3,0,missing_clinic
+1476,A004363,P004969,PR002,,2025-12-22,2025-12-24,acute,in_person,completed,2,0,missing_clinic
+1611,A042594,P000541,PR021,C06,2024-09-10,2026-03-15,chronic_followup,audio,completed,7,0,visit_date_out_of_window; lead_days_mismatch
+1637,A014832,P000204,PR007,,2025-08-22,2025-08-29,chronic_followup,video,cancelled,7,0,missing_clinic
+1653,A010017,P007668,PR005,,2025-01-22,2025-01-29,preventive,in_person,completed,7,0,missing_clinic
+1662,A037152,P000529,PR018,,2025-04-21,2025-05-01,acute,in_person,completed,10,0,missing_clinic
+1681,A025716,P004820,PR013,,2024-07-21,2024-07-24,acute,in_person,completed,3,0,missing_clinic
+1757,A040177,P001709,PR020,C05,2024-02-10,2026-03-15,chronic_followup,in_person,completed,19,0,visit_date_out_of_window; lead_days_mismatch
+1790,A004040,P000538,PR002,,2025-08-18,2025-08-21,acute,video,completed,3,0,missing_clinic
+1856,A010822,P000571,PR005,C02,2025-10-07,2026-03-15,acute,in_person,no_show,1,0,visit_date_out_of_window; lead_days_mismatch
+1871,A014129,P002886,PR007,,2025-01-01,2025-01-20,new_patient,in_person,completed,19,0,missing_clinic
+1880,A047039,P001731,PR023,,2025-04-01,2025-04-07,chronic_followup,in_person,completed,6,0,missing_clinic
+2010,A035497,P005999,PR017,C05,2025-08-09,2026-03-15,preventive,in_person,completed,37,0,visit_date_out_of_window; lead_days_mismatch
+2020,A007201,P000164,PR004,C01,2024-05-16,2026-03-15,acute,in_person,cancelled,1,0,visit_date_out_of_window; lead_days_mismatch
+2033,A040446,P004451,PR020,,2024-05-13,2024-06-07,chronic_followup,in_person,completed,25,0,missing_clinic
+2054,A048021,P007040,PR024,,2024-03-19,2024-04-05,chronic_followup,in_person,completed,17,0,missing_clinic
+2115,A039307,P003779,PR019,,2025-05-08,2025-05-12,acute,video,completed,4,0,missing_clinic
+2149,A029941,P001366,PR015,,2024-07-24,2024-08-01,new_patient,video,completed,8,0,missing_clinic
+2445,A043132,P001918,PR021,,2025-03-06,2025-03-12,preventive,video,cancelled,6,0,missing_clinic
+2452,A044563,P001665,PR022,C06,2024-08-27,2026-03-15,chronic_followup,in_person,cancelled,16,0,visit_date_out_of_window; lead_days_mismatch
+2484,A022240,P007239,PR011,,2025-02-01,2025-02-05,chronic_followup,audio,completed,4,0,missing_clinic
+2492,A019835,P001375,PR010,,2024-09-01,2024-09-10,preventive,in_person,no_show,9,0,missing_clinic
+2513,A005224,P000723,PR003,,2024-09-07,2024-09-11,preventive,video,completed,4,0,missing_clinic
+2661,A048672,P006300,PR024,,2025-01-07,2025-01-08,chronic_followup,audio,completed,1,0,missing_clinic
+2742,A036208,P001632,PR018,C05,2024-05-03,2026-03-15,chronic_followup,video,completed,12,0,visit_date_out_of_window; lead_days_mismatch
+2769,A043438,P003143,PR021,C06,2025-06-04,2026-03-15,preventive,in_person,completed,9,0,visit_date_out_of_window; lead_days_mismatch
+2786,A021297,P007944,PR011,C03,2024-03-28,2026-03-15,acute,in_person,completed,4,0,visit_date_out_of_window; lead_days_mismatch
+2941,A018623,P001347,PR009,C03,2025-05-09,2026-03-15,new_patient,in_person,completed,25,0,visit_date_out_of_window; lead_days_mismatch
+2946,A041515,P001691,PR020,C05,2025-06-29,2026-03-15,chronic_followup,in_person,completed,19,0,visit_date_out_of_window; lead_days_mismatch
+2991,A018857,P003876,PR009,,2025-08-16,2025-08-21,chronic_followup,video,cancelled,5,0,missing_clinic
+3042,A025828,P005714,PR013,,2024-08-20,2024-09-03,preventive,in_person,completed,14,0,missing_clinic
+3058,A023962,P003851,PR012,,2024-10-14,2024-10-21,chronic_followup,audio,completed,7,0,missing_clinic
+3136,A041903,P000194,PR020,,2025-12-12,2025-12-26,chronic_followup,video,completed,14,0,missing_clinic
+3193,A041301,P005166,PR020,,2025-03-20,2025-04-23,chronic_followup,in_person,cancelled,34,0,missing_clinic
+3264,A011712,P002942,PR006,,2024-08-07,2024-08-23,chronic_followup,in_person,completed,16,0,missing_clinic
+3284,A036194,P005787,PR018,,2024-04-30,2024-05-10,preventive,video,no_show,10,0,missing_clinic
+3497,A032435,P000801,PR016,C04,2024-10-14,2026-03-15,acute,in_person,completed,3,0,visit_date_out_of_window; lead_days_mismatch
+3693,A016675,P003112,PR008,C02,2025-06-25,2026-03-15,chronic_followup,in_person,no_show,19,0,visit_date_out_of_window; lead_days_mismatch
+3697,A045419,P000570,PR022,,2025-08-30,2025-09-10,chronic_followup,in_person,completed,11,0,missing_clinic
+3747,A008054,P007521,PR004,C01,2025-03-30,2026-03-15,acute,in_person,completed,2,0,visit_date_out_of_window; lead_days_mismatch
+3781,A019422,P004393,PR010,,2024-03-12,2024-03-14,acute,in_person,no_show,2,0,missing_clinic
+3818,A041119,P003428,PR020,,2025-01-25,2025-02-24,chronic_followup,in_person,completed,30,0,missing_clinic
+3943,A000927,P001330,PR001,,2024-10-11,2024-10-15,acute,video,completed,4,0,missing_clinic
+3988,A048696,P004584,PR024,,2024-12-29,2025-01-17,new_patient,in_person,no_show,19,0,missing_clinic
+4107,A016870,P002367,PR008,,2025-09-28,2025-09-30,acute,in_person,no_show,2,0,missing_clinic
+4248,A040291,P001855,PR020,C05,2024-04-03,2026-03-15,chronic_followup,audio,completed,6,0,visit_date_out_of_window; lead_days_mismatch
+4282,A003050,P003801,PR002,,2024-08-06,2024-08-27,preventive,in_person,completed,21,0,missing_clinic
+4474,A041921,P006808,PR021,,2023-12-27,2024-01-02,chronic_followup,video,no_show,6,0,missing_clinic
+4481,A037956,P002976,PR019,,2024-01-24,2024-02-28,preventive,in_person,completed,35,0,missing_clinic
+4482,A042013,P001280,PR021,,2024-01-31,2024-02-05,new_patient,video,completed,5,0,missing_clinic
+4818,A008384,P001157,PR004,C01,2025-08-07,2026-03-15,acute,in_person,cancelled,1,0,visit_date_out_of_window; lead_days_mismatch
+4847,A048979,P001285,PR024,C06,2025-05-14,2026-03-15,chronic_followup,audio,completed,1,0,visit_date_out_of_window; lead_days_mismatch
+4851,A005523,P001592,PR003,,2024-12-02,2024-12-04,acute,video,completed,2,0,missing_clinic
+4868,A042998,P007318,PR021,,2025-01-14,2025-01-30,chronic_followup,in_person,no_show,16,0,missing_clinic
+4874,A045852,P000554,PR023,,2024-02-19,2024-02-21,chronic_followup,video,cancelled,2,0,missing_clinic
+4887,A021708,P000177,PR011,,2024-08-07,2024-08-08,acute,in_person,completed,1,0,missing_clinic
+5040,A046232,P004657,PR023,,2024-06-10,2024-06-21,chronic_followup,in_person,completed,11,0,missing_clinic
+5059,A000211,P004867,PR001,C01,2024-03-02,2026-03-15,acute,in_person,completed,3,0,visit_date_out_of_window; lead_days_mismatch
+5149,A044296,P003514,PR022,,2024-05-06,2024-05-08,chronic_followup,audio,completed,2,0,missing_clinic
+5190,A006349,P000671,PR003,,2025-07-29,2025-08-01,acute,in_person,completed,3,0,missing_clinic
+5207,A024543,P005234,PR012,,2025-05-13,2025-05-29,chronic_followup,in_person,completed,16,0,missing_clinic
+5281,A029609,P002643,PR015,C04,2024-03-18,2026-03-15,chronic_followup,in_person,completed,15,0,visit_date_out_of_window; lead_days_mismatch
+5323,A025897,P000260,PR013,,2024-09-21,2024-09-23,acute,in_person,completed,2,0,missing_clinic
+5552,A010811,P007805,PR005,,2025-10-01,2025-10-03,acute,in_person,completed,2,0,missing_clinic
+5573,A006577,P005154,PR003,,2025-09-26,2025-10-16,preventive,in_person,no_show,20,0,missing_clinic
+5676,A030815,P004784,PR015,C04,2025-04-13,2026-03-15,chronic_followup,video,cancelled,5,0,visit_date_out_of_window; lead_days_mismatch
+5684,A004200,P001052,PR002,C01,2025-10-19,2026-03-15,acute,in_person,no_show,2,0,visit_date_out_of_window; lead_days_mismatch
+5804,A044898,P000892,PR022,,2025-01-27,2025-02-05,chronic_followup,in_person,completed,9,0,missing_clinic
+5890,A000431,P006563,PR001,,2024-05-04,2026-03-15,acute,in_person,completed,4,0,missing_clinic; visit_date_out_of_window; lead_days_mismatch
+5921,A042500,P000442,PR021,,2024-07-30,2024-08-06,new_patient,in_person,completed,7,0,missing_clinic
+5960,A017732,P005564,PR009,C03,2024-07-31,2026-03-15,chronic_followup,audio,completed,2,0,visit_date_out_of_window; lead_days_mismatch
+6024,A033387,P002105,PR016,,2025-10-09,2025-10-17,chronic_followup,in_person,no_show,8,0,missing_clinic
+6168,A014175,P006531,PR007,,2025-01-19,2025-02-04,chronic_followup,in_person,completed,16,0,missing_clinic
+6256,A020899,P002135,PR010,C03,2025-11-10,2026-03-15,preventive,in_person,no_show,10,0,visit_date_out_of_window; lead_days_mismatch
+6286,A020488,P001528,PR010,,2025-06-04,2025-06-09,chronic_followup,video,completed,5,0,missing_clinic
+6305,A014895,P000190,PR007,,2025-09-08,2025-09-19,preventive,in_person,completed,11,0,missing_clinic
+6356,A006568,P003100,PR003,,2025-10-14,2026-03-15,acute,in_person,completed,0,0,missing_clinic; visit_date_out_of_window; lead_days_mismatch
+6404,A001851,P004430,PR001,C01,2025-07-13,2026-03-15,acute,audio,completed,2,0,visit_date_out_of_window; lead_days_mismatch
+6405,A014422,P007887,PR007,,2025-04-12,2025-04-15,acute,in_person,completed,3,1,missing_clinic
+6489,A008280,P003208,PR004,C01,2025-06-17,2026-03-15,chronic_followup,video,completed,2,0,visit_date_out_of_window; lead_days_mismatch
+6521,A004278,P004232,PR002,,2025-11-14,2025-11-24,new_patient,in_person,completed,10,0,missing_clinic
+6530,A017386,P003194,PR009,,2024-03-26,2024-04-08,chronic_followup,in_person,completed,13,0,missing_clinic
+6593,A037544,P000367,PR018,,2025-09-29,2025-10-06,acute,in_person,cancelled,7,0,missing_clinic
+6698,A035857,P005711,PR018,,2023-12-10,2024-01-04,chronic_followup,in_person,no_show,25,0,missing_clinic
+6807,A012995,P004817,PR007,,2024-01-18,2024-01-23,chronic_followup,video,completed,5,0,missing_clinic
+6892,A027268,P002927,PR013,C04,2025-11-11,2026-03-15,chronic_followup,video,completed,6,0,visit_date_out_of_window; lead_days_mismatch
+6934,A043689,P002691,PR021,C06,2025-09-23,2026-03-15,chronic_followup,video,completed,1,0,visit_date_out_of_window; lead_days_mismatch
+7047,A037996,P002348,PR019,C05,2024-02-10,2026-03-15,preventive,in_person,completed,33,0,visit_date_out_of_window; lead_days_mismatch
+7358,A013248,P003156,PR007,,2024-04-01,2024-04-05,chronic_followup,audio,completed,4,0,missing_clinic
+7383,A015351,P000584,PR008,C02,2024-02-06,2026-03-15,chronic_followup,audio,completed,7,0,visit_date_out_of_window; lead_days_mismatch
+7441,A043945,P005763,PR021,,2025-12-20,2025-12-25,chronic_followup,in_person,completed,5,0,missing_clinic
+7466,A008249,P005078,PR004,,2025-05-13,2025-06-06,new_patient,in_person,completed,24,0,missing_clinic
+7583,A023229,P005521,PR011,,2025-12-21,2025-12-29,preventive,audio,completed,8,0,missing_clinic
+7593,A048352,P003585,PR024,C06,2024-08-30,2026-03-15,acute,in_person,completed,0,0,visit_date_out_of_window; lead_days_mismatch
+7678,A011374,P007028,PR006,,2024-03-30,2024-04-11,preventive,in_person,no_show,12,0,missing_clinic
+7713,A024186,P007740,PR012,,2025-01-11,2025-01-20,preventive,in_person,no_show,9,0,missing_clinic
+7739,A016781,P003302,PR008,,2025-08-11,2025-09-01,new_patient,in_person,cancelled,21,0,missing_clinic
+7766,A024382,P004384,PR012,C03,2025-03-31,2026-03-15,acute,in_person,completed,3,0,visit_date_out_of_window; lead_days_mismatch
+7879,A042608,P001502,PR021,,2024-09-05,2024-09-18,chronic_followup,in_person,no_show,13,0,missing_clinic

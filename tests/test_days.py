@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import math
 import pandas as pd
 import pytest
 
@@ -163,8 +164,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[20].startswith("- [x]"), "Day 021 should be checked off"
     assert items[21].startswith("- [x]"), "Day 022 should be checked off"
     assert items[22].startswith("- [x]"), "Day 023 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 7
-    assert "Days 001–023 are done" in text
+    assert items[23].startswith("- [x]"), "Day 024 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 6
+    assert "Days 001–024 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3603,6 +3605,169 @@ def test_day023_notebook_has_outputs(repo_root: Path) -> None:
     import json
 
     nb = json.loads((repo_root / "days" / DAY023 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY024 = "day-024-appointment-extract-cleaning"
+
+
+def test_day024_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY024 / "query.sql", db_path)
+
+    p = r["raw_profile"].iloc[0]
+    assert int(p["extract_rows"]) == 8120 and int(p["distinct_appointment_ids"]) == 8000 and int(p["extra_copies"]) == 120
+    assert int(p["distinct_status_labels"]) == 6 and int(p["distinct_modality_labels"]) == 6
+    assert int(p["null_clinic_rows"]) == 80 and int(p["distinct_visit_months"]) == 26
+    for col in ("ids_not_in_source", "patients_not_in_dim", "providers_not_in_dim", "rows_with_padding_whitespace"):
+        assert int(p[col]) == 0, col
+
+    ds = r["defect_summary"].set_index("sort_order")["rows_flagged"].astype(int)
+    assert [int(ds.loc[i]) for i in range(1, 9)] == [120, 80, 78, 41, 60, 60, 429, 118]
+
+    cpr = r["checks_per_row"].set_index("checks_failed")["rows"].astype(int)
+    assert int(cpr.loc[0]) == 7691 and int(cpr.loc[1]) == 419 and int(cpr.loc[2]) == 10
+
+    lv = r["label_variants"]
+    ns = lv[lv.is_nonstandard == 1].set_index("raw_label")
+    assert int(ns.loc["Completed", "rows"]) == 43 and int(ns.loc["NoShow", "rows"]) == 11 and int(ns.loc["CANCELED", "rows"]) == 6
+    assert int(ns.loc["In Person", "rows"]) == 48 and int(ns.loc["VIDEO", "rows"]) == 8 and int(ns.loc["audio-only", "rows"]) == 4
+
+    dg = r["duplicate_groups"].set_index("duplicate_type")["appointment_ids"].astype(int)
+    assert int(dg.loc["Identical copies"]) == 114 and int(dg.sum()) == 120
+    assert len(r["duplicate_conflicts"]) == 12
+
+    da = r["date_anomalies"].set_index("anomaly")["rows"].astype(int)
+    assert int(da.loc["Reversed: booked date after visit date"]) == 78
+    assert int(da.loc["Visit date 2026-03-15"]) == 40 and int(da.loc["Visit date 2023-12-16"]) == 1
+    rev = r["date_anomalies"].iloc[0]
+    assert int(rev["swapped_visit_in_window"]) == 78 and int(rev["swapped_lead_matches"]) == 78
+
+    bc = r["by_clinic"].set_index("clinic_id")
+    assert int(bc["extract_rows"].sum()) == 8120 and int(bc["rows_with_any_defect"].sum()) == 429
+    assert float(bc.loc["C04", "defect_rate_pct"]) == 4.89 and float(bc.loc["C02", "defect_rate_pct"]) == 3.97
+
+    nl = r["naive_label_counts"].set_index("label")
+    assert int(nl.loc["completed", "exact_match_rows"]) == 6100 and int(nl.loc["completed", "after_mapping_rows"]) == 6143
+
+    sr = r["source_reconciliation_raw"].iloc[0]
+    assert int(sr["any_field_differs"]) == 312
+
+
+def test_day024_cleaning_outputs(db_path: Path, repo_root: Path) -> None:
+    import sqlite3
+
+    res = repo_root / "days" / DAY024 / "results"
+    log = pd.read_csv(res / "cleaning_log.csv")
+    assert list(log["rows_out"].astype(int)) == [8120, 8120, 8120, 8000, 7882]
+    assert list(log["rows_affected"].astype(int)) == [0, 120, 78, 120, 118]
+
+    qr = pd.read_csv(res / "quarantine_reasons.csv").set_index("quarantine_reason")["rows"].astype(int)
+    assert int(qr.loc["missing_clinic"]) == 78 and int(qr.loc["All quarantined rows"]) == 118
+    assert int(qr.drop("All quarantined rows").sum()) == 118
+
+    clean = pd.read_csv(res / "clean_appointments.csv", dtype=str)
+    assert len(clean) == 7882 and clean["appointment_id"].is_unique
+    assert clean["clinic_id"].notna().all()
+    assert clean["status"].isin(["completed", "no_show", "cancelled"]).all()
+    assert clean["modality"].isin(["in_person", "video", "audio"]).all()
+    assert clean["visit_date"].between("2024-01-01", "2025-12-31").all()
+    assert (clean["booked_date"] <= clean["visit_date"]).all()
+    qrows = pd.read_csv(res / "quarantine_rows.csv", dtype=str)
+    assert len(qrows) == 118 and qrows["quarantine_reason"].notna().all()
+    assert not set(qrows["appointment_id"]) & set(clean["appointment_id"])
+
+    ba = pd.read_csv(res / "before_after_kpis.csv").set_index("version")
+    assert int(ba.loc["Raw extract (as delivered)", "rows"]) == 8120
+    assert int(ba.loc["Cleaned (quarantine excluded)", "eligible_visits"]) == 7191
+    assert float(ba.loc["Raw extract (as delivered)", "no_show_rate_pct"]) == 17.07
+    assert float(ba.loc["Cleaned + recovered quarantined rows", "no_show_rate_pct"]) == 17.08
+    rec = ba.loc["Cleaned + recovered quarantined rows"]
+    src = ba.loc["Trusted source (same 8,000 IDs)"]
+    for col in ("rows", "eligible_visits", "no_shows", "no_show_rate_pct", "virtual_share_of_completed_pct", "visit_months"):
+        assert rec[col] == src[col], col
+
+    recon = pd.read_csv(res / "source_reconciliation.csv").set_index("version")["rows_differing_any_field"].astype(int)
+    assert int(recon.loc["Raw extract (as delivered)"]) == 312
+    assert int(recon.loc["Cleaned (quarantine excluded)"]) == 0
+    assert int(recon.loc["Cleaned + recovered quarantined rows"]) == 0
+
+    # pandas re-implementation of the pipeline agrees with the saved clean table
+    with sqlite3.connect(db_path) as conn:
+        raw = pd.read_sql("SELECT * FROM raw_appointment_extract ORDER BY extract_row_id", conn)
+    raw["status"] = raw["status"].replace({"Completed": "completed", "NoShow": "no_show", "CANCELED": "cancelled"})
+    raw["modality"] = raw["modality"].replace({"In Person": "in_person", "VIDEO": "video", "audio-only": "audio"})
+    swap = raw["booked_date"] > raw["visit_date"]
+    raw.loc[swap, ["booked_date", "visit_date"]] = raw.loc[swap, ["visit_date", "booked_date"]].to_numpy()
+    d = raw.drop_duplicates("appointment_id", keep="first")
+    d = d[d["clinic_id"].notna() & d["visit_date"].between("2024-01-01", "2025-12-31")]
+    assert list(d["appointment_id"]) == list(clean["appointment_id"])
+    assert list(d["visit_date"]) == list(clean["visit_date"])
+
+
+def test_day024_readme_matches_results(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY024
+    r = _result_map(day / "query.sql", db_path)
+    res = day / "results"
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    n = lambda v: f"{int(v):,}"
+    pct2 = lambda v: f"{float(v):.2f}%"
+    required = ["8,120", "8,000", "429 rows (5.3%)", "7,882", "118 rows", "100.0%"]
+
+    for row in r["defect_summary"].itertuples():
+        share = f"{math.floor(row.share_of_rows_pct * 10 + 0.5) / 10:.1f}%"  # half-up, as written in the README
+        required.append(f"| {row.check_name.replace('lead_days', '`lead_days`').replace('2024-2025', '2024–2025').replace(' - ', ' − ')} | {n(row.rows_flagged)} | {share} |")
+    for row in pd.read_csv(res / "cleaning_log.csv").itertuples():
+        required.append(f"| {int(row.step)} | {row.action} | {n(row.rows_in)} | {n(row.rows_out)} | {n(row.rows_affected)} |")
+    for row in pd.read_csv(res / "quarantine_reasons.csv").itertuples():
+        required.append(f"| `{row.quarantine_reason}` | {n(row.rows)} | {row.share_of_quarantine_pct:.1f}% |"
+                        if row.quarantine_reason != "All quarantined rows"
+                        else f"| All quarantined rows | {n(row.rows)} | {row.share_of_quarantine_pct:.1f}% |")
+    for row in pd.read_csv(res / "source_reconciliation.csv").itertuples():
+        required.append(
+            f"| {row.version} | {n(row.rows)} | {n(row.clinic_id_differs)} | {n(row.booked_date_differs)} | {n(row.visit_date_differs)} | "
+            f"{n(row.modality_differs)} | {n(row.status_differs)} | {n(row.rows_differing_any_field)} |"
+        )
+    for row in pd.read_csv(res / "before_after_kpis.csv").itertuples():
+        required.append(
+            f"| {row.version} | {n(row.rows)} | {n(row.eligible_visits)} | {n(row.no_shows)} | {pct2(row.no_show_rate_pct)} | "
+            f"{pct2(row.virtual_share_of_completed_pct)} | {n(row.rows_without_clinic)} | {n(row.visit_months)} | "
+            f"{n(row.negative_lead_time_rows)} | {row.mean_lead_days_from_dates:.2f} |"
+        )
+    sg = lambda v: "0" if int(v) == 0 else f"{int(v):+d}".replace("-", "−")
+    for row in pd.read_csv(res / "clinic_volume_before_after.csv").itertuples():
+        name = row.clinic_name if row.clinic_id == "No clinic" else f"{row.clinic_id} {row.clinic_name}"
+        rate = lambda v: "" if pd.isna(v) or int(v) == 0 and row.clinic_id == "No clinic" and False else ("" if pd.isna(v) else f"{float(v):.1f}%")
+        required.append(
+            f"| {name} | {n(row.raw_rows)} | {n(row.clean_rows)} | {n(row.recovered_rows)} | {n(row.source_rows)} | "
+            f"{sg(row.raw_minus_source_rows)} | {sg(row.clean_minus_source_rows)} | {rate(row.raw_no_show_rate_pct)} | "
+            f"{rate(row.clean_no_show_rate_pct)} | {rate(row.source_no_show_rate_pct)} |"
+        )
+    for row in r["by_clinic"].itertuples():
+        name = row.clinic_name if row.clinic_id == "No clinic" else f"{row.clinic_id} {row.clinic_name}"
+        required.append(
+            f"| {name} | {n(row.extract_rows)} | {n(row.duplicate_extra_copies)} | {n(row.reversed_dates)} | {n(row.visit_out_of_window)} | "
+            f"{n(row.nonstandard_status)} | {n(row.nonstandard_modality)} | {n(row.rows_with_any_defect)} | {row.defect_rate_pct:.2f}% |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 024 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day024_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY024 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day024_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY024 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]

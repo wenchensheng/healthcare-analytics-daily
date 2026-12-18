@@ -1,0 +1,8 @@
+clinic_id,clinic_name,extract_rows,duplicate_extra_copies,null_clinic,reversed_dates,visit_out_of_window,nonstandard_status,nonstandard_modality,rows_with_any_defect,defect_rate_pct
+C01,Maple Street Primary Care,1435,21,0,14,9,7,12,63,4.39
+C02,Oakridge Family Medicine,1334,25,0,11,3,10,4,53,3.97
+C03,Cedar Hollow Clinic,1224,20,0,13,8,6,8,54,4.41
+C04,Lakeside Family Practice,1451,25,0,16,6,16,10,71,4.89
+C05,Brookfield Medical Group,1298,13,0,13,6,8,15,55,4.24
+C06,Pine Ridge Clinic,1298,16,0,10,7,12,9,53,4.08
+No clinic,No clinic recorded,80,0,80,1,2,1,2,80,100.0

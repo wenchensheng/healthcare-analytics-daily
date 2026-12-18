@@ -1,0 +1,5 @@
+quarantine_reason,rows,share_of_quarantine_pct,share_of_deduplicated_pct
+missing_clinic,78,66.1,0.98
+visit_date_out_of_window; lead_days_mismatch,38,32.2,0.48
+missing_clinic; visit_date_out_of_window; lead_days_mismatch,2,1.7,0.02
+All quarantined rows,118,100.0,1.48

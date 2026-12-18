@@ -1,0 +1,13 @@
+field,raw_label,rows,canonical_label,is_nonstandard
+modality,in_person,5828,in_person,0
+modality,video,1552,video,0
+modality,audio,680,audio,0
+modality,In Person,48,in_person,1
+modality,VIDEO,8,video,1
+modality,audio-only,4,audio,1
+status,completed,6100,completed,0
+status,no_show,1256,no_show,0
+status,cancelled,704,cancelled,0
+status,Completed,43,completed,1
+status,NoShow,11,no_show,1
+status,CANCELED,6,cancelled,1

@@ -1,0 +1,13 @@
+appointment_id,copy_no,extract_row_id,booked_date,visit_date,status,modality,source_booked_date,source_visit_date,source_status,source_modality
+A019206,1,4332,2025-12-29,2025-12-11,cancelled,in_person,2025-12-11,2025-12-29,cancelled,in_person
+A019206,2,8053,2025-12-11,2025-12-29,cancelled,in_person,2025-12-11,2025-12-29,cancelled,in_person
+A019493,1,2883,2024-04-10,2024-04-01,completed,in_person,2024-04-01,2024-04-10,completed,in_person
+A019493,2,8064,2024-04-01,2024-04-10,completed,in_person,2024-04-01,2024-04-10,completed,in_person
+A025019,1,3079,2025-12-03,2025-12-25,completed,in_person,2025-12-03,2025-12-25,completed,in_person
+A025019,2,8030,2025-12-03,2025-12-25,Completed,in_person,2025-12-03,2025-12-25,completed,in_person
+A025083,1,5364,2024-01-07,2024-01-16,completed,In Person,2024-01-07,2024-01-16,completed,in_person
+A025083,2,8043,2024-01-07,2024-01-16,completed,in_person,2024-01-07,2024-01-16,completed,in_person
+A026511,1,2922,2025-03-07,2025-03-20,completed,in_person,2025-03-07,2025-03-20,completed,in_person
+A026511,2,8051,2025-03-07,2025-03-20,completed,In Person,2025-03-07,2025-03-20,completed,in_person
+A043477,1,4795,2025-06-27,2025-06-30,completed,audio,2025-06-27,2025-06-30,completed,audio
+A043477,2,8038,2025-06-27,2025-06-30,Completed,audio,2025-06-27,2025-06-30,completed,audio

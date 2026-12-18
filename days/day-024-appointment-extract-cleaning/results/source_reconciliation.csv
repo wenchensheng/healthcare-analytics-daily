@@ -1,0 +1,6 @@
+step,version,rows,clinic_id_differs,booked_date_differs,visit_date_differs,modality_differs,status_differs,rows_differing_any_field
+0,Raw extract (as delivered),8120,80,78,118,60,60,312
+0,"Raw, first row per ID (no repair)",8000,80,78,118,59,58,309
+3,"After label mapping, date repair, de-duplication",8000,80,0,40,0,0,118
+4,Cleaned (quarantine excluded),7882,0,0,0,0,0,0
+5,Cleaned + recovered quarantined rows,8000,0,0,0,0,0,0

@@ -1,0 +1,11 @@
+defect_a,defect_b,rows_with_both
+duplicate extra copy,non-standard status,2
+duplicate extra copy,non-standard modality,1
+null clinic,reversed dates,1
+null clinic,visit out of window,2
+null clinic,non-standard status,1
+null clinic,non-standard modality,2
+reversed dates,visit out of window,1
+duplicate extra copy,null clinic,0
+duplicate extra copy,reversed dates,0
+duplicate extra copy,visit out of window,0

@@ -1,0 +1,13 @@
+field,raw_label,canonical_label,rows,changed
+modality,in_person,in_person,5828,0
+modality,video,video,1552,0
+modality,audio,audio,680,0
+modality,In Person,in_person,48,1
+modality,VIDEO,video,8,1
+modality,audio-only,audio,4,1
+status,completed,completed,6100,0
+status,no_show,no_show,1256,0
+status,cancelled,cancelled,704,0
+status,Completed,completed,43,1
+status,NoShow,no_show,11,1
+status,CANCELED,cancelled,6,1

@@ -1,0 +1,6 @@
+step,action,rows_in,rows_out,rows_affected,detail
+0,Raw extract,8120,8120,0,"8,000 distinct appointment IDs"
+1,Standardize status and modality labels,8120,8120,120,60 status and 60 modality labels mapped; 0 unknown labels left
+2,Repair reversed date order (swap),8120,8120,78,78 reversed rows; 78 swapped after the lead_days and window check; 0 not safe to swap
+3,De-duplicate appointment IDs (keep first row),8120,8000,120,120 extra copies removed; 120 of them identical to the kept row after steps 1-2
+4,Quarantine unrecoverable rows,8000,7882,118,118 rows quarantined; 7882 rows in the clean table
