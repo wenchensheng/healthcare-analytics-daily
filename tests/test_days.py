@@ -167,8 +167,8 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 3
-    assert "Days 001–027 are done." in text
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 2
+    assert "Days 001–028 are done." in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4090,3 +4090,29 @@ def test_day027_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
     for x in ["17.8%", "447 of 2,511", "112 days", "30.6%", "12.9%", "323", "pandas matches SQL"]:
         assert x in readme, f"Day 027 README missing {x}"
     _notebook_checks(repo_root, DAY027)
+
+
+def test_day028_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _saved_results_match_sql(repo_root, db_path, DAY028)
+    chk = r["denial_check"].iloc[0]
+    assert int(chk["claims"]) == 39998 and int(chk["denied_claims"]) == 3359
+    assert int(chk["denied_unpaid"]) == 3359 and int(chk["age_mismatches"]) == 0
+    g = r["by_group"].set_index("rework_group")
+    assert int(g.loc["Recoverable", "denied_claims"]) == 1742
+    assert abs(float(g.loc["Recoverable", "denied_billed"]) - 1527199.70) < 0.01
+    assert float(g.loc["Recoverable", "share_of_dollars_pct"]) == 57.0
+    t = r["priority_tiers"].set_index("tier")
+    assert int(t.loc["P1", "denied_claims"]) == 881
+    assert abs(float(t.loc["P1", "denied_billed"]) - 854915.40) < 0.01
+    p1 = r["p1_concentration"].iloc[0]
+    assert int(p1["hospital_claims"]) == 59
+    assert float(p1["hospital_dollar_pct"]) == 85.0
+    assert float(p1["top20_dollar_pct"]) == 40.6
+    assert len(r["p1_top_claims"]) == 20
+
+
+def test_day028_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
+    readme = _day_common_checks(repo_root, DAY028, "2026-12-19")
+    for x in ["57.0%", "$1,527,199.70", "881", "$854,915.40", "85.0%", "40.6%", "pandas matches SQL"]:
+        assert x in readme, f"Day 028 README missing {x}"
+    _notebook_checks(repo_root, DAY028)

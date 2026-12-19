@@ -1,0 +1,6 @@
+payer_id,payer_name,denied_claims,denied_billed,recoverable_billed,recoverable_dollar_pct,p1_claims,p1_billed,low_yield_billed
+BRCH,Birch HMO,930,828520.28,489738.52,59.1,255,292109.61,116397.68
+MEDCR,Medicare FFS,698,569206.06,304027.18,53.4,180,173596.5,115446.29
+MCAID,Medicaid,619,508167.59,258222.34,50.8,155,168380.07,128954.51
+SUMP,Summit PPO,868,647062.57,390031.53,60.3,225,164856.53,110328.86
+SELF,Self-pay,244,127460.28,85180.13,66.8,66,55972.69,5696.19

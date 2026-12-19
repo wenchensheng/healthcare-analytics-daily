@@ -1,0 +1,13 @@
+rework_group,age_band,denied_claims,denied_billed,share_of_group_dollars_pct
+Recoverable,0-90,225,243092.07,15.9
+Recoverable,91-180,189,161644.94,10.6
+Recoverable,181-365,467,450178.39,29.5
+Recoverable,over 365,861,672284.3,44.0
+Review first,0-90,128,51128.85,7.6
+Review first,91-180,123,107882.83,15.9
+Review first,181-365,291,149386.16,22.1
+Review first,over 365,526,367995.71,54.4
+Low-yield,0-90,64,74415.17,15.6
+Low-yield,91-180,69,53373.92,11.2
+Low-yield,181-365,148,119356.92,25.0
+Low-yield,over 365,268,229677.52,48.2

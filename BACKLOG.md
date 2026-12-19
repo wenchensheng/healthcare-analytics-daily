@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. Days 001–027 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Thirty concrete day topics. Days 001–028 are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -31,6 +31,6 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 025.** Loose duplicate-patient check: same home clinic, age band, and tightly clustered visit dates. Data: synthetic `dim_patient`, `fact_appointment`.
 - [x] **Day 026.** Window-function drill: 3-month running no-show average and monthly clinic rank. Data: synthetic `fact_appointment`.
 - [x] **Day 027.** Days from inpatient discharge to first primary-care follow-up, by condition and disposition. Data: synthetic `fact_inpatient_stay`, `fact_appointment`.
-- [ ] **Day 028.** Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons. Data: synthetic `fact_claim`.
+- [x] **Day 028.** Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons. Data: synthetic `fact_claim`.
 - [ ] **Day 029.** Inpatient pharmacy spend concentration: top drug classes as a share of estimated medication cost (Willow-style; not Epic's schema). Data: synthetic `fact_medication_order`.
 - [ ] **Day 030.** Year-in-review executive brief: eight KPIs, one chart pack, three recommended actions. Data: the shared synthetic tables used across earlier days.

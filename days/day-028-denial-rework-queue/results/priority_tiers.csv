@@ -1,0 +1,6 @@
+tier,tier_label,denied_claims,share_of_claims_pct,denied_billed,share_of_dollars_pct,cumulative_dollars_pct,hospital_claims,hospital_billed,avg_billed_per_claim
+P1,"Recoverable, 0-365 days",881,26.2,854915.4,31.9,31.9,59,726857.7,970.39
+P2,"Review first, 0-365 days",542,16.1,308397.84,11.5,43.4,24,227953.13,569.0
+P3,"Recoverable, over 365 days",861,25.6,672284.3,25.1,68.5,44,544536.14,780.82
+P4,"Review first, over 365 days",526,15.7,367995.71,13.7,82.2,22,288077.65,699.61
+P5,"Low-yield, any age",549,16.3,476823.53,17.8,100.0,32,397952.82,868.53

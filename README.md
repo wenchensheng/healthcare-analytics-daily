@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 027: Days from inpatient discharge to first primary-care follow-up, by condition and disposition](days/day-027-discharge-to-primary-care-followup/)**.
+The latest entry is **[Day 028: Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons](days/day-028-denial-rework-queue/)**.
 
 ## Days
 
@@ -37,6 +37,7 @@ The latest entry is **[Day 027: Days from inpatient discharge to first primary-c
 | 025 | 2026-12-19 | Loose duplicate-patient check: same home clinic, age band, and tightly clustered visit dates | SQL patient-pair screening without identifiers (blocking on home clinic + age band, offsets CTE for the ±3-day visit window, pair-level COUNT(DISTINCT) same-day clinic and provider dates, conditional SUM funnel steps, LAG step retention, block-size summaries, ranked candidate list with ROW_NUMBER), low-memory pandas re-derivation, Jupyter, Matplotlib | [day-025-loose-duplicate-patient-check](days/day-025-loose-duplicate-patient-check/) |
 | 026 | 2026-12-20 | Window-function drill: 3-month running no-show average and monthly clinic rank | SQL window functions (SUM/AVG OVER ROWS, RANK, ROW_NUMBER, LAG), volatility & rank-churn diagnostics, pandas cross-check, Matplotlib | [day-026-rolling-no-show-and-clinic-rank](days/day-026-rolling-no-show-and-clinic-rank/) |
 | 027 | 2026-12-16 | Days from inpatient discharge to first primary-care follow-up, by condition and disposition | SQL (patient-level join from stays to later appointments, `MIN(CASE ...)` first-event dates, `julianday` day differences, right-censoring with full-window denominators, `ROW_NUMBER`, Kaplan-Meier curve built in SQL with a running product, medians), pandas cross-check, Jupyter, Matplotlib | [day-027-discharge-to-primary-care-followup](days/day-027-discharge-to-primary-care-followup/) |
+| 028 | 2026-12-19 | Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons | SQL (`CASE` rework groups and priority tiers, conditional `SUM` by age band, window shares with `SUM() OVER`, running cumulative share, `ROW_NUMBER` queue ranking and top-N concentration, joins to the payer dimension), pandas cross-check, Jupyter, Matplotlib | [day-028-denial-rework-queue](days/day-028-denial-rework-queue/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -116,7 +117,8 @@ healthcare-analytics-daily/
 │   ├── day-024-appointment-extract-cleaning/
 │   ├── day-025-loose-duplicate-patient-check/
 │   ├── day-026-rolling-no-show-and-clinic-rank/
-│   └── day-027-discharge-to-primary-care-followup/
+│   ├── day-027-discharge-to-primary-care-followup/
+│   └── day-028-denial-rework-queue/
 ├── scripts/new_day.py
 └── tests/
 ```

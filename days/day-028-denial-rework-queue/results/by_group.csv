@@ -1,0 +1,4 @@
+rework_group,denied_claims,share_of_claims_pct,denied_billed,share_of_dollars_pct,claims_within_365,billed_within_365,within_365_dollar_pct,claims_over_365,billed_over_365
+Recoverable,1742,51.9,1527199.7,57.0,881,854915.4,56.0,861,672284.3
+Review first,1068,31.8,676393.55,25.2,542,308397.84,45.6,526,367995.71
+Low-yield,549,16.3,476823.53,17.8,281,247146.01,51.8,268,229677.52

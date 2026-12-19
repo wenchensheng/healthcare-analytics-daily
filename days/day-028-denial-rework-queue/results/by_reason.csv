@@ -1,0 +1,7 @@
+denial_reason,rework_group,denied_claims,share_of_claims_pct,denied_billed,share_of_dollars_pct,avg_billed,hospital_claims,claims_within_365,billed_within_365,claims_over_365,billed_over_365
+authorization,Recoverable,945,28.1,851673.58,31.8,901.24,59,460,443668.81,485,408004.77
+coding,Recoverable,797,23.7,675526.12,25.2,847.59,44,421,411246.59,376,264279.53
+eligibility,Review first,605,18.0,382070.69,14.3,631.52,25,304,153194.49,301,228876.2
+medical_necessity,Review first,463,13.8,294322.86,11.0,635.69,21,238,155203.35,225,139119.51
+duplicate,Low-yield,279,8.3,252652.14,9.4,905.56,17,145,118152.65,134,134499.49
+timely_filing,Low-yield,270,8.0,224171.39,8.4,830.26,15,136,128993.36,134,95178.03

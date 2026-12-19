@@ -1,0 +1,21 @@
+queue_rank,claim_id,claim_type,payer_name,clinic_id,service_date,ar_days,denial_reason,billed_amount
+1,CL038328,hospital,Birch HMO,H01,2025-06-20,194,authorization,24654.17
+2,CL039163,hospital,Birch HMO,H01,2025-01-01,364,coding,22772.35
+3,CL038863,hospital,Medicare FFS,H01,2025-11-01,60,authorization,20706.11
+4,CL039325,hospital,Birch HMO,H01,2025-04-14,261,coding,20427.83
+5,CL039316,hospital,Birch HMO,H01,2025-01-26,339,coding,19653.78
+6,CL037788,hospital,Summit PPO,H01,2025-10-18,74,coding,18638.98
+7,CL037566,hospital,Birch HMO,H01,2025-08-13,140,coding,18230.53
+8,CL038650,hospital,Medicare FFS,H01,2025-01-02,363,authorization,17544.05
+9,CL039822,hospital,Medicare FFS,H01,2025-08-26,127,coding,17158.85
+10,CL038516,hospital,Summit PPO,H01,2025-12-15,16,authorization,16454.99
+11,CL038103,hospital,Birch HMO,H01,2025-06-15,199,coding,16370.03
+12,CL038323,hospital,Medicaid,H01,2025-05-18,227,authorization,16077.48
+13,CL038844,hospital,Medicare FFS,H01,2025-05-08,237,coding,15773.43
+14,CL038577,hospital,Medicaid,H01,2025-10-07,85,authorization,15301.57
+15,CL039018,hospital,Birch HMO,H01,2025-02-14,320,coding,15039.36
+16,CL038235,hospital,Summit PPO,H01,2025-11-07,54,authorization,14981.12
+17,CL039191,hospital,Medicaid,H01,2025-06-08,206,coding,14543.06
+18,CL038053,hospital,Birch HMO,H01,2024-12-31,365,authorization,14296.94
+19,CL037226,hospital,Medicare FFS,H01,2025-09-25,97,authorization,14289.12
+20,CL039417,hospital,Medicaid,H01,2025-08-27,126,coding,14147.0

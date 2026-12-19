@@ -1,0 +1,7 @@
+claim_type,rework_group,denied_claims,denied_billed,avg_billed,share_of_all_denied_dollars_pct
+professional,Recoverable,1639,255805.86,156.07,9.5
+professional,Review first,1022,160362.77,156.91,6.0
+professional,Low-yield,517,78870.71,152.55,2.9
+hospital,Recoverable,103,1271393.84,12343.63,47.4
+hospital,Review first,46,516030.78,11218.06,19.3
+hospital,Low-yield,32,397952.82,12436.03,14.8
