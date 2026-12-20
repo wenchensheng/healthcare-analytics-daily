@@ -1,0 +1,11 @@
+step_order,step,pairs,pct_of_prior_step,pct_of_loose_queue,him_review_hours,him_review_days_8h
+1,All patient pairs,31996000,,14055.4645,1599800.0,199975.0
+2,Same home clinic + age band (blocking),997404,3.12,438.1478,49870.2,6233.8
+3,Loose: >=1 visit within +/-3 days at same clinic,227641,22.82,100.0,11382.0,1422.8
+4,Same-day visit at same clinic,53367,23.44,23.4435,2668.3,333.5
+5,Same-day visit with same provider,13750,25.76,6.0402,687.5,85.9
+6,+ exact sex and payer,1700,12.36,0.7468,85.0,10.6
+7,+ exact rural flag and 4 chronic-condition flags,685,40.29,0.3009,34.3,4.3
+8,+ same visit type and modality,134,19.56,0.0589,6.7,0.8
+9,>=2 same-day same-clinic dates + full non-PHI profile,89,66.42,0.0391,4.5,0.6
+10,>=2 same-day same-provider dates + full non-PHI profile,6,6.74,0.0026,0.3,0.0

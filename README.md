@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 024: Python cleaning notebook: standardize status and modality labels, repair date order, quarantine bad rows](days/day-024-appointment-extract-cleaning/)**.
+The latest entry is **[Day 025: Loose duplicate-patient check: same home clinic, age band, and tightly clustered visit dates](days/day-025-loose-duplicate-patient-check/)**.
 
 ## Days
 
@@ -34,6 +34,7 @@ The latest entry is **[Day 024: Python cleaning notebook: standardize status and
 | 022 | 2026-12-16 | Provider productivity: completed visits versus weekday session capacity | SQL provider × calendar capacity grid from a weekday session template, LEFT JOIN with COALESCE for empty session days, conditional SUM status counts, utilization and fill ratios, RANK on template vs master capacity, running share with SUM OVER, peer no-show counterfactual with CROSS JOIN, NOT EXISTS data checks, pandas cross-check, Matplotlib | [day-022-provider-visits-vs-session-capacity](days/day-022-provider-visits-vs-session-capacity/) |
 | 023 | 2026-12-17 | Diabetes A1C monitoring: share of patients with diabetes who have a result in the calendar year | SQL HEDIS/CMS-style denominator and numerator logic, patient self-join across years, LEFT JOIN to a visit rollup for missed opportunities, conditional SUM pivots, long-format UNION ALL segment table, result bands with windowed shares, CROSS JOIN month list with running SUM OVER, RANK by clinic, gap-to-goal counts, Wilson intervals, pandas cross-check, Matplotlib | [day-023-diabetes-a1c-monitoring](days/day-023-diabetes-a1c-monitoring/) |
 | 024 | 2026-12-18 | Python cleaning notebook: standardize status and modality labels, repair date order, quarantine bad rows | SQL extract profiling (ROW_NUMBER duplicate flags, CASE label mapping, julianday cross-checks, defect overlaps, clinic defect rates), pandas cleaning pipeline with logged steps, label mapping, checked date swap, de-duplication after repair, multi-reason quarantine, checked recovery rules, source reconciliation, Matplotlib | [day-024-appointment-extract-cleaning](days/day-024-appointment-extract-cleaning/) |
+| 025 | 2026-12-19 | Loose duplicate-patient check: same home clinic, age band, and tightly clustered visit dates | SQL patient-pair screening without identifiers (blocking on home clinic + age band, offsets CTE for the ±3-day visit window, pair-level COUNT(DISTINCT) same-day clinic and provider dates, conditional SUM funnel steps, LAG step retention, block-size summaries, ranked candidate list with ROW_NUMBER), low-memory pandas re-derivation, Jupyter, Matplotlib | [day-025-loose-duplicate-patient-check](days/day-025-loose-duplicate-patient-check/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -110,7 +111,8 @@ healthcare-analytics-daily/
 │   ├── day-021-flu-immunization-two-seasons/
 │   ├── day-022-provider-visits-vs-session-capacity/
 │   ├── day-023-diabetes-a1c-monitoring/
-│   └── day-024-appointment-extract-cleaning/
+│   ├── day-024-appointment-extract-cleaning/
+│   └── day-025-loose-duplicate-patient-check/
 ├── scripts/new_day.py
 └── tests/
 ```

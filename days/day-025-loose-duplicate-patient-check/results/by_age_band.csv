@@ -1,0 +1,7 @@
+age_band,patients,diabetes_pct,hypertension_pct,loose_pairs_3d,same_day_clinic_pairs,same_day_provider_pairs,sex_payer_same_day_provider_pairs,full_profile_same_day_provider_pairs,clinical_retain_pct,clinical_eliminated_pct,full_profile_2plus_same_day_clinic_pairs
+0-17,974,2.0,4.9,19238,4552,1156,160,130,81.3,18.8,14
+18-34,1230,6.4,13.9,29253,6830,1771,217,128,59.0,41.0,20
+35-49,1562,14.5,26.2,49941,11735,3048,377,161,42.7,57.3,23
+50-64,1763,19.7,34.1,63407,14973,3946,492,154,31.3,68.7,20
+65-74,1507,27.8,42.6,46371,10761,2684,308,78,25.3,74.7,8
+75+,964,30.8,50.8,19431,4516,1145,146,34,23.3,76.7,4

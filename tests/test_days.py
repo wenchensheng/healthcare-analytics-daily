@@ -165,8 +165,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[21].startswith("- [x]"), "Day 022 should be checked off"
     assert items[22].startswith("- [x]"), "Day 023 should be checked off"
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 6
-    assert "Days 001–024 are done" in text
+    assert items[24].startswith("- [x]"), "Day 025 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 5
+    assert "Days 001–025 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3769,6 +3770,144 @@ def test_day024_notebook_has_outputs(repo_root: Path) -> None:
 
     nb = json.loads((repo_root / "days" / DAY024 / "analysis.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+
+DAY025 = "day-025-loose-duplicate-patient-check"
+DAY025_FILES = ["screening_funnel.csv", "by_clinic.csv", "by_age_band.csv", "top_candidate_pairs.csv", "block_size_summary.csv"]
+
+
+def test_day025_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY025 / "query.sql", db_path)
+    assert set(DAY025_FILES) <= {f"{k}.csv" for k in r}, sorted(r)
+
+    f = r["screening_funnel"].set_index("step_order")
+    assert list(f.index.astype(int)) == list(range(1, 11))
+    assert [int(v) for v in f["pairs"]] == [31996000, 997404, 227641, 53367, 13750, 1700, 685, 134, 89, 6]
+    assert 8000 * 7999 // 2 == int(f.loc[1, "pairs"])
+    assert float(f.loc[3, "him_review_hours"]) == 11382.0 and float(f.loc[3, "him_review_days_8h"]) == 1422.8
+    assert float(f.loc[9, "him_review_hours"]) == 4.5 and float(f.loc[10, "him_review_hours"]) == 0.3
+
+    bc = r["by_clinic"].set_index("clinic_id")
+    assert list(bc.index) == ["C01", "C02", "C03", "C04", "C05", "C06"]
+    assert int(bc["patients"].sum()) == 8000
+    assert int(bc["loose_pairs_3d"].sum()) == 227641
+    assert int(bc["full_profile_2plus_same_day_clinic_pairs"].sum()) == 89
+    assert int(bc["full_profile_2plus_same_day_provider_pairs"].sum()) == 6
+    assert [int(v) for v in bc["full_profile_2plus_same_day_clinic_pairs"]] == [6, 10, 29, 9, 11, 24]
+    assert int(bc.loc["C01", "loose_pairs_3d"]) == 46735
+
+    ab = r["by_age_band"].set_index("age_band")
+    assert list(ab.index) == ["0-17", "18-34", "35-49", "50-64", "65-74", "75+"]
+    assert int(ab["patients"].sum()) == 8000
+    assert int(ab["loose_pairs_3d"].sum()) == 227641
+    assert int(ab["full_profile_2plus_same_day_clinic_pairs"].sum()) == 89
+    assert float(ab.loc["0-17", "clinical_eliminated_pct"]) == 18.8
+    assert float(ab.loc["75+", "clinical_eliminated_pct"]) == 76.7
+
+    tp = r["top_candidate_pairs"]
+    assert len(tp) == 89 and list(tp["rank"].astype(int)) == list(range(1, 90))
+    assert (tp["patient_a"] < tp["patient_b"]).all()
+    assert not tp.duplicated(["patient_a", "patient_b"]).any()
+    assert int((tp["same_day_prov_dates"] >= 2).sum()) == 6
+    assert int((tp["same_day_clinic_dates"] == 3).sum()) == 1
+    top = tp.iloc[0]
+    assert (top["patient_a"], top["patient_b"], top["home_clinic_id"]) == ("P000838", "P002528", "C06")
+    assert int(top["same_day_clinic_dates"]) == 3 and int(top["same_day_prov_dates"]) == 2
+    assert int(tp["same_visit_type_modality"].sum()) == 8
+    assert len(set(tp["patient_a"]) | set(tp["patient_b"])) == 174
+
+    bs = r["block_size_summary"]
+    assert len(bs) == 36 and int(bs["patients"].sum()) == 8000
+    assert int(bs["block_pairs"].sum()) == 997404 and int(bs["loose_pairs_3d"].sum()) == 227641
+    assert int(bs["block_pairs"].min()) == 4005 and int(bs["block_pairs"].max()) == 81003
+
+
+def test_day025_result_csvs(db_path: Path, repo_root: Path) -> None:
+    day = repo_root / "days" / DAY025
+    res = day / "results"
+    sql = _result_map(day / "query.sql", db_path)
+    for name in DAY025_FILES:
+        path = res / name
+        assert path.exists(), f"missing results/{name}"
+        saved = pd.read_csv(path)
+        live = sql[name[:-4]].reset_index(drop=True)
+        assert list(saved.columns) == list(live.columns), name
+        assert len(saved) == len(live), name
+        pd.testing.assert_frame_equal(saved, live, check_dtype=False, rtol=1e-9, atol=1e-9)
+
+    f = pd.read_csv(res / "screening_funnel.csv").set_index("step_order")["pairs"].astype(int)
+    assert int(f.loc[3]) == 227641 and int(f.loc[9]) == 89 and int(f.loc[10]) == 6
+    tp = pd.read_csv(res / "top_candidate_pairs.csv", dtype={"patient_a": str, "patient_b": str})
+    assert len(tp) == 89 and int(tp["ge2_same_day_provider"].sum()) == 6
+    bc = pd.read_csv(res / "by_clinic.csv").set_index("clinic_id")
+    rural = bc.loc[["C03", "C06"], "full_profile_2plus_same_day_clinic_pairs"].astype(int).sum()
+    assert int(rural) == 53
+    ab = pd.read_csv(res / "by_age_band.csv").set_index("age_band")
+    assert int(ab["full_profile_2plus_same_day_clinic_pairs"].sum()) == 89
+    assert int(ab["sex_payer_same_day_provider_pairs"].sum()) == 1700
+    assert int(ab["full_profile_same_day_provider_pairs"].sum()) == 685
+
+
+def test_day025_readme_matches_results(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY025
+    r = _result_map(day / "query.sql", db_path)
+    res = day / "results"
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    n = lambda v: f"{int(v):,}"
+    sym = lambda s: str(s).replace(">=", "≥").replace("+/-", "±")
+    required = ["227,641", "997,404", "31,996,000", "11,382.0", "1,422.8", "89 pairs", "pandas matches SQL"]
+
+    for row in r["screening_funnel"].itertuples():
+        prior = "" if pd.isna(row.pct_of_prior_step) else f"{float(row.pct_of_prior_step):.2f}%"
+        required.append(
+            f"| {int(row.step_order)} | {sym(row.step)} | {n(row.pairs)} | {prior} | {float(row.pct_of_loose_queue):,.4f}% | "
+            f"{float(row.him_review_hours):,.1f} | {float(row.him_review_days_8h):,.1f} |"
+        )
+    for row in r["by_clinic"].itertuples():
+        required.append(
+            f"| {row.clinic_id} {row.clinic_name} | {row.geography} | {n(row.patients)} | {n(row.total_appts)} | "
+            f"{float(row.appts_per_patient):.2f} | {float(row.rural_pct):.1f}% | {n(row.loose_pairs_3d)} | "
+            f"{n(row.same_day_clinic_pairs)} | {n(row.same_day_provider_pairs)} | {n(row.full_profile_same_day_provider_pairs)} | "
+            f"{n(row.full_profile_2plus_same_day_clinic_pairs)} | {n(row.full_profile_2plus_same_day_provider_pairs)} | "
+            f"{float(row.share_of_loose_pct):.1f}% | {float(row.share_of_tight_queue_pct):.1f}% | {float(row.tight_per_loose_pct):.3f}% |"
+        )
+    for row in r["by_age_band"].itertuples():
+        required.append(
+            f"| {row.age_band} | {n(row.patients)} | {float(row.diabetes_pct):.1f}% | {float(row.hypertension_pct):.1f}% | "
+            f"{n(row.loose_pairs_3d)} | {n(row.same_day_clinic_pairs)} | {n(row.same_day_provider_pairs)} | "
+            f"{n(row.sex_payer_same_day_provider_pairs)} | {n(row.full_profile_same_day_provider_pairs)} | "
+            f"{float(row.clinical_retain_pct):.1f}% | {float(row.clinical_eliminated_pct):.1f}% | "
+            f"{n(row.full_profile_2plus_same_day_clinic_pairs)} |"
+        )
+    tp = pd.read_csv(res / "top_candidate_pairs.csv", dtype=str)
+    for row in tp.head(6).itertuples():
+        required.append(
+            f"| {row.rank} | {row.patient_a} | {row.patient_b} | {row.home_clinic_id} | {row.age_band} | {row.sex} | "
+            f"{row.payer_id} | {row.rural_flag} | {row.n_conditions} | {row.loose_matches} | {row.same_day_clinic_dates} | "
+            f"{row.same_day_prov_dates} | {row.same_visit_type_modality} | {row.ge2_same_day_provider} |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 025 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day025_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY025 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day025_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY025 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code" and "".join(c.get("source", [])).strip()]
     assert code and all(c.get("execution_count") for c in code)
     outputs = [o for c in code for o in c.get("outputs", [])]
     assert not [o for o in outputs if o.get("output_type") == "error"]
