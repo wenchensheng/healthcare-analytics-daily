@@ -1,0 +1,8 @@
+principal_condition,stays_with_orders,orders,spend,spend_per_stay,antidiabetic_share_pct,anticoagulant_share_pct,statin_share_pct,top2_share_pct
+other_medical,727,3090,27884.34,38.36,50.9,28.0,10.7,78.9
+other_surgical,417,1769,15419.15,36.98,46.4,29.6,13.3,76.0
+pneumonia,328,1378,12907.87,39.35,50.1,28.6,11.5,78.7
+joint_replacement,247,1061,10273.36,41.59,52.8,25.3,12.1,78.1
+sepsis,225,973,9235.68,41.05,54.6,24.9,12.0,79.5
+heart_failure,500,2165,8565.63,17.13,40.2,34.5,10.5,74.7
+copd,358,1550,6858.08,19.16,43.2,27.8,9.9,71.0

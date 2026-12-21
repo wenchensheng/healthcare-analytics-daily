@@ -1,0 +1,31 @@
+spend_rank,drug_name,drug_class,is_brand,is_high_alert,orders,units,spend,share_of_spend_pct,cumulative_spend_pct,spend_per_unit
+1,insulin lispro (brand),antidiabetic,1,1,308,1336,24045.79,26.4,26.4,18.0
+2,apixaban,anticoagulant,1,1,334,1536,22222.67,24.4,50.8,14.47
+3,insulin glargine,antidiabetic,0,1,315,1426,12138.15,13.3,64.1,8.51
+4,rosuvastatin (brand),statin,1,0,358,1568,9755.83,10.7,74.8,6.22
+5,insulin lispro (generic),antidiabetic,0,1,278,1263,8229.95,9.0,83.8,6.52
+6,vancomycin,antibiotic,0,1,327,1537,3231.91,3.5,87.4,2.1
+7,enoxaparin,anticoagulant,0,1,325,1496,2691.88,3.0,90.3,1.8
+8,hydromorphone,opioid,0,1,327,1463,1028.22,1.1,91.4,0.7
+9,oxycodone,opioid,0,1,319,1438,790.28,0.9,92.3,0.55
+10,heparin,anticoagulant,0,1,491,2278,683.51,0.7,93.1,0.3
+11,ipratropium,bronchodilator,0,0,414,1835,642.13,0.7,93.8,0.35
+12,cefazolin,antibiotic,0,0,362,1583,631.71,0.7,94.5,0.4
+13,hydrocodone-acetaminophen,opioid,0,1,321,1394,626.37,0.7,95.1,0.45
+14,albuterol,bronchodilator,0,0,495,2204,551.14,0.6,95.7,0.25
+15,pantoprazole,ppi,0,0,610,2820,507.35,0.6,96.3,0.18
+16,ondansetron,antiemetic,0,0,475,2134,469.05,0.5,96.8,0.22
+17,rosuvastatin (generic),statin,0,0,311,1380,386.43,0.4,97.2,0.28
+18,atorvastatin,statin,0,0,475,2090,313.41,0.3,97.6,0.15
+19,metformin,antidiabetic,0,0,505,2270,272.32,0.3,97.9,0.12
+20,metoprolol,beta_blocker,0,0,572,2476,247.51,0.3,98.2,0.1
+21,furosemide,diuretic,0,0,603,2668,240.07,0.3,98.4,0.09
+22,warfarin,anticoagulant,0,1,320,1455,232.58,0.3,98.7,0.16
+23,omeprazole,ppi,0,0,347,1486,207.95,0.2,98.9,0.14
+24,losartan,antihypertensive,0,0,340,1487,193.15,0.2,99.1,0.13
+25,lisinopril,antihypertensive,0,0,506,2385,191.05,0.2,99.3,0.08
+26,levothyroxine,thyroid,0,0,351,1630,179.86,0.2,99.5,0.11
+27,prednisone,corticosteroid,0,0,443,2049,163.5,0.2,99.7,0.08
+28,amlodipine,antihypertensive,0,0,329,1487,148.63,0.2,99.9,0.1
+29,aspirin,antiplatelet,0,0,492,2130,63.95,0.1,99.9,0.03
+30,acetaminophen,analgesic,0,0,333,1444,57.76,0.1,100.0,0.04

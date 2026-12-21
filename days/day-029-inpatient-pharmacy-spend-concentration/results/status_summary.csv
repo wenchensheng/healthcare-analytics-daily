@@ -1,0 +1,4 @@
+order_status,orders,estimated_cost,share_of_orders_pct
+completed,9079,68773.68,59.0
+cancelled,3410,29603.28,22.1
+discontinued,2907,22370.43,18.9

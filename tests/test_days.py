@@ -167,8 +167,8 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 2
-    assert "Days 001–028 are done." in text
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 1
+    assert "Days 001–029 are done." in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4116,3 +4116,26 @@ def test_day028_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
     for x in ["57.0%", "$1,527,199.70", "881", "$854,915.40", "85.0%", "40.6%", "pandas matches SQL"]:
         assert x in readme, f"Day 028 README missing {x}"
     _notebook_checks(repo_root, DAY028)
+
+
+def test_day029_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _saved_results_match_sql(repo_root, db_path, DAY029)
+    oc = r["order_check"].iloc[0]
+    assert int(oc["dispensed"]) == 11986 and int(oc["missing_class_or_cost"]) == 0
+    cs = r["concentration_summary"].set_index("top_n")
+    assert float(cs.loc[2, "top_spend_share_pct"]) == 77.4
+    assert float(cs.loc[2, "top_order_share_pct"]) == 24.0
+    assert float(cs.loc[3, "top_spend_share_pct"]) == 88.8
+    cl = r["class_spend"].set_index("drug_class")
+    assert float(cl.loc["antidiabetic", "share_of_spend_pct"]) == 49.0
+    ha = r["high_alert_summary"].set_index("alert_group")
+    assert float(ha.loc["High-alert", "share_of_spend_pct"]) == 83.3
+    ps = r["product_spend"].sort_values("spend_rank")
+    assert float(ps.iloc[4]["cumulative_spend_pct"]) == 83.8
+
+
+def test_day029_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
+    readme = _day_common_checks(repo_root, DAY029, "2026-12-21")
+    for x in ["77.4%", "$70,516.85", "24.0%", "49.0%", "83.8%", "61.5%", "pandas matches SQL"]:
+        assert x in readme, f"Day 029 README missing {x}"
+    _notebook_checks(repo_root, DAY029)
