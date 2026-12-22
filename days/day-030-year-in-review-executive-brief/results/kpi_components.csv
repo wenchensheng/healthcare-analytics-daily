@@ -1,0 +1,3 @@
+year,appt_eligible,no_shows,appt_completed,appt_virtual,adjudicated,denied,index_stays,readmitted,ed_visits,lwbs,doses,late_missed,dm_patients,a1c_tested,flu_denominator,flu_by_dec31
+2024,22524,4068,18456,5153,18967,1667,1333,180,4036,369,10522,1595,1388,1107,8000,2367
+2025,22566,3830,18736,5949,18891,1692,1178,171,3964,345,9888,1533,1388,1091,8000,3980

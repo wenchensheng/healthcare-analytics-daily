@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 029: Inpatient pharmacy spend concentration: top drug classes as a share of estimated medication cost](days/day-029-inpatient-pharmacy-spend-concentration/)**.
+The latest entry is **[Day 030: Year-in-review executive brief: eight KPIs, one chart pack, three recommended actions](days/day-030-year-in-review-executive-brief/)**.
 
 ## Days
 
@@ -39,6 +39,7 @@ The latest entry is **[Day 029: Inpatient pharmacy spend concentration: top drug
 | 027 | 2026-12-16 | Days from inpatient discharge to first primary-care follow-up, by condition and disposition | SQL (patient-level join from stays to later appointments, `MIN(CASE ...)` first-event dates, `julianday` day differences, right-censoring with full-window denominators, `ROW_NUMBER`, Kaplan-Meier curve built in SQL with a running product, medians), pandas cross-check, Jupyter, Matplotlib | [day-027-discharge-to-primary-care-followup](days/day-027-discharge-to-primary-care-followup/) |
 | 028 | 2026-12-19 | Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons | SQL (`CASE` rework groups and priority tiers, conditional `SUM` by age band, window shares with `SUM() OVER`, running cumulative share, `ROW_NUMBER` queue ranking and top-N concentration, joins to the payer dimension), pandas cross-check, Jupyter, Matplotlib | [day-028-denial-rework-queue](days/day-028-denial-rework-queue/) |
 | 029 | 2026-12-21 | Inpatient pharmacy spend concentration: top drug classes as a share of estimated medication cost | SQL (order-status filters, aggregation by drug class and product, `RANK()` by spend, running cumulative share with `SUM() OVER (ORDER BY ...)`, conditional `SUM` class shares by admitting condition, year splits, high-alert flags), Pareto analysis, pandas cross-check, Jupyter, Matplotlib | [day-029-inpatient-pharmacy-spend-concentration](days/day-029-inpatient-pharmacy-spend-concentration/) |
+| 030 | 2026-12-22 | Year-in-review executive brief: eight KPIs, one chart pack, three recommended actions | SQL (eight KPI definitions rebuilt from earlier days in one CTE chain, conditional `SUM` year pivots, `UNION ALL` scorecard rows, 30-day readmission window with censoring, `CASE` shift bands from `strftime`, `CASE` direction rules), executive scorecard design, pandas cross-check, Jupyter, Matplotlib | [day-030-year-in-review-executive-brief](days/day-030-year-in-review-executive-brief/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -120,7 +121,8 @@ healthcare-analytics-daily/
 │   ├── day-026-rolling-no-show-and-clinic-rank/
 │   ├── day-027-discharge-to-primary-care-followup/
 │   ├── day-028-denial-rework-queue/
-│   └── day-029-inpatient-pharmacy-spend-concentration/
+│   ├── day-029-inpatient-pharmacy-spend-concentration/
+│   └── day-030-year-in-review-executive-brief/
 ├── scripts/new_day.py
 └── tests/
 ```

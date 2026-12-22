@@ -1,0 +1,9 @@
+kpi_order,kpi,area,better_direction,num_2024,den_2024,value_2024,num_2025,den_2025,value_2025,change_pp,direction
+1,No-show rate,Access,lower,4068,22524,18.1,3830,22566,17.0,-1.1,Improved
+2,Virtual share of completed visits,Access,context,5153,18456,27.9,5949,18736,31.8,3.9,Context
+3,Claim denial rate,Revenue cycle,lower,1667,18967,8.8,1692,18891,9.0,0.2,Flat
+4,30-day readmission rate,Inpatient quality,lower,180,1333,13.5,171,1178,14.5,1.0,Worsened
+5,ED left without being seen,ED,lower,369,4036,9.1,345,3964,8.7,-0.4,Flat
+6,Late or missed medication doses,Inpatient pharmacy,lower,1595,10522,15.2,1533,9888,15.5,0.3,Flat
+7,Diabetes A1C monitoring,Quality measure,higher,1107,1388,79.8,1091,1388,78.6,-1.2,Worsened
+8,Flu immunization by Dec 31,Quality measure,higher,2367,8000,29.6,3980,8000,49.8,20.2,Improved

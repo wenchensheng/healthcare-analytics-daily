@@ -1,0 +1,6 @@
+payer_id,payer_name,adjudicated,denied,denial_rate_pct,denial_2024_pct,denial_2025_pct
+BRCH,Birch HMO,5989,930,15.5,15.0,16.0
+SELF,Self-pay,1781,244,13.7,12.5,15.0
+MCAID,Medicaid,6092,619,10.2,10.1,10.2
+SUMP,Summit PPO,12504,868,6.9,7.1,6.8
+MEDCR,Medicare FFS,11492,698,6.1,6.2,5.9

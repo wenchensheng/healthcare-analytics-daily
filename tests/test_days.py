@@ -167,8 +167,8 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 1
-    assert "Days 001–029 are done." in text
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 0
+    assert "All 30 days are done." in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4139,3 +4139,29 @@ def test_day029_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
     for x in ["77.4%", "$70,516.85", "24.0%", "49.0%", "83.8%", "61.5%", "pandas matches SQL"]:
         assert x in readme, f"Day 029 README missing {x}"
     _notebook_checks(repo_root, DAY029)
+
+
+def test_day030_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _saved_results_match_sql(repo_root, db_path, DAY030)
+    sc = r["kpi_scorecard"]
+    assert len(sc) == 8
+    assert list(sc["value_2024"]) == [18.1, 27.9, 8.8, 13.5, 9.1, 15.2, 79.8, 29.6]
+    assert list(sc["value_2025"]) == [17.0, 31.8, 9.0, 14.5, 8.7, 15.5, 78.6, 49.8]
+    assert sc["direction"].value_counts().to_dict() == {"Flat": 3, "Improved": 2, "Worsened": 2, "Context": 1}
+    sh = r["shift_late_missed"].set_index("shift")
+    assert int(sh.loc["Night", "doses_2025"]) == 3220
+    assert float(sh.loc["Night", "late_missed_2025_pct"]) == 25.5
+    assert float(sh.loc["Day", "late_missed_2025_pct"]) == 10.3
+    cn = r["clinic_no_show"].set_index("clinic_id")
+    assert float(cn.loc["C05", "no_show_2025_pct"]) == 25.0
+    am = r["a1c_missed_opportunities"]
+    a25 = am[am["year"].astype(str) == "2025"].iloc[0]
+    assert int(a25["not_tested"]) == 297 and int(a25["not_tested_with_visit"]) == 261
+
+
+def test_day030_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
+    readme = _day_common_checks(repo_root, DAY030, "2026-12-22")
+    for x in ["20.2", "29.6%", "49.8%", "18.1%", "17.0%", "13.5%", "14.5%", "79.8%", "78.6%",
+              "25.5%", "10.3%", "261", "297", "87.9%", "recommended actions", "pandas matches SQL"]:
+        assert x in readme, f"Day 030 README missing {x}"
+    _notebook_checks(repo_root, DAY030)
