@@ -166,8 +166,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[22].startswith("- [x]"), "Day 023 should be checked off"
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 5
-    assert "Days 001–025 are done" in text
+    assert items[25].startswith("- [x]"), "Day 026 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 4
+    assert "Days 001–026 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -3913,3 +3914,103 @@ def test_day025_notebook_has_outputs(repo_root: Path) -> None:
     assert not [o for o in outputs if o.get("output_type") == "error"]
     assert any("image/png" in o.get("data", {}) for o in outputs)
     assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+DAY026 = "day-026-rolling-no-show-and-clinic-rank"
+DAY026_FILES = [
+    "clinic_monthly_rolling.csv",
+    "clinic_summary.csv",
+    "monthly_spread.csv",
+    "rank_frequency.csv",
+    "smoothing_comparison.csv",
+]
+
+
+def test_day026_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _result_map(repo_root / "days" / DAY026 / "query.sql", db_path)
+    assert set(DAY026_FILES) <= {f"{k}.csv" for k in r}, sorted(r)
+
+    cmr = r["clinic_monthly_rolling"]
+    assert len(cmr) == 144
+    assert cmr["clinic_id"].nunique() == 6 and cmr["year_month"].nunique() == 24
+    assert int(cmr["eligible_visits"].sum()) == 45090
+    assert int(cmr["no_shows"].sum()) == 7898
+    c05 = cmr[cmr["clinic_id"] == "C05"]
+    assert (c05["rank_monthly"] == 1).all() and (c05["rank_roll3"] == 1).all()
+    assert int(c05["monthly_rank_changed"].sum()) == 0 and int(c05["roll3_rank_changed"].sum()) == 0
+
+    cs = r["clinic_summary"].set_index("clinic_id")
+    assert list(cs.index) == ["C05", "C04", "C03", "C06", "C01", "C02"]
+    assert float(cs.loc["C05", "overall_no_show_pct"]) == 25.72
+    assert float(cs.loc["C02", "overall_no_show_pct"]) == 15.20
+    assert float(cs.loc["C04", "overall_no_show_pct"]) == 16.33
+    assert int(cs.loc["C05", "months_rank_1_monthly"]) == 24
+    assert int(cs.loc["C05", "months_rank_1_roll3"]) == 24
+
+    sc = r["smoothing_comparison"].set_index("metric_view")
+    assert int(sc.loc["Monthly raw", "peer_rank_changes"]) == 105
+    assert int(sc.loc["3-month weighted rolling", "peer_rank_changes"]) == 84
+    assert float(sc.loc["Monthly raw", "avg_gap_1_to_2_pp"]) == 7.45
+    assert float(sc.loc["3-month weighted rolling", "avg_gap_1_to_2_pp"]) == 8.60
+    assert float(sc.loc["3-month weighted rolling", "min_gap_1_to_2_pp"]) == 6.22
+    assert float(sc.loc["Monthly raw", "avg_spread_2_to_6_pp"]) == 4.86
+    assert float(sc.loc["3-month weighted rolling", "avg_spread_2_to_6_pp"]) == 2.67
+
+    ms = r["monthly_spread"]
+    assert len(ms) == 24
+    assert (ms["rank1_clinic"] == "C05").all() and (ms["roll3_rank1_clinic"] == "C05").all()
+
+    rf = r["rank_frequency"]
+    assert len(rf) == 36
+    assert int(rf["months_monthly_rank"].sum()) == 144
+    assert int(rf["months_roll3_rank"].sum()) == 144
+
+
+def test_day026_result_csvs(db_path: Path, repo_root: Path) -> None:
+    day = repo_root / "days" / DAY026
+    res = day / "results"
+    sql = _result_map(day / "query.sql", db_path)
+    for name in DAY026_FILES:
+        path = res / name
+        assert path.exists(), f"missing results/{name}"
+        saved = pd.read_csv(path)
+        live = sql[name[:-4]].reset_index(drop=True)
+        assert list(saved.columns) == list(live.columns), name
+        assert len(saved) == len(live), name
+        pd.testing.assert_frame_equal(saved, live, check_dtype=False, rtol=1e-9, atol=1e-9)
+
+
+def test_day026_readme_matches_results(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / DAY026
+    r = _result_map(day / "query.sql", db_path)
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    required = ["45,090", "25.72%", "15.20%", "16.33%", "105", "91.3%", "8.60 pp", "6.22 pp", "2.67 pp", "pandas matches SQL"]
+    for row in r["smoothing_comparison"].itertuples():
+        required.append(
+            f"| {row.metric_view} | {int(row.c05_months_rank_1)} / 24 | {int(row.peer_rank_changes)} | "
+            f"{int(row.peer_transitions)} | {float(row.peer_rank_change_pct):.1f}% | "
+            f"{float(row.avg_gap_1_to_2_pp):.2f} pp | {float(row.min_gap_1_to_2_pp):.2f} pp | "
+            f"{float(row.avg_spread_2_to_6_pp):.2f} pp | {float(row.avg_clinic_sd_pp):.2f} pp |"
+        )
+    missing = [x for x in required if x not in readme]
+    assert not missing, "Day 026 README figures not found:\n" + "\n".join(missing)
+
+
+def test_day026_chart_exists(repo_root: Path) -> None:
+    chart = repo_root / "days" / DAY026 / "chart.png"
+    assert chart.exists()
+    assert chart.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert chart.stat().st_size > 20_000
+
+
+def test_day026_notebook_has_outputs(repo_root: Path) -> None:
+    import json
+
+    nb = json.loads((repo_root / "days" / DAY026 / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code" and "".join(c.get("source", [])).strip()]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("image/png" in o.get("data", {}) for o in outputs)
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+

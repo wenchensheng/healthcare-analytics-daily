@@ -1,0 +1,37 @@
+clinic_id,clinic_name,rank_pos,months_monthly_rank,months_roll3_rank
+C01,Maple Street Primary Care,1,0,0
+C01,Maple Street Primary Care,2,5,6
+C01,Maple Street Primary Care,3,4,3
+C01,Maple Street Primary Care,4,7,5
+C01,Maple Street Primary Care,5,3,3
+C01,Maple Street Primary Care,6,5,7
+C02,Oakridge Family Medicine,1,0,0
+C02,Oakridge Family Medicine,2,2,1
+C02,Oakridge Family Medicine,3,4,4
+C02,Oakridge Family Medicine,4,5,5
+C02,Oakridge Family Medicine,5,4,6
+C02,Oakridge Family Medicine,6,9,8
+C03,Cedar Hollow Clinic,1,0,0
+C03,Cedar Hollow Clinic,2,6,7
+C03,Cedar Hollow Clinic,3,4,9
+C03,Cedar Hollow Clinic,4,4,2
+C03,Cedar Hollow Clinic,5,8,5
+C03,Cedar Hollow Clinic,6,2,1
+C04,Lakeside Family Practice,1,0,0
+C04,Lakeside Family Practice,2,8,7
+C04,Lakeside Family Practice,3,4,4
+C04,Lakeside Family Practice,4,3,3
+C04,Lakeside Family Practice,5,5,6
+C04,Lakeside Family Practice,6,4,4
+C05,Brookfield Medical Group,1,24,24
+C05,Brookfield Medical Group,2,0,0
+C05,Brookfield Medical Group,3,0,0
+C05,Brookfield Medical Group,4,0,0
+C05,Brookfield Medical Group,5,0,0
+C05,Brookfield Medical Group,6,0,0
+C06,Pine Ridge Clinic,1,0,0
+C06,Pine Ridge Clinic,2,3,3
+C06,Pine Ridge Clinic,3,8,4
+C06,Pine Ridge Clinic,4,5,9
+C06,Pine Ridge Clinic,5,4,4
+C06,Pine Ridge Clinic,6,4,4
