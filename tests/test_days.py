@@ -137,10 +137,10 @@ def test_template_exists(repo_root: Path) -> None:
         assert (tmpl / name).exists(), f"template missing {name}"
 
 
-def test_backlog_has_thirty_topics(repo_root: Path) -> None:
+def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     text = (repo_root / "BACKLOG.md").read_text(encoding="utf-8")
     items = [line for line in text.splitlines() if line.startswith("- [")]
-    assert len(items) == 30, f"BACKLOG.md should list 30 days, found {len(items)}"
+    assert len(items) == 45, f"BACKLOG.md should list 45 days, found {len(items)}"
     assert items[0].startswith("- [x]"), "Day 001 should be checked off"
     assert items[1].startswith("- [x]"), "Day 002 should be checked off"
     assert items[2].startswith("- [x]"), "Day 003 should be checked off"
@@ -167,8 +167,9 @@ def test_backlog_has_thirty_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 0
-    assert "All 30 days are done." in text
+    assert all(items[i].startswith("- [x]") for i in range(30)), "Days 001-030 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 15
+    assert "Days 001–030 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:

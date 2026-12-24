@@ -1,6 +1,6 @@
 # Backlog
 
-Thirty concrete day topics. All 30 days are done. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Forty-five concrete day topics. Days 001–030 are done; Days 031–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -34,3 +34,18 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 028.** Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons. Data: synthetic `fact_claim`.
 - [x] **Day 029.** Inpatient pharmacy spend concentration: top drug classes as a share of estimated medication cost (Willow-style; not Epic's schema). Data: synthetic `fact_medication_order`.
 - [x] **Day 030.** Year-in-review executive brief: eight KPIs, one chart pack, three recommended actions. Data: the shared synthetic tables used across earlier days.
+- [ ] **Day 031.** Inpatient length of stay (LOS) by principal condition and discharge disposition, including long-stay outliers. Data: synthetic `fact_inpatient_stay`.
+- [ ] **Day 032.** ED throughput funnel: door-to-triage, triage-to-provider, and total ED length of stay by acuity level. Data: synthetic `fact_ed_visit`.
+- [ ] **Day 033.** ED boarding and admission conversion: admission rate and ED length of stay for admitted vs discharged patients by chief complaint group. Data: synthetic `fact_ed_visit`.
+- [ ] **Day 034.** Revenue cycle speed: payer payment turnaround (`days_to_payment`) and net collection ratio (`paid_amount / billed_amount`) by payer and claim type. Data: synthetic `fact_claim`, `dim_payer`.
+- [ ] **Day 035.** Chronic-condition multimorbidity burden: patient count, outpatient utilization, and inpatient admission rate by chronic-condition count. Data: synthetic `dim_patient`, `fact_appointment`, `fact_inpatient_stay`.
+- [ ] **Day 036.** Medication administration timeliness by route and drug class: late and missed dose rates for IV vs oral and high-alert vs standard drugs (Willow-style pharmacy ops; not Epic's schema). Data: synthetic `fact_medication_admin`, `fact_medication_order`, `dim_drug`.
+- [ ] **Day 037.** Outpatient appointment cancellation patterns: cancellation rate by lead-time band, weekday, and visit type vs no-shows. Data: synthetic `fact_appointment`, `dim_date`.
+- [ ] **Day 038.** Provider panel and access balance: completed visit volume, no-show rate, and virtual visit share by provider credential and specialty. Data: synthetic `fact_appointment`, `dim_provider`.
+- [ ] **Day 039.** High-utilizer ED cohort: share of total ED visits driven by frequent visitors (3+ visits) and their top chief complaints and dispositions. Data: synthetic `fact_ed_visit`, `dim_patient`.
+- [ ] **Day 040.** Inpatient discharge day-of-week patterns: weekend vs weekday discharges, LOS differences, and 30-day readmission rates by discharge weekday. Data: synthetic `fact_inpatient_stay`, `dim_date`.
+- [ ] **Day 041.** Unbilled or unlinked clinical encounters audit: reconciling completed outpatient visits and inpatient stays against `fact_claim` to size potential revenue leakage. Data: synthetic `fact_appointment`, `fact_inpatient_stay`, `fact_claim`.
+- [ ] **Day 042.** Post-ED primary care follow-up: share of discharged ED patients seen in primary care within 7 and 14 days, by rurality and payer. Data: synthetic `fact_ed_visit`, `fact_appointment`, `dim_patient`, `dim_payer`.
+- [ ] **Day 043.** High-alert medication administration timing risk: distribution of `minutes_from_schedule` and early/late tail risk for high-alert vs non-high-alert inpatient orders (Willow-style; not Epic's schema). Data: synthetic `fact_medication_admin`, `fact_medication_order`.
+- [ ] **Day 044.** Quality measure equity gap: comparing diabetes A1C monitoring and flu immunization rates jointly across payer, rurality, and chronic-condition count. Data: synthetic `fact_quality_event`, `dim_patient`, `dim_payer`.
+- [ ] **Day 045.** Clinic capacity and demand mismatch: weekday booking and completed-visit profile vs `fact_provider_session` slot capacity by day of week and clinic. Data: synthetic `fact_appointment`, `fact_provider_session`, `dim_date`.
