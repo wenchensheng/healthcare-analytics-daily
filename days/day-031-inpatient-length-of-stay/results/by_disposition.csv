@@ -1,0 +1,6 @@
+discharge_disposition,stays,bed_days,mean_los,expected_los_for_condition_mix,difference_days,long_stays,long_stay_pct
+home,1744,6873,3.94,3.92,0.02,94,5.4
+home_with_services,506,1970,3.89,3.89,0.0,26,5.1
+snf,353,1339,3.79,3.9,-0.11,13,3.7
+transfer,131,513,3.92,3.87,0.05,10,7.6
+expired,72,281,3.9,3.98,-0.07,0,0.0

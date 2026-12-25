@@ -1,0 +1,2 @@
+stays,long_stays,long_stay_pct,long_stay_bed_days,long_stay_share_of_bed_days_pct,days_above_p90,flat_7_day_stays,flat_7_day_sepsis_stays,long_stay_sepsis_stays,flagged_by_both,condition_rule_only,flat_rule_only
+2806,143,5.1,992,9.0,172,141,65,20,96,47,45

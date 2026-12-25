@@ -1,0 +1,2 @@
+stays,patients,conditions,missing_values,los_date_mismatches,min_los,max_los,bed_days,mean_los,first_admission,last_discharge
+2806,2014,7,0,0,1,9,10976,3.91,2024-01-01,2025-12-31

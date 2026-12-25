@@ -1,0 +1,8 @@
+principal_condition,stays_2024,mean_los_2024,stays_2025,mean_los_2025
+copd,205,3.79,154,3.82
+heart_failure,244,4.32,256,4.46
+joint_replacement,130,3.24,117,3.28
+other_medical,375,3.24,354,3.4
+other_surgical,207,4.0,210,4.07
+pneumonia,181,3.8,148,3.72
+sepsis,106,5.82,119,5.45

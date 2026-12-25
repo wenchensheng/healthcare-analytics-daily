@@ -1,6 +1,6 @@
 # Backlog
 
-Forty-five concrete day topics. Days 001–030 are done; Days 031–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Forty-five concrete day topics. Days 001–031 are done; Days 032–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -34,7 +34,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 028.** Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons. Data: synthetic `fact_claim`.
 - [x] **Day 029.** Inpatient pharmacy spend concentration: top drug classes as a share of estimated medication cost (Willow-style; not Epic's schema). Data: synthetic `fact_medication_order`.
 - [x] **Day 030.** Year-in-review executive brief: eight KPIs, one chart pack, three recommended actions. Data: the shared synthetic tables used across earlier days.
-- [ ] **Day 031.** Inpatient length of stay (LOS) by principal condition and discharge disposition, including long-stay outliers. Data: synthetic `fact_inpatient_stay`.
+- [x] **Day 031.** Inpatient length of stay (LOS) by principal condition and discharge disposition, including long-stay outliers. Data: synthetic `fact_inpatient_stay`.
 - [ ] **Day 032.** ED throughput funnel: door-to-triage, triage-to-provider, and total ED length of stay by acuity level. Data: synthetic `fact_ed_visit`.
 - [ ] **Day 033.** ED boarding and admission conversion: admission rate and ED length of stay for admitted vs discharged patients by chief complaint group. Data: synthetic `fact_ed_visit`.
 - [ ] **Day 034.** Revenue cycle speed: payer payment turnaround (`days_to_payment`) and net collection ratio (`paid_amount / billed_amount`) by payer and claim type. Data: synthetic `fact_claim`, `dim_payer`.

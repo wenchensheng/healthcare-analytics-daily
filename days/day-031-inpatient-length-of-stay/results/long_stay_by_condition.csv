@@ -1,0 +1,8 @@
+principal_condition,p90_los,stays,long_stays,long_stay_pct,long_stay_bed_days,days_above_p90,flat_7_day_stays,flat_7_day_pct
+sepsis,7,225,20,8.9,166,26,65,28.9
+heart_failure,6,500,30,6.0,215,35,30,6.0
+other_surgical,6,417,18,4.3,127,19,18,4.3
+copd,6,359,10,2.8,73,13,10,2.8
+pneumonia,6,329,7,2.1,50,8,7,2.1
+other_medical,5,729,46,6.3,285,55,9,1.2
+joint_replacement,5,247,12,4.9,76,16,2,0.8

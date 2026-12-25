@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(30)), "Days 001-030 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 15
-    assert "Days 001–030 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(31)), "Days 001-031 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 14
+    assert "Days 001–031 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4166,3 +4166,42 @@ def test_day030_readme_chart_notebook(repo_root: Path, db_path: Path) -> None:
               "25.5%", "10.3%", "261", "297", "87.9%", "recommended actions", "pandas matches SQL"]:
         assert x in readme, f"Day 030 README missing {x}"
     _notebook_checks(repo_root, DAY030)
+
+
+DAY031 = "day-031-inpatient-length-of-stay"
+
+
+def test_day031_query_numbers(repo_root: Path, db_path: Path) -> None:
+    r = _saved_results_match_sql(repo_root, db_path, DAY031)
+    chk = r["data_check"].iloc[0]
+    assert int(chk["stays"]) == 2806 and int(chk["bed_days"]) == 10976
+    assert int(chk["missing_values"]) == 0 and int(chk["los_date_mismatches"]) == 0
+    total = r["long_stay_total"].iloc[0]
+    assert int(total["long_stays"]) == 143 and int(total["days_above_p90"]) == 172
+    assert int(total["flat_7_day_stays"]) == 141 and int(total["flat_7_day_sepsis_stays"]) == 65
+    assert len(r["long_stay_worklist"]) == 143
+    assert int(r["by_condition"]["stays"].sum()) == 2806
+    assert int(r["by_disposition"]["stays"].sum()) == 2806
+
+
+def test_day031_readme_matches_results(repo_root: Path) -> None:
+    day = repo_root / "days" / DAY031
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    for row in pd.read_csv(day / "results" / "by_condition.csv").itertuples():
+        assert f"| {row.stays:,} | {row.bed_days:,} | {row.share_of_bed_days_pct:.1f}% | {row.mean_los:.2f} |" in readme
+    for text in ("**2,806**", "**10,976**", "**143**", "**172**", "**141**", "**65**", "31.6%"):
+        assert text in readme, text
+
+
+def test_day031_chart_and_notebook(repo_root: Path) -> None:
+    import json
+
+    day = repo_root / "days" / DAY031
+    chart = (day / "chart.png").read_bytes()
+    assert chart[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]) and len(chart) > 20_000
+    nb = json.loads((day / "analysis.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c.get("execution_count") for c in code)
+    outputs = [o for c in code for o in c.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
