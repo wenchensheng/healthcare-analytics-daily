@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(31)), "Days 001-031 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 14
-    assert "Days 001–031 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(32)), "Days 001-032 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 13
+    assert "Days 001–032 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4205,3 +4205,23 @@ def test_day031_chart_and_notebook(repo_root: Path) -> None:
     outputs = [o for c in code for o in c.get("outputs", [])]
     assert not [o for o in outputs if o.get("output_type") == "error"]
     assert any("pandas matches SQL" in "".join(o.get("text", "")) for o in outputs)
+
+
+def test_day032_ed_funnel_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-032-ed-throughput-funnel"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert (int(check["seen_visits"]), int(check["lwbs_visits"])) == (7286, 714)
+    assert int(check["seen_missing_timestamp"]) == 0
+    assert int(check["seen_out_of_order"]) == 0
+
+    sm = r["stage_means"].set_index("acuity")
+    parts = sm["door_to_triage"] + sm["triage_to_provider"] + sm["provider_to_departure"]
+    assert (parts - sm["total_los"]).abs().max() <= 0.2
+    assert sm["pct_of_los_before_provider"].tolist() == [25.3, 31.1, 37.8, 44.3, 51.5]
+
+    fn = r["funnel"].set_index("acuity")
+    assert int(fn["arrivals"].sum()) == 8000
+    assert fn["seen_within_60_pct"].tolist() == [68.3, 37.3, 15.7, 4.8, 0.9]
+    assert fn["lwbs_pct"].tolist() == [3.0, 4.3, 6.9, 11.8, 14.5]

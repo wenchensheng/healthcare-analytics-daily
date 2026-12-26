@@ -1,0 +1,10 @@
+arrival_block,acuity_group,seen_visits,mean_door_to_provider
+1_overnight_00_06,1_acuity_1_2,163,38.3
+1_overnight_00_06,2_acuity_3,288,50.6
+1_overnight_00_06,3_acuity_4_5,327,67.5
+2_day_07_14,1_acuity_1_2,591,64.7
+2_day_07_14,2_acuity_3,1295,79.0
+2_day_07_14,3_acuity_4_5,1397,95.6
+3_evening_15_23,1_acuity_1_2,622,62.0
+3_evening_15_23,2_acuity_3,1263,77.5
+3_evening_15_23,3_acuity_4_5,1340,93.3

@@ -4,13 +4,12 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 031: Inpatient length of stay by principal condition and discharge disposition, with long-stay outliers](days/day-031-inpatient-length-of-stay/)**.
+The latest entry is **[Day 032: ED throughput funnel: door-to-triage, triage-to-provider, and total length of stay by acuity](days/day-032-ed-throughput-funnel/)**.
 
 ## Days
 
 | Day | Date added | Title | Skills | Link |
 |---:|---|---|---|---|
-| 031 | 2026-12-24 | Inpatient length of stay by principal condition and discharge disposition, with long-stay outliers | SQL (window-function median and 90th percentile by condition, condition-mix expected values, conditional `SUM` year splits, data checks), long-stay outlier rules, pandas cross-check, Jupyter, Matplotlib | [day-031-inpatient-length-of-stay](days/day-031-inpatient-length-of-stay/) |
 | 001 | 2026-11-25 | Monthly clinic no-show rate by visit type | SQL window functions, Python, Matplotlib | [day-001-monthly-no-show-by-visit-type](days/day-001-monthly-no-show-by-visit-type/) |
 | 002 | 2026-11-26 | Share of visits booked more than 14 days out, by clinic and modality | SQL CASE and joins, ROW_NUMBER percentiles, Python, Matplotlib | [day-002-long-lead-bookings-by-clinic-modality](days/day-002-long-lead-bookings-by-clinic-modality/) |
 | 003 | 2026-11-27 | No-show rate by lead-time band and payer | SQL CASE bands and joins, ROW_NUMBER, indirect standardization, Python, Matplotlib | [day-003-no-show-by-lead-time-and-payer](days/day-003-no-show-by-lead-time-and-payer/) |
@@ -41,6 +40,8 @@ The latest entry is **[Day 031: Inpatient length of stay by principal condition 
 | 028 | 2026-12-19 | Denial rework queue: unpaid denials with recoverable reasons (coding, authorization) vs low-yield reasons | SQL (`CASE` rework groups and priority tiers, conditional `SUM` by age band, window shares with `SUM() OVER`, running cumulative share, `ROW_NUMBER` queue ranking and top-N concentration, joins to the payer dimension), pandas cross-check, Jupyter, Matplotlib | [day-028-denial-rework-queue](days/day-028-denial-rework-queue/) |
 | 029 | 2026-12-21 | Inpatient pharmacy spend concentration: top drug classes as a share of estimated medication cost | SQL (order-status filters, aggregation by drug class and product, `RANK()` by spend, running cumulative share with `SUM() OVER (ORDER BY ...)`, conditional `SUM` class shares by admitting condition, year splits, high-alert flags), Pareto analysis, pandas cross-check, Jupyter, Matplotlib | [day-029-inpatient-pharmacy-spend-concentration](days/day-029-inpatient-pharmacy-spend-concentration/) |
 | 030 | 2026-12-22 | Year-in-review executive brief: eight KPIs, one chart pack, three recommended actions | SQL (eight KPI definitions rebuilt from earlier days in one CTE chain, conditional `SUM` year pivots, `UNION ALL` scorecard rows, 30-day readmission window with censoring, `CASE` shift bands from `strftime`, `CASE` direction rules), executive scorecard design, pandas cross-check, Jupyter, Matplotlib | [day-030-year-in-review-executive-brief](days/day-030-year-in-review-executive-brief/) |
+| 031 | 2026-12-24 | Inpatient length of stay by principal condition and discharge disposition, with long-stay outliers | SQL (window-function median and 90th percentile by condition, condition-mix expected values, conditional `SUM` year splits, data checks), long-stay outlier rules, pandas cross-check, Jupyter, Matplotlib | [day-031-inpatient-length-of-stay](days/day-031-inpatient-length-of-stay/) |
+| 032 | 2026-12-25 | ED throughput funnel: door-to-triage, triage-to-provider, and total length of stay by acuity | SQL (window-function median and 90th percentile, stage intervals, conditional aggregation, data checks), pandas cross-check, Jupyter, Matplotlib | [day-032-ed-throughput-funnel](days/day-032-ed-throughput-funnel/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -124,7 +125,8 @@ healthcare-analytics-daily/
 │   ├── day-028-denial-rework-queue/
 │   ├── day-029-inpatient-pharmacy-spend-concentration/
 │   ├── day-030-year-in-review-executive-brief/
-│   └── day-031-inpatient-length-of-stay/
+│   ├── day-031-inpatient-length-of-stay/
+│   └── day-032-ed-throughput-funnel/
 ├── scripts/new_day.py
 └── tests/
 ```

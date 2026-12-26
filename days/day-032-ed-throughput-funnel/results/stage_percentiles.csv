@@ -1,0 +1,16 @@
+acuity,stage,median_minutes,p90_minutes
+1,1_door_to_triage,17,22
+1,2_triage_to_provider,35,50
+1,3_total_los,205,242
+2,1_door_to_triage,17,22
+2,2_triage_to_provider,47,64
+2,3_total_los,203,238
+3,1_door_to_triage,18,22
+3,2_triage_to_provider,59,75
+3,3_total_los,200,237
+4,1_door_to_triage,18,22
+4,2_triage_to_provider,71,87
+4,3_total_los,199,235
+5,1_door_to_triage,18,22
+5,2_triage_to_provider,83,100
+5,3_total_los,193,231
