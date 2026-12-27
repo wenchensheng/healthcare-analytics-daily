@@ -1,0 +1,8 @@
+complaint,seen_visits,admitted,admit_pct,expected_admit_pct,admit_los,discharge_los
+chest_pain,825,174,21.1,19.0,200.8,196.4
+neuro_symptom,570,110,19.3,17.5,200.7,197.7
+abdominal_pain,1238,225,18.2,18.6,200.4,197.6
+injury,1278,227,17.8,18.3,200.8,198.6
+other,1578,281,17.8,18.2,203.2,197.8
+fever_infection,1000,172,17.2,17.5,204.5,199.7
+shortness_of_breath,797,135,16.9,17.7,205.4,199.1

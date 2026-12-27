@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(32)), "Days 001-032 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 13
-    assert "Days 001–032 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(33)), "Days 001-033 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 12
+    assert "Days 001–033 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4225,3 +4225,21 @@ def test_day032_ed_funnel_numbers(repo_root: Path, db_path: Path) -> None:
     assert int(fn["arrivals"].sum()) == 8000
     assert fn["seen_within_60_pct"].tolist() == [68.3, 37.3, 15.7, 4.8, 0.9]
     assert fn["lwbs_pct"].tolist() == [3.0, 4.3, 6.9, 11.8, 14.5]
+
+
+def test_day033_ed_admission_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-033-ed-admission-conversion"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert (int(check["seen_visits"]), int(check["admitted"])) == (7286, 1324)
+    assert int(check["bad_los"]) == 0
+
+    bc = r["by_complaint"].set_index("complaint")
+    assert int(bc["admitted"].sum()) == 1324
+    assert bc.loc["chest_pain", "admit_pct"] == 21.1
+    assert bc.loc["shortness_of_breath", "admit_pct"] == 16.9
+
+    gap = r["los_gap"].iloc[0]
+    assert (gap["crude_gap"], gap["same_acuity_gap"]) == (4.0, 1.7)
+    assert (day / "chart.png").stat().st_size > 10_000
