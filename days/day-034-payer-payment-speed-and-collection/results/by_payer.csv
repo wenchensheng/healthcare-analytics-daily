@@ -1,0 +1,6 @@
+payer,payer_type,claims,paid_claims,mean_days_to_pay,paid_over_45_pct,billed_on_paid_pct,paid_claim_yield_pct,net_collection_pct,billed,collected,paid_claim_shortfall,denied_billed,pending_billed
+Medicare FFS,medicare,11994,10794,25.7,12.5,91.1,70.7,64.4,12309283.0,7927249.0,3284905.0,569206.0,527923.0
+Summit PPO,commercial,13057,11636,25.3,11.9,88.9,70.7,62.8,13200737.0,8296491.0,3436915.0,647063.0,820269.0
+Self-pay,self_pay,1913,1537,26.4,12.7,86.6,70.5,61.1,1752511.0,1070192.0,447203.0,127460.0,107656.0
+Medicaid,medicaid,6561,5473,25.9,12.4,85.2,70.4,60.0,7261317.0,4359014.0,1829566.0,508168.0,564569.0
+Birch HMO,commercial,6473,5059,25.9,12.1,77.6,70.9,55.1,6700259.0,3689786.0,1512780.0,828520.0,669172.0

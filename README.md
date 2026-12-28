@@ -4,7 +4,7 @@ A series of small, complete healthcare analytics exercises — one per day — w
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
 
-The latest entry is **[Day 033: ED admission conversion and length of stay by chief complaint](days/day-033-ed-admission-conversion/)**.
+The latest entry is **[Day 034: Payer payment speed and net collection ratio](days/day-034-payer-payment-speed-and-collection/)**.
 
 ## Days
 
@@ -43,6 +43,7 @@ The latest entry is **[Day 033: ED admission conversion and length of stay by ch
 | 031 | 2026-12-24 | Inpatient length of stay by principal condition and discharge disposition, with long-stay outliers | SQL (window-function median and 90th percentile by condition, condition-mix expected values, conditional `SUM` year splits, data checks), long-stay outlier rules, pandas cross-check, Jupyter, Matplotlib | [day-031-inpatient-length-of-stay](days/day-031-inpatient-length-of-stay/) |
 | 032 | 2026-12-25 | ED throughput funnel: door-to-triage, triage-to-provider, and total length of stay by acuity | SQL (window-function median and 90th percentile, stage intervals, conditional aggregation, data checks), pandas cross-check, Jupyter, Matplotlib | [day-032-ed-throughput-funnel](days/day-032-ed-throughput-funnel/) |
 | 033 | 2026-12-26 | ED admission conversion and length of stay by chief complaint | SQL (CTEs, conditional aggregation, acuity-mix expected rates, data checks), Wilson confidence intervals, pandas cross-check, Jupyter, Matplotlib | [day-033-ed-admission-conversion](days/day-033-ed-admission-conversion/) |
+| 034 | 2026-12-27 | Payer payment speed and net collection ratio by payer and claim type | SQL (conditional aggregation, dollar-weighted ratios, payer joins, data checks), collection-ratio decomposition, pandas percentiles and cross-check, Jupyter, Matplotlib | [day-034-payer-payment-speed-and-collection](days/day-034-payer-payment-speed-and-collection/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -128,7 +129,8 @@ healthcare-analytics-daily/
 │   ├── day-030-year-in-review-executive-brief/
 │   ├── day-031-inpatient-length-of-stay/
 │   ├── day-032-ed-throughput-funnel/
-│   └── day-033-ed-admission-conversion/
+│   ├── day-033-ed-admission-conversion/
+│   └── day-034-payer-payment-speed-and-collection/
 ├── scripts/new_day.py
 └── tests/
 ```

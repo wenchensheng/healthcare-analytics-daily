@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(33)), "Days 001-033 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 12
-    assert "Days 001–033 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(34)), "Days 001-034 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 11
+    assert "Days 001–034 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4242,4 +4242,30 @@ def test_day033_ed_admission_numbers(repo_root: Path, db_path: Path) -> None:
 
     gap = r["los_gap"].iloc[0]
     assert (gap["crude_gap"], gap["same_acuity_gap"]) == (4.0, 1.7)
+    assert (day / "chart.png").stat().st_size > 10_000
+
+
+def test_day034_payer_collection_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-034-payer-payment-speed-and-collection"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert (int(check["claims"]), int(check["paid"]), int(check["denied"]), int(check["pending"])) == (39998, 34499, 3359, 2140)
+    assert int(check["paid_missing_days"]) == 0 and int(check["overpaid"]) == 0 and int(check["unmatched_payer"]) == 0
+    assert round(100 * check["collected"] / check["billed"], 1) == 61.5
+
+    bp = r["by_payer"].set_index("payer")
+    assert int(bp["claims"].sum()) == 39998
+    assert bp.loc["Medicare FFS", "net_collection_pct"] == 64.4
+    assert bp.loc["Birch HMO", "net_collection_pct"] == 55.1
+    assert bp.loc["Birch HMO", "billed_on_paid_pct"] == 77.6
+    assert bp["mean_days_to_pay"].min() == 25.3 and bp["mean_days_to_pay"].max() == 26.4
+
+    ct = r["by_claim_type"].set_index("claim_type")
+    assert (ct.loc["hospital", "mean_days_to_pay"], ct.loc["professional", "mean_days_to_pay"]) == (31.0, 25.2)
+    assert ct.loc["hospital", "paid_over_45_pct"] == 18.5
+
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    for s in ["61.5%", "64.4%", "55.1%", "77.6%", "$641,315", "18.5%"]:
+        assert s in readme, s
     assert (day / "chart.png").stat().st_size > 10_000

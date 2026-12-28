@@ -1,0 +1,3 @@
+claim_type,claims,paid_claims,mean_days_to_pay,paid_over_45_pct,paid_claim_yield_pct,net_collection_pct
+hospital,2806,2439,31.0,18.5,70.0,60.9
+professional,37192,32060,25.2,11.8,75.0,64.9

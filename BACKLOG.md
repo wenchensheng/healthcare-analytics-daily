@@ -1,6 +1,6 @@
 # Backlog
 
-Forty-five concrete day topics. Days 001–033 are done; Days 034–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Forty-five concrete day topics. Days 001–034 are done; Days 035–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -37,7 +37,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 031.** Inpatient length of stay (LOS) by principal condition and discharge disposition, including long-stay outliers. Data: synthetic `fact_inpatient_stay`.
 - [x] **Day 032.** ED throughput funnel: door-to-triage, triage-to-provider, and total ED length of stay by acuity level. Data: synthetic `fact_ed_visit`.
 - [x] **Day 033.** ED boarding and admission conversion: admission rate and ED length of stay for admitted vs discharged patients by chief complaint group. Data: synthetic `fact_ed_visit`.
-- [ ] **Day 034.** Revenue cycle speed: payer payment turnaround (`days_to_payment`) and net collection ratio (`paid_amount / billed_amount`) by payer and claim type. Data: synthetic `fact_claim`, `dim_payer`.
+- [x] **Day 034.** Revenue cycle speed: payer payment turnaround (`days_to_payment`) and net collection ratio (`paid_amount / billed_amount`) by payer and claim type. Data: synthetic `fact_claim`, `dim_payer`.
 - [ ] **Day 035.** Chronic-condition multimorbidity burden: patient count, outpatient utilization, and inpatient admission rate by chronic-condition count. Data: synthetic `dim_patient`, `fact_appointment`, `fact_inpatient_stay`.
 - [ ] **Day 036.** Medication administration timeliness by route and drug class: late and missed dose rates for IV vs oral and high-alert vs standard drugs (Willow-style pharmacy ops; not Epic's schema). Data: synthetic `fact_medication_admin`, `fact_medication_order`, `dim_drug`.
 - [ ] **Day 037.** Outpatient appointment cancellation patterns: cancellation rate by lead-time band, weekday, and visit type vs no-shows. Data: synthetic `fact_appointment`, `dim_date`.

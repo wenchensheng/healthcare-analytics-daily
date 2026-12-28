@@ -1,0 +1,11 @@
+payer,claim_type,claims,paid_claims,mean_days_to_pay,paid_claim_yield_pct,net_collection_pct
+Medicare FFS,hospital,825,750,29.9,70.0,63.9
+Summit PPO,hospital,892,793,30.3,70.0,62.1
+Self-pay,hospital,126,110,34.0,69.7,61.3
+Medicaid,hospital,501,425,32.3,69.7,59.6
+Birch HMO,hospital,462,361,32.0,70.2,54.4
+Medicare FFS,professional,11169,10044,25.4,75.0,67.6
+Summit PPO,professional,12165,10843,24.9,75.1,67.0
+Medicaid,professional,6060,5048,25.4,75.1,62.7
+Self-pay,professional,1787,1427,25.8,75.0,59.9
+Birch HMO,professional,6011,4698,25.4,75.0,58.9
