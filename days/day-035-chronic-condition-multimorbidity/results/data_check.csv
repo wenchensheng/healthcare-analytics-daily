@@ -1,0 +1,2 @@
+patients,appointments,completed_visits,no_shows,cancelled,inpatient_stays,patients_with_stay,appts_unmatched_patient,stays_unmatched_patient,bad_condition_flags,max_condition_count,patients_without_appointment
+8000,49538,37192,7898,4448,2806,2014,0,0,0,3,29

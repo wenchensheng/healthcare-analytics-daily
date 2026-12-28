@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(34)), "Days 001-034 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 11
-    assert "Days 001–034 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(35)), "Days 001-035 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 10
+    assert "Days 001–035 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4267,5 +4267,38 @@ def test_day034_payer_collection_numbers(repo_root: Path, db_path: Path) -> None
 
     readme = (day / "README.md").read_text(encoding="utf-8")
     for s in ["61.5%", "64.4%", "55.1%", "77.6%", "$641,315", "18.5%"]:
+        assert s in readme, s
+    assert (day / "chart.png").stat().st_size > 10_000
+
+
+def test_day035_multimorbidity_numbers(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-035-chronic-condition-multimorbidity"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert (int(check["patients"]), int(check["inpatient_stays"]), int(check["patients_with_stay"])) == (8000, 2806, 2014)
+    assert int(check["appts_unmatched_patient"]) == 0 and int(check["stays_unmatched_patient"]) == 0
+    assert int(check["bad_condition_flags"]) == 0 and int(check["max_condition_count"]) == 3
+
+    bc = r["by_condition_count"].set_index("condition_count")
+    assert bc["patients"].tolist() == [4563, 2715, 671, 51]
+    assert int(bc["inpatient_stays"].sum()) == 2806
+    assert bc["completed_per_patient"].tolist() == [4.64, 4.66, 4.68, 4.51]
+    assert bc["admission_rate_pct"].tolist() == [20.1, 28.8, 41.4, 68.6]
+    assert bc["stays_per_100_patients"].tolist() == [25.9, 41.1, 64.1, 149.0]
+
+    ms = r["multimorbidity_summary"].set_index("grp")
+    assert int(ms.loc["2+ conditions", "patients"]) == 722
+    assert ms.loc["2+ conditions", "admission_rate_pct"] == 43.4
+    assert ms.loc["0-1 conditions", "admission_rate_pct"] == 23.4
+    assert ms.loc["2+ conditions", "share_of_stays_pct"] == 18.0
+
+    combo = r["by_condition_combination"].set_index("conditions")
+    assert int(combo["patients"].sum()) == 8000
+    assert combo.loc["hypertension", "admission_rate_pct"] == 24.1
+    assert combo.loc["heart failure", "admission_rate_pct"] == 70.9
+
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    for s in ["20.1%", "68.6%", "722", "9.0%", "18.0%", "43.4%", "23.4%", "70.9%", "24.1%", "4.51", "149.0"]:
         assert s in readme, s
     assert (day / "chart.png").stat().st_size > 10_000

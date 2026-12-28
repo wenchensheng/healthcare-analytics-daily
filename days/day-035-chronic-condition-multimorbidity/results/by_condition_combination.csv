@@ -1,0 +1,15 @@
+condition_count,conditions,patients,completed_per_patient,patients_admitted,admission_rate_pct,inpatient_stays,stays_per_100_patients
+0,none,4563,4.64,919,20.1,1184,25.9
+1,hypertension,1711,4.63,413,24.1,545,31.9
+1,diabetes,810,4.68,260,32.1,364,44.9
+1,COPD,139,4.65,70,50.4,130,93.5
+1,heart failure,55,5.09,39,70.9,77,140.0
+2,diabetes + hypertension,467,4.69,157,33.6,212,45.4
+2,hypertension + COPD,82,4.77,43,52.4,72,87.8
+2,hypertension + heart failure,52,4.56,36,69.2,72,138.5
+2,diabetes + COPD,34,4.06,20,58.8,31,91.2
+2,diabetes + heart failure,32,5.22,18,56.3,34,106.3
+2,heart failure + COPD,4,4.25,4,100.0,9,225.0
+3,diabetes + hypertension + COPD,30,4.1,19,63.3,39,130.0
+3,diabetes + hypertension + heart failure,15,5.47,12,80.0,26,173.3
+3,hypertension + heart failure + COPD,6,4.17,4,66.7,11,183.3

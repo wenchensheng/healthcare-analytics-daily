@@ -44,6 +44,7 @@ The latest entry is **[Day 034: Payer payment speed and net collection ratio](da
 | 032 | 2026-12-25 | ED throughput funnel: door-to-triage, triage-to-provider, and total length of stay by acuity | SQL (window-function median and 90th percentile, stage intervals, conditional aggregation, data checks), pandas cross-check, Jupyter, Matplotlib | [day-032-ed-throughput-funnel](days/day-032-ed-throughput-funnel/) |
 | 033 | 2026-12-26 | ED admission conversion and length of stay by chief complaint | SQL (CTEs, conditional aggregation, acuity-mix expected rates, data checks), Wilson confidence intervals, pandas cross-check, Jupyter, Matplotlib | [day-033-ed-admission-conversion](days/day-033-ed-admission-conversion/) |
 | 034 | 2026-12-27 | Payer payment speed and net collection ratio by payer and claim type | SQL (conditional aggregation, dollar-weighted ratios, payer joins, data checks), collection-ratio decomposition, pandas percentiles and cross-check, Jupyter, Matplotlib | [day-034-payer-payment-speed-and-collection](days/day-034-payer-payment-speed-and-collection/) |
+| 035 | 2026-12-28 | Chronic-condition multimorbidity burden: patient count, outpatient utilization, and inpatient admission rate by chronic-condition count | SQL (patient-level grouped joins in CTEs, conditional `SUM`, window shares with `SUM() OVER`, `CASE` condition labels, data checks), age standardization, Wilson confidence intervals, pandas cross-check, Jupyter, Matplotlib | [day-035-chronic-condition-multimorbidity](days/day-035-chronic-condition-multimorbidity/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -130,7 +131,8 @@ healthcare-analytics-daily/
 │   ├── day-031-inpatient-length-of-stay/
 │   ├── day-032-ed-throughput-funnel/
 │   ├── day-033-ed-admission-conversion/
-│   └── day-034-payer-payment-speed-and-collection/
+│   ├── day-034-payer-payment-speed-and-collection/
+│   └── day-035-chronic-condition-multimorbidity/
 ├── scripts/new_day.py
 └── tests/
 ```
