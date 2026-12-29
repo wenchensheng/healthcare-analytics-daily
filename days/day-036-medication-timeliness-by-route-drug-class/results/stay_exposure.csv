@@ -1,0 +1,6 @@
+route,drug_group,stays,stays_with_late_or_missed,stays_with_late_or_missed_pct,stays_with_missed,stays_with_missed_pct,stays_with_2plus_late_or_missed
+IV,High-alert,1012,260,25.7,93,9.2,31
+IV,Standard,166,35,21.1,13,7.8,1
+Oral,High-alert,1652,567,34.3,217,13.1,76
+Oral,Standard,2733,1488,54.4,649,23.7,502
+All,High-alert,2105,772,36.7,300,14.3,146

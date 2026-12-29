@@ -1,0 +1,9 @@
+year,route,drug_group,doses,on_time,late,missed,refused,late_or_missed,late_rate_pct,missed_rate_pct,refused_rate_pct,late_or_missed_rate_pct
+2024,IV,High-alert,1121,940,106,58,17,164,9.5,5.2,1.5,14.6
+2024,IV,Standard,169,143,14,8,4,22,8.3,4.7,2.4,13.0
+2024,Oral,High-alert,2105,1737,217,117,34,334,10.3,5.6,1.6,15.9
+2024,Oral,Standard,7127,5895,704,371,157,1075,9.9,5.2,2.2,15.1
+2025,IV,High-alert,937,794,88,41,14,129,9.4,4.4,1.5,13.8
+2025,IV,Standard,133,117,9,5,2,14,6.8,3.8,1.5,10.5
+2025,Oral,High-alert,2020,1656,206,112,46,318,10.2,5.5,2.3,15.7
+2025,Oral,Standard,6798,5593,718,354,133,1072,10.6,5.2,2.0,15.8

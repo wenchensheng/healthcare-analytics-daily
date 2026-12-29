@@ -1,0 +1,9 @@
+route,drug_group,dose_sequence,doses,on_time,late,missed,refused,late_or_missed,late_rate_pct,missed_rate_pct,refused_rate_pct,late_or_missed_rate_pct
+IV,High-alert,First dose,1220,1032,107,65,16,172,8.8,5.3,1.3,14.1
+IV,High-alert,Later dose,838,702,87,34,15,121,10.4,4.1,1.8,14.4
+IV,Standard,First dose,171,149,12,6,4,18,7.0,3.5,2.3,10.5
+IV,Standard,Later dose,131,111,11,7,2,18,8.4,5.3,1.5,13.7
+Oral,High-alert,First dose,2445,2013,252,131,49,383,10.3,5.4,2.0,15.7
+Oral,High-alert,Later dose,1680,1380,171,98,31,269,10.2,5.8,1.8,16.0
+Oral,Standard,First dose,8150,6732,839,415,164,1254,10.3,5.1,2.0,15.4
+Oral,Standard,Later dose,5775,4756,583,310,126,893,10.1,5.4,2.2,15.5

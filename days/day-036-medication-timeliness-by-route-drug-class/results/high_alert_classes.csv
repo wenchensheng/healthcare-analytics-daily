@@ -1,0 +1,8 @@
+drug_class,route,doses,on_time,late,missed,refused,late_or_missed,late_rate_pct,missed_rate_pct,refused_rate_pct,late_or_missed_rate_pct,share_of_high_alert_missed_pct,share_of_high_alert_late_or_missed_pct
+antidiabetic,Oral,1542,1254,161,94,33,255,10.4,6.1,2.1,16.5,28.7,27.0
+anticoagulant,Oral,1331,1108,129,72,22,201,9.7,5.4,1.7,15.1,22.0,21.3
+anticoagulant,IV,1126,940,104,60,22,164,9.2,5.3,2.0,14.6,18.3,17.4
+opioid,Oral,926,762,100,49,15,149,10.8,5.3,1.6,16.1,14.9,15.8
+opioid,IV,702,602,66,29,5,95,9.4,4.1,0.7,13.5,8.8,10.1
+antibiotic,Oral,326,269,33,14,10,47,10.1,4.3,3.1,14.4,4.3,5.0
+antibiotic,IV,230,192,24,10,4,34,10.4,4.3,1.7,14.8,3.0,3.6

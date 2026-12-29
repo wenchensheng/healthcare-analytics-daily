@@ -45,6 +45,7 @@ The latest entry is **[Day 034: Payer payment speed and net collection ratio](da
 | 033 | 2026-12-26 | ED admission conversion and length of stay by chief complaint | SQL (CTEs, conditional aggregation, acuity-mix expected rates, data checks), Wilson confidence intervals, pandas cross-check, Jupyter, Matplotlib | [day-033-ed-admission-conversion](days/day-033-ed-admission-conversion/) |
 | 034 | 2026-12-27 | Payer payment speed and net collection ratio by payer and claim type | SQL (conditional aggregation, dollar-weighted ratios, payer joins, data checks), collection-ratio decomposition, pandas percentiles and cross-check, Jupyter, Matplotlib | [day-034-payer-payment-speed-and-collection](days/day-034-payer-payment-speed-and-collection/) |
 | 035 | 2026-12-28 | Chronic-condition multimorbidity burden: patient count, outpatient utilization, and inpatient admission rate by chronic-condition count | SQL (patient-level grouped joins in CTEs, conditional `SUM`, window shares with `SUM() OVER`, `CASE` condition labels, data checks), age standardization, Wilson confidence intervals, pandas cross-check, Jupyter, Matplotlib | [day-035-chronic-condition-multimorbidity](days/day-035-chronic-condition-multimorbidity/) |
+| 036 | 2026-12-29 | Medication administration timeliness by route and drug class: late and missed dose rates for IV vs oral and high-alert vs standard drugs | SQL (three-table joins, CTEs, conditional aggregation, window shares, direct standardization, data checks), Wilson confidence intervals, permutation test, pandas cross-check, Jupyter, Matplotlib | [day-036-medication-timeliness-by-route-drug-class](days/day-036-medication-timeliness-by-route-drug-class/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -132,7 +133,8 @@ healthcare-analytics-daily/
 │   ├── day-032-ed-throughput-funnel/
 │   ├── day-033-ed-admission-conversion/
 │   ├── day-034-payer-payment-speed-and-collection/
-│   └── day-035-chronic-condition-multimorbidity/
+│   ├── day-035-chronic-condition-multimorbidity/
+│   └── day-036-medication-timeliness-by-route-drug-class/
 ├── scripts/new_day.py
 └── tests/
 ```

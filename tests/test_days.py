@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(35)), "Days 001-035 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 10
-    assert "Days 001–035 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(36)), "Days 001-036 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 9
+    assert "Days 001–036 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4301,4 +4301,61 @@ def test_day035_multimorbidity_numbers(repo_root: Path, db_path: Path) -> None:
     readme = (day / "README.md").read_text(encoding="utf-8")
     for s in ["20.1%", "68.6%", "722", "9.0%", "18.0%", "43.4%", "23.4%", "70.9%", "24.1%", "4.51", "149.0"]:
         assert s in readme, s
+    assert (day / "chart.png").stat().st_size > 10_000
+
+
+def test_day036_medication_route_drug_class(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-036-medication-timeliness-by-route-drug-class"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert int(check["doses"]) == int(check["joined_doses"]) == 20410
+    for col in ["doses_unmatched_order", "doses_unmatched_drug", "orders_disagree_with_drug",
+                "doses_disagree_with_order", "doses_on_cancelled_orders", "bad_labels", "status_mismatches"]:
+        assert int(check[col]) == 0, col
+
+    m = r["by_route_and_alert"].set_index(["route", "drug_group"])
+    cross = r["by_route_and_alert"].query("scheme == 3")
+    assert cross["doses"].tolist() == [2058, 302, 4125, 13925]
+    assert cross["late_or_missed_rate_pct"].tolist() == [14.2, 11.9, 15.8, 15.4]
+    assert m.loc[("All", "High-alert"), "late_or_missed_rate_pct"] == 15.3
+    assert m.loc[("All", "Standard"), "late_or_missed_rate_pct"] == 15.3
+    assert m.loc[("IV", "All"), "late_or_missed_rate_pct"] == 13.9
+    assert m.loc[("Oral", "All"), "late_or_missed_rate_pct"] == 15.5
+
+    for name in ["by_drug_class_and_route", "by_year", "by_dose_sequence"]:
+        assert int(r[name]["doses"].sum()) == 20410, name
+        assert int(r[name]["late_or_missed"].sum()) == 3128, name
+
+    h = r["high_alert_classes"]
+    assert int(h["missed"].sum()) == 328
+    assert int(h.loc[h["route"] == "Oral", "missed"].sum()) == 229
+    assert (h.iloc[0]["drug_class"], h.iloc[0]["route"], int(h.iloc[0]["missed"])) == ("antidiabetic", "Oral", 94)
+
+    s = r["same_drug_standardization"].iloc[0]
+    assert int(s["drugs"]) == 9
+    assert (s["iv_standardized_rate_pct"], s["oral_standardized_rate_pct"]) == (14.0, 15.6)
+    assert int(s["drugs_oral_higher"]) == 6
+
+    e = r["stay_exposure"].set_index(["route", "drug_group"])
+    assert int(e.loc[("All", "High-alert"), "stays"]) == 2105
+    assert e.loc[("All", "High-alert"), "stays_with_late_or_missed_pct"] == 36.7
+
+    readme = (day / "README.md").read_text(encoding="utf-8")
+    for table in ["by_drug_class_and_route"]:
+        for _, row in r[table].iterrows():
+            cells = [
+                row["drug_class"].replace("_", " "),
+                row["drug_group"],
+                row["route"],
+                f'{int(row["doses"]):,}',
+                f'{row["late_rate_pct"]:.1f}%',
+                f'{row["missed_rate_pct"]:.1f}%',
+                f'{row["late_or_missed_rate_pct"]:.1f}%',
+                f'{int(row["late_or_missed"]):,}',
+                f'{row["share_of_late_or_missed_pct"]:.1f}%',
+            ]
+            assert "| " + " | ".join(cells) + " |" in readme, cells
+    for s_ in ["15.3%", "945 of 6,183", "15.5%", "13.9%", "15.8%", "69.8%", "36.7%", "772", "2,105"]:
+        assert s_ in readme, s_
     assert (day / "chart.png").stat().st_size > 10_000

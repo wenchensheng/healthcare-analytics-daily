@@ -1,0 +1,10 @@
+drug_id,drug_name,drug_class,drug_group,iv_doses,iv_late_or_missed,iv_rate_pct,oral_doses,oral_late_or_missed,oral_rate_pct,oral_minus_iv_points,doses
+D17,cefazolin,antibiotic,Standard,302,36,11.9,327,58,17.7,5.8,629
+D16,vancomycin,antibiotic,High-alert,230,34,14.8,326,47,14.4,-0.4,556
+D23,apixaban,anticoagulant,High-alert,254,26,10.2,290,45,15.5,5.3,544
+D15,enoxaparin,anticoagulant,High-alert,243,38,15.6,312,55,17.6,2.0,555
+D14,heparin,anticoagulant,High-alert,379,55,14.5,446,57,12.8,-1.7,825
+D22,warfarin,anticoagulant,High-alert,250,45,18.0,283,44,15.5,-2.5,533
+D12,hydrocodone-acetaminophen,opioid,High-alert,208,31,14.9,331,55,16.6,1.7,539
+D19,hydromorphone,opioid,High-alert,259,28,10.8,278,42,15.1,4.3,537
+D13,oxycodone,opioid,High-alert,235,36,15.3,317,52,16.4,1.1,552
