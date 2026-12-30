@@ -1,0 +1,5 @@
+visit_type,appointments,cancelled,expected_cancelled,cancel_observed_to_expected,no_shows,expected_no_shows,no_show_observed_to_expected
+preventive,9956,1033,901.7,1.15,1853,1730.2,1.07
+new_patient,5014,493,464.2,1.06,1088,965.1,1.13
+acute,12228,1040,1065.5,0.98,1399,1406.4,0.99
+chronic_followup,22340,1882,2016.6,0.93,3558,3796.4,0.94

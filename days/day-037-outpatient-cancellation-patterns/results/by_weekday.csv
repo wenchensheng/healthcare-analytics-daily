@@ -1,0 +1,6 @@
+weekday,appointments,completed,cancelled,no_shows,cancellation_rate_pct,no_show_share_pct,no_show_rate_pct,not_completed_rate_pct,pct_of_appointments,pct_of_cancellations,pct_of_no_shows
+Monday,9959,7438,894,1627,9.0,16.3,17.9,25.3,20.1,20.1,20.6
+Tuesday,9871,7471,879,1521,8.9,15.4,16.9,24.3,19.9,19.8,19.3
+Wednesday,9989,7441,892,1656,8.9,16.6,18.2,25.5,20.2,20.1,21.0
+Thursday,9856,7445,886,1525,9.0,15.5,17.0,24.5,19.9,19.9,19.3
+Friday,9863,7397,897,1569,9.1,15.9,17.5,25.0,19.9,20.2,19.9

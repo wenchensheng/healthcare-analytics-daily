@@ -1,0 +1,2 @@
+appointments,distinct_appointments,joined_appointments,unmatched_dates,duplicate_dates,bad_values,lead_mismatches,weekend_appointments
+49538,49538,49538,0,0,0,0,0

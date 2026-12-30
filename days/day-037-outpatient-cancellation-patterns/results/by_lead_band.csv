@@ -1,0 +1,6 @@
+lead_band,appointments,completed,cancelled,no_shows,cancellation_rate_pct,no_show_share_pct,no_show_rate_pct,not_completed_rate_pct,pct_of_appointments,pct_of_cancellations,pct_of_no_shows
+0-3 days,11739,9594,1013,1132,8.6,9.6,10.6,18.3,23.7,22.8,14.3
+4-7 days,10406,8257,918,1231,8.8,11.8,13.0,20.7,21.0,20.6,15.6
+8-14 days,12484,9319,1070,2095,8.6,16.8,18.4,25.4,25.2,24.1,26.5
+15-28 days,13341,9119,1259,2963,9.4,22.2,24.5,31.6,26.9,28.3,37.5
+29+ days,1568,903,188,477,12.0,30.4,34.6,42.4,3.2,4.2,6.0

@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(36)), "Days 001-036 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 9
-    assert "Days 001–036 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(37)), "Days 001-037 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 8
+    assert "Days 001–037 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4359,3 +4359,103 @@ def test_day036_medication_route_drug_class(repo_root: Path, db_path: Path) -> N
     for s_ in ["15.3%", "945 of 6,183", "15.5%", "13.9%", "15.8%", "69.8%", "36.7%", "772", "2,105"]:
         assert s_ in readme, s_
     assert (day / "chart.png").stat().st_size > 10_000
+
+
+def test_day037_cancellation_patterns(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-037-outpatient-cancellation-patterns"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert int(check["appointments"]) == int(check["distinct_appointments"]) == int(check["joined_appointments"]) == 49538
+    for col in ["unmatched_dates", "duplicate_dates", "bad_values", "lead_mismatches", "weekend_appointments"]:
+        assert int(check[col]) == 0, col
+
+    o = r["overall"].iloc[0]
+    assert (int(o["appointments"]), int(o["completed"]), int(o["cancelled"]), int(o["no_shows"])) == (49538, 37192, 4448, 7898)
+    assert (o["cancellation_rate_pct"], o["no_show_share_pct"], o["no_show_rate_pct"], o["not_completed_rate_pct"]) == (9.0, 15.9, 17.5, 24.9)
+
+    for name in ["by_lead_band", "by_weekday", "by_visit_type", "by_lead_group", "by_visit_type_and_lead"]:
+        t = r[name]
+        assert int(t["appointments"].sum()) == 49538, name
+        assert int(t["cancelled"].sum()) == 4448, name
+        assert int(t["no_shows"].sum()) == 7898, name
+        assert ((t["completed"] + t["cancelled"] + t["no_shows"]) == t["appointments"]).all(), name
+
+    lead = r["by_lead_band"]
+    assert lead["appointments"].tolist() == [11739, 10406, 12484, 13341, 1568]
+    assert lead["cancellation_rate_pct"].tolist() == [8.6, 8.8, 8.6, 9.4, 12.0]
+    assert lead["no_show_share_pct"].tolist() == [9.6, 11.8, 16.8, 22.2, 30.4]
+    assert lead["no_show_rate_pct"].tolist() == [10.6, 13.0, 18.4, 24.5, 34.6]
+
+    week = r["by_weekday"]
+    assert week["weekday"].tolist() == ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+    assert week["cancellation_rate_pct"].tolist() == [9.0, 8.9, 8.9, 9.0, 9.1]
+    assert week["no_show_share_pct"].tolist() == [16.3, 15.4, 16.6, 15.5, 15.9]
+
+    visit = r["by_visit_type"]
+    assert visit["visit_type"].tolist() == ["preventive", "new_patient", "acute", "chronic_followup"]
+    assert visit["cancellation_rate_pct"].tolist() == [10.4, 9.8, 8.5, 8.4]
+    assert visit["cancelled"].tolist() == [1033, 493, 1040, 1882]
+
+    groups = r["by_lead_group"].set_index("lead_group")
+    assert int(groups.loc["15+ days", "appointments"]) == 14909
+    assert groups.loc["15+ days", "pct_of_no_shows"] == 43.6
+
+    adj = r["visit_type_lead_adjusted"].set_index("visit_type")
+    assert abs(adj["expected_cancelled"].sum() - 4448) < 0.2
+    assert abs(adj["expected_no_shows"].sum() - 7898) < 0.2
+    assert adj["cancel_observed_to_expected"].tolist() == [1.15, 1.06, 0.98, 0.93]
+    assert adj["no_show_observed_to_expected"].tolist() == [1.07, 1.13, 0.99, 0.94]
+
+
+def test_day037_readme_matches_results(repo_root: Path, db_path: Path) -> None:
+    name = "day-037-outpatient-cancellation-patterns"
+    day = repo_root / "days" / name
+    readme = _day_common_checks(repo_root, name, "2026-12-30")
+    _notebook_checks(repo_root, name)
+    r = _saved_results_match_sql(repo_root, db_path, name)
+
+    labels = {"preventive": "Preventive", "new_patient": "New patient", "acute": "Acute",
+              "chronic_followup": "Chronic follow-up"}
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")]
+            for line in readme.splitlines() if line.startswith("|")]
+
+    for table, key in [("by_lead_band", "lead_band"), ("by_weekday", "weekday"), ("by_visit_type", "visit_type")]:
+        for _, a in r[table].iterrows():
+            cells = [
+                labels.get(a[key], a[key]),
+                f'{int(a["appointments"]):,}',
+                f'{int(a["cancelled"]):,}',
+                f'{int(a["no_shows"]):,}',
+                f'{a["no_show_share_pct"]:.1f}%',
+                f'{a["no_show_rate_pct"]:.1f}%',
+                f'{a["not_completed_rate_pct"]:.1f}%',
+                f'{a["pct_of_cancellations"]:.1f}%',
+            ]
+            matches = [row for row in rows if len(row) == 9 and row[:3] + row[4:] == cells
+                       and row[3].startswith(f'{a["cancellation_rate_pct"]:.1f}% (')]
+            assert matches, (table, cells)
+
+    bands = r["by_lead_band"]["lead_band"].tolist()
+    cross = r["by_visit_type_and_lead"].set_index(["visit_type", "lead_band"])
+    for col in ["cancellation_rate_pct", "no_show_share_pct"]:
+        for v, label in labels.items():
+            vals = [f"{cross.loc[(v, b), col]:.1f}%" if (v, b) in cross.index else "—" for b in bands]
+            assert [label] + vals in rows, (col, label)
+
+    for _, a in r["visit_type_lead_adjusted"].iterrows():
+        expected = [labels[a["visit_type"]], f'{int(a["cancelled"]):,}', f'{a["expected_cancelled"]:,.1f}',
+                    f'{a["cancel_observed_to_expected"]:.2f}', f'{int(a["no_shows"]):,}',
+                    f'{a["expected_no_shows"]:,.1f}', f'{a["no_show_observed_to_expected"]:.2f}']
+        assert expected in rows, expected
+
+    year = r["by_year"].set_index(["year", "lead_band"])
+    for b in bands:
+        expected = [b]
+        for y in [2024, 2025]:
+            for col in ["cancellation_rate_pct", "no_show_share_pct"]:
+                expected.append(f"{year.loc[(y, b), col]:.1f}%")
+        assert expected in rows, expected
+
+    for s in ["49,538", "4,448", "7,898", "12,346", "24.9%", "30.1%", "32.5%", "43.6%", "48.0%", "13.4%"]:
+        assert s in readme, s
