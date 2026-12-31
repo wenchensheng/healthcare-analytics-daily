@@ -1,0 +1,3 @@
+clinic_group,providers,appointments,completed,no_shows,cancelled,patients_seen,video,audio,virtual,completed_per_provider,pct_of_completed,no_show_rate_pct,pct_of_no_shows,virtual_share_pct,video_share_pct,audio_share_pct,daily_slots,completed_per_daily_slot
+C05,4,8352,5574,1930,848,1997,1352,462,1814,1393.5,15.0,25.7,24.4,32.5,24.3,8.3,22,253.4
+Other five clinics,20,41186,31618,5968,3600,6930,6222,3066,9288,1580.9,85.0,15.9,75.6,29.4,19.7,9.7,110,287.4

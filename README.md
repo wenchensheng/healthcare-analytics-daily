@@ -47,6 +47,7 @@ The latest entry is **[Day 034: Payer payment speed and net collection ratio](da
 | 035 | 2026-12-28 | Chronic-condition multimorbidity burden: patient count, outpatient utilization, and inpatient admission rate by chronic-condition count | SQL (patient-level grouped joins in CTEs, conditional `SUM`, window shares with `SUM() OVER`, `CASE` condition labels, data checks), age standardization, Wilson confidence intervals, pandas cross-check, Jupyter, Matplotlib | [day-035-chronic-condition-multimorbidity](days/day-035-chronic-condition-multimorbidity/) |
 | 036 | 2026-12-29 | Medication administration timeliness by route and drug class: late and missed dose rates for IV vs oral and high-alert vs standard drugs | SQL (three-table joins, CTEs, conditional aggregation, window shares, direct standardization, data checks), Wilson confidence intervals, permutation test, pandas cross-check, Jupyter, Matplotlib | [day-036-medication-timeliness-by-route-drug-class](days/day-036-medication-timeliness-by-route-drug-class/) |
 | 037 | 2026-12-30 | Outpatient appointment cancellation patterns: cancellation rate by lead-time band, weekday, and visit type vs no-shows | SQL (joins, CTEs, conditional aggregation, window shares, lead-time adjusted expected counts, data checks), Wilson confidence intervals, permutation test, pandas cross-check, Jupyter, Matplotlib | [day-037-outpatient-cancellation-patterns](days/day-037-outpatient-cancellation-patterns/) |
+| 038 | 2026-12-31 | Provider panel and access balance: completed visit volume, no-show rate, and virtual visit share by provider credential and specialty | SQL (joins, CTEs, conditional aggregation, distinct counts, window shares, clinic-adjusted expected counts, data checks), Wilson confidence intervals, permutation test, pandas cross-check, Jupyter, Matplotlib | [day-038-provider-access-balance](days/day-038-provider-access-balance/) |
 
 Planned topics for later days are in [BACKLOG.md](BACKLOG.md). How to add the next day is in [HOW_TO_ADD_A_DAY.md](HOW_TO_ADD_A_DAY.md).
 
@@ -136,7 +137,8 @@ healthcare-analytics-daily/
 │   ├── day-034-payer-payment-speed-and-collection/
 │   ├── day-035-chronic-condition-multimorbidity/
 │   ├── day-036-medication-timeliness-by-route-drug-class/
-│   └── day-037-outpatient-cancellation-patterns/
+│   ├── day-037-outpatient-cancellation-patterns/
+│   └── day-038-provider-access-balance/
 ├── scripts/new_day.py
 └── tests/
 ```

@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(37)), "Days 001-037 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 8
-    assert "Days 001–037 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(38)), "Days 001-038 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 7
+    assert "Days 001–038 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4458,4 +4458,138 @@ def test_day037_readme_matches_results(repo_root: Path, db_path: Path) -> None:
         assert expected in rows, expected
 
     for s in ["49,538", "4,448", "7,898", "12,346", "24.9%", "30.1%", "32.5%", "43.6%", "48.0%", "13.4%"]:
+        assert s in readme, s
+
+
+def test_day038_provider_access_balance(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-038-provider-access-balance"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert int(check["appointments"]) == int(check["distinct_appointments"]) == int(check["joined_appointments"]) == 49538
+    assert int(check["providers"]) == int(check["distinct_providers"]) == 38
+    assert (int(check["outpatient_providers"]), int(check["providers_without_appointments"])) == (24, 14)
+    for col in ["unmatched_providers", "unexpected_providers_without_appointments", "clinic_mismatches",
+                "bad_values", "bad_provider_values"]:
+        assert int(check[col]) == 0, col
+
+    o = r["overall"].iloc[0]
+    assert (int(o["completed"]), int(o["no_shows"]), int(o["cancelled"]), int(o["virtual"])) == (37192, 7898, 4448, 11102)
+    assert (o["completed_per_provider"], o["no_show_rate_pct"], o["virtual_share_pct"]) == (1549.7, 17.5, 29.9)
+
+    for name in ["by_credential", "by_specialty", "by_specialty_credential", "by_clinic", "by_clinic_group",
+                 "by_provider", "by_modality", "by_year", "by_clinic_group_and_provider_group"]:
+        t = r[name]
+        assert int(t["appointments"].sum()) == 49538, name
+        assert int(t["completed"].sum()) == 37192, name
+        assert int(t["no_shows"].sum()) == 7898, name
+        assert int(t["virtual"].sum()) == 11102, name
+        assert ((t["completed"] + t["cancelled"] + t["no_shows"]) == t["appointments"]).all(), name
+        assert ((t["video"] + t["audio"]) == t["virtual"]).all(), name
+        if "daily_slots" in t and name != "by_year":
+            assert int(t["daily_slots"].sum()) == 132, name
+
+    groups = r["by_specialty_credential"]
+    assert groups["provider_group"].tolist() == ["Family Medicine - MD", "Family Medicine - NP",
+                                                 "Internal Medicine - MD", "Pediatrics - MD"]
+    assert groups["providers"].tolist() == [6, 6, 6, 6]
+    assert groups["completed"].tolist() == [10254, 8281, 10244, 8413]
+    assert groups["completed_per_provider"].tolist() == [1709.0, 1380.2, 1707.3, 1402.2]
+    assert groups["completed_per_daily_slot"].tolist() == [284.8, 276.0, 284.6, 280.4]
+    assert groups["no_show_rate_pct"].tolist() == [17.2, 18.1, 17.6, 17.2]
+    assert groups["virtual_share_pct"].tolist() == [29.4, 30.6, 29.9, 29.7]
+
+    prov = r["by_provider"]
+    assert len(prov) == 24
+    assert prov.loc[prov["clinic_id"] == "C05", "no_show_rate_pct"].min() > prov.loc[prov["clinic_id"] != "C05", "no_show_rate_pct"].max()
+    comp = r["comparisons"].iloc[0]
+    assert (comp["np_completed_gap_pct"], comp["np_gap_per_daily_slot_pct"], comp["c05_excess_no_shows"]) == (19.2, 3.1, 738.5)
+
+    adj = r["clinic_adjusted"]
+    assert abs(adj["expected_no_shows"].sum() - 7898) < 0.3
+    assert int(r["patient_overlap"].iloc[0]["patients_seen"]) == 7888
+
+    year = r["by_year"].set_index(["year", "provider_group"])
+    for g in groups["provider_group"]:
+        if g == "Pediatrics - MD":
+            assert (int(year.loc[(2024, g), "completed"]), int(year.loc[(2025, g), "completed"])) == (4219, 4194)
+        else:
+            assert year.loc[(2025, g), "completed"] > year.loc[(2024, g), "completed"]
+        assert year.loc[(2025, g), "no_show_rate_pct"] < year.loc[(2024, g), "no_show_rate_pct"]
+        assert year.loc[(2025, g), "virtual_share_pct"] > year.loc[(2024, g), "virtual_share_pct"]
+
+
+def test_day038_readme_matches_results(repo_root: Path, db_path: Path) -> None:
+    from math import sqrt
+
+    name = "day-038-provider-access-balance"
+    readme = _day_common_checks(repo_root, name, "2026-12-31")
+    _notebook_checks(repo_root, name)
+    r = _saved_results_match_sql(repo_root, db_path, name)
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")]
+            for line in readme.splitlines() if line.startswith("|")]
+    labels = {"MD": "Physician (MD)", "NP": "Nurse practitioner (NP)",
+              "in_person": "In person", "video": "Video", "audio": "Audio"}
+
+    def interval(k, n, value):
+        z = 1.96
+        ph = k / n
+        d = 1 + z * z / n
+        centre = (ph + z * z / (2 * n)) / d
+        half = z * sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d
+        return f"{value:.1f}% ({100 * (centre - half):.1f}–{100 * (centre + half):.1f})"
+
+    expected_rows = []
+    for table, key in [("by_credential", "credential"), ("by_specialty", "specialty"),
+                       ("by_specialty_credential", "provider_group")]:
+        for _, a in r[table].iterrows():
+            expected_rows.append([
+                labels.get(a[key], a[key]), f'{int(a["providers"]):,}', f'{int(a["completed"]):,}',
+                f'{a["completed_per_provider"]:,.1f}', f'{a["completed_per_daily_slot"]:,.1f}',
+                f'{int(a["patients_seen"]):,}',
+                interval(a["no_shows"], a["completed"] + a["no_shows"], a["no_show_rate_pct"]),
+                interval(a["virtual"], a["completed"], a["virtual_share_pct"]),
+            ])
+
+    for _, a in r["by_clinic"].iterrows():
+        expected_rows.append([
+            a["clinic_id"], f'{int(a["completed"]):,}', f'{a["completed_per_provider"]:,.1f}',
+            f'{int(a["no_shows"]):,}',
+            interval(a["no_shows"], a["completed"] + a["no_shows"], a["no_show_rate_pct"]),
+            f'{a["virtual_share_pct"]:.1f}%', f'{a["video_share_pct"]:.1f}%', f'{a["audio_share_pct"]:.1f}%',
+        ])
+
+    cg = r["by_clinic_group_and_provider_group"].set_index(["clinic_group", "provider_group"])
+    for g in r["by_specialty_credential"]["provider_group"]:
+        expected_rows.append([g] + [f"{cg.loc[(c, g), col]:.1f}%"
+                                    for col in ["no_show_rate_pct", "virtual_share_pct"]
+                                    for c in ["C05", "Other five clinics"]])
+
+    for _, a in r["clinic_adjusted"].iterrows():
+        expected_rows.append([a["provider_group"], f'{int(a["no_shows"]):,}',
+                              f'{a["expected_no_shows"]:,.1f}', f'{a["observed_to_expected"]:.2f}'])
+
+    for _, a in r["by_modality"].iterrows():
+        expected_rows.append([
+            labels[a["modality"]], f'{int(a["appointments"]):,}', f'{int(a["completed"]):,}',
+            f'{int(a["no_shows"]):,}',
+            interval(a["no_shows"], a["completed"] + a["no_shows"], a["no_show_rate_pct"]),
+            f'{a["pct_of_no_shows"]:.1f}%',
+        ])
+
+    for _, a in r["by_year"].iterrows():
+        expected_rows.append([str(int(a["year"])), a["provider_group"], f'{int(a["completed"]):,}',
+                              f'{a["completed_per_provider"]:,.1f}', f'{a["no_show_rate_pct"]:.1f}%',
+                              f'{a["virtual_share_pct"]:.1f}%'])
+
+    for expected in expected_rows:
+        assert expected in rows, expected
+
+    # Every data row in the README tables must correspond to a checked result.
+    headers = {"Credential", "Specialty", "Specialty and credential", "Clinic", "Modality", "Year"}
+    data_rows = [row for row in rows if row[0] not in headers and row[0] != "---"]
+    assert len(data_rows) == len(expected_rows)
+
+    for s in ["49,538", "37,192", "7,888", "1,549.7", "7,898", "17.5%", "11,102", "29.9%",
+              "328.8", "19.2%", "3.1%", "7,151", "90.7%", "1,930", "25.7%", "15.9%", "738.5"]:
         assert s in readme, s

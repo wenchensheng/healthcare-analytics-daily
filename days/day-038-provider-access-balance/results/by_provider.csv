@@ -1,0 +1,25 @@
+provider_id,clinic_id,specialty,credential,provider_group,providers,appointments,completed,no_shows,cancelled,patients_seen,video,audio,virtual,completed_per_provider,pct_of_completed,no_show_rate_pct,pct_of_no_shows,virtual_share_pct,video_share_pct,audio_share_pct,daily_slots,completed_per_daily_slot
+PR001,C01,Family Medicine,MD,Family Medicine - MD,1,2395,1870,324,201,1272,416,151,567,1870.0,5.0,14.8,4.1,30.3,22.2,8.1,6,311.7
+PR002,C01,Family Medicine,NP,Family Medicine - NP,1,1989,1516,306,167,1090,344,116,460,1516.0,4.1,16.8,3.9,30.3,22.7,7.7,5,303.2
+PR003,C01,Internal Medicine,MD,Internal Medicine - MD,1,2419,1848,360,211,1265,415,129,544,1848.0,5.0,16.3,4.6,29.4,22.5,7.0,6,308.0
+PR004,C01,Pediatrics,MD,Pediatrics - MD,1,1972,1522,275,175,1110,328,114,442,1522.0,4.1,15.3,3.5,29.0,21.6,7.5,5,304.4
+PR005,C02,Family Medicine,MD,Family Medicine - MD,1,2322,1820,325,177,1142,393,145,538,1820.0,4.9,15.2,4.1,29.6,21.6,8.0,6,303.3
+PR006,C02,Family Medicine,NP,Family Medicine - NP,1,1825,1392,262,171,985,312,110,422,1392.0,3.7,15.8,3.3,30.3,22.4,7.9,5,278.4
+PR007,C02,Internal Medicine,MD,Internal Medicine - MD,1,2300,1791,317,192,1128,373,136,509,1791.0,4.8,15.0,4.0,28.4,20.8,7.6,6,298.5
+PR008,C02,Pediatrics,MD,Pediatrics - MD,1,1862,1435,250,177,988,300,103,403,1435.0,3.9,14.8,3.2,28.1,20.9,7.2,5,287.0
+PR009,C03,Family Medicine,MD,Family Medicine - MD,1,2130,1642,313,175,954,263,201,464,1642.0,4.4,16.0,4.0,28.3,16.0,12.2,6,273.7
+PR010,C03,Family Medicine,NP,Family Medicine - NP,1,1759,1318,270,171,831,220,168,388,1318.0,3.5,17.0,3.4,29.4,16.7,12.7,5,263.6
+PR011,C03,Internal Medicine,MD,Internal Medicine - MD,1,2269,1738,329,202,944,317,204,521,1738.0,4.7,15.9,4.2,30.0,18.2,11.7,6,289.7
+PR012,C03,Pediatrics,MD,Pediatrics - MD,1,1783,1359,260,164,846,224,191,415,1359.0,3.7,16.1,3.3,30.5,16.5,14.1,5,271.8
+PR013,C04,Family Medicine,MD,Family Medicine - MD,1,2358,1791,352,215,1160,367,148,515,1791.0,4.8,16.4,4.5,28.8,20.5,8.3,6,298.5
+PR014,C04,Family Medicine,NP,Family Medicine - NP,1,1936,1477,296,163,1000,326,120,446,1477.0,4.0,16.7,3.7,30.2,22.1,8.1,5,295.4
+PR015,C04,Internal Medicine,MD,Internal Medicine - MD,1,2335,1787,335,213,1153,363,127,490,1787.0,4.8,15.8,4.2,27.4,20.3,7.1,6,297.8
+PR016,C04,Pediatrics,MD,Pediatrics - MD,1,1908,1447,286,175,1010,299,120,419,1447.0,3.9,16.5,3.6,29.0,20.7,8.3,5,289.4
+PR017,C05,Family Medicine,MD,Family Medicine - MD,1,2279,1528,527,224,1052,344,119,463,1528.0,4.1,25.6,6.7,30.3,22.5,7.8,6,254.7
+PR018,C05,Family Medicine,NP,Family Medicine - NP,1,1912,1250,456,206,920,318,100,418,1250.0,3.4,26.7,5.8,33.4,25.4,8.0,5,250.0
+PR019,C05,Internal Medicine,MD,Internal Medicine - MD,1,2253,1493,533,227,1070,374,138,512,1493.0,4.0,26.3,6.7,34.3,25.1,9.2,6,248.8
+PR020,C05,Pediatrics,MD,Pediatrics - MD,1,1908,1303,414,191,946,316,105,421,1303.0,3.5,24.1,5.2,32.3,24.3,8.1,5,260.6
+PR021,C06,Family Medicine,MD,Family Medicine - MD,1,2050,1603,282,165,835,262,207,469,1603.0,4.3,15.0,3.6,29.3,16.3,12.9,6,267.2
+PR022,C06,Family Medicine,NP,Family Medicine - NP,1,1722,1328,245,149,736,207,190,397,1328.0,3.6,15.6,3.1,29.9,15.6,14.3,5,265.6
+PR023,C06,Internal Medicine,MD,Internal Medicine - MD,1,2086,1587,319,180,815,278,205,483,1587.0,4.3,16.7,4.0,30.4,17.5,12.9,6,264.5
+PR024,C06,Pediatrics,MD,Pediatrics - MD,1,1766,1347,262,157,753,215,181,396,1347.0,3.6,16.3,3.3,29.4,16.0,13.4,5,269.4

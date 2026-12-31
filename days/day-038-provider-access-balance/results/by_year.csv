@@ -1,0 +1,9 @@
+year,provider_group,providers,appointments,completed,no_shows,cancelled,patients_seen,video,audio,virtual,completed_per_provider,pct_of_completed,no_show_rate_pct,pct_of_no_shows,virtual_share_pct,video_share_pct,audio_share_pct,daily_slots,completed_per_daily_slot
+2024,Family Medicine - MD,6,6687,5050,1097,540,3689,882,464,1346,841.7,27.4,17.8,27.0,26.7,17.5,9.2,36,140.3
+2024,Family Medicine - NP,6,5564,4112,945,507,3177,785,357,1142,685.3,22.3,18.7,23.2,27.8,19.1,8.7,30,137.1
+2024,Internal Medicine - MD,6,6831,5075,1140,616,3685,1005,454,1459,845.8,27.5,18.3,28.0,28.7,19.8,8.9,36,141.0
+2024,Pediatrics - MD,6,5638,4219,886,533,3242,794,412,1206,703.2,22.9,17.4,21.8,28.6,18.8,9.8,30,140.6
+2025,Family Medicine - MD,6,6847,5204,1026,617,3771,1163,507,1670,867.3,27.8,16.5,26.8,32.1,22.3,9.7,36,144.6
+2025,Family Medicine - NP,6,5579,4169,890,520,3212,942,447,1389,694.8,22.3,17.6,23.2,33.3,22.6,10.7,30,139.0
+2025,Internal Medicine - MD,6,6831,5169,1053,609,3729,1115,485,1600,861.5,27.6,16.9,27.5,31.0,21.6,9.4,36,143.6
+2025,Pediatrics - MD,6,5561,4194,861,506,3234,888,402,1290,699.0,22.4,17.0,22.5,30.8,21.2,9.6,30,139.8

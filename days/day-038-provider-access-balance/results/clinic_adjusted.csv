@@ -1,0 +1,5 @@
+provider_group,eligible,no_shows,expected_no_shows,observed_to_expected
+Family Medicine - MD,12377,2123,2167.0,0.98
+Family Medicine - NP,10116,1835,1774.5,1.03
+Internal Medicine - MD,12437,2193,2174.2,1.01
+Pediatrics - MD,10160,1747,1782.3,0.98
