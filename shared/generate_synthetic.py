@@ -741,7 +741,6 @@ def build_meds(
 
     # Weight drugs by condition a little.
     drug_ids = DRUGS.drug_id.to_numpy()
-    base_p = np.full(len(DRUGS), 1.0)
     # Will draw per row with slight condition bias using choice then swap.
     drug_id = rand.choice(drug_ids, n)
     # HF stays more often get furosemide, lisinopril, metoprolol.
@@ -792,11 +791,7 @@ def build_meds(
     # Administrations for completed / discontinued orders (scheduled doses during remaining LOS).
     active = orders[orders.order_status != "cancelled"].copy()
     # 1-4 doses per order, more if LOS longer and not a one-time med.
-    remain_h = []
     # Vectorized dose counts
-    stay_los_map = dict(zip(stays.stay_id, stays.los_days))
-    stay_adm_map = dict(zip(stays.stay_id, stays.admission_date))
-    los_a = active.stay_id.map(stay_los_map).to_numpy()
     n_doses = np.clip(rand.choice([1, 2, 3], len(active), p=[0.45, 0.40, 0.15]), 1, 3)
 
     admin_order = np.repeat(active.med_order_id.to_numpy(), n_doses)
@@ -929,7 +924,6 @@ def build_quality(rand: np.random.Generator, patients: pd.DataFrame) -> pd.DataF
 def build_dirty_extract(rand: np.random.Generator, appointments: pd.DataFrame) -> pd.DataFrame:
     """A messy appointment extract sample for later data-quality days. Known defect rates."""
     raw = appointments.sample(n=8000, random_state=SEED).copy().reset_index(drop=True)
-    n = len(raw)
 
     # ~1.5% exact duplicate rows (same appointment_id), enough to find in a sample.
     n_dup = 120

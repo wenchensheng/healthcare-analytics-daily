@@ -4410,7 +4410,6 @@ def test_day037_cancellation_patterns(repo_root: Path, db_path: Path) -> None:
 
 def test_day037_readme_matches_results(repo_root: Path, db_path: Path) -> None:
     name = "day-037-outpatient-cancellation-patterns"
-    day = repo_root / "days" / name
     readme = _day_common_checks(repo_root, name, "2026-12-30")
     _notebook_checks(repo_root, name)
     r = _saved_results_match_sql(repo_root, db_path, name)
