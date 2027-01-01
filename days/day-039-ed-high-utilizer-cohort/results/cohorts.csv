@@ -1,0 +1,3 @@
+cohort,patients,patient_share_pct,visits,visit_share_pct,visits_per_patient,high_acuity_visits,high_acuity_pct,low_acuity_visits,low_acuity_pct
+Frequent (3+ visits),742,15.2,2523,31.5,3.4,447,17.7,1118,44.3
+Other (1-2 visits),4155,84.8,5477,68.5,1.32,987,18.0,2390,43.6

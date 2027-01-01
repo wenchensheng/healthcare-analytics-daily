@@ -1,0 +1,2 @@
+ed_visits,distinct_ed_visits,joined_visits,dim_patients,distinct_dim_patients,ed_patients,patients_without_ed_visits,first_arrival,last_arrival,bad_values
+8000,8000,8000,8000,8000,4897,3103,2024-01-01,2025-12-31,0

@@ -1,6 +1,6 @@
 # Backlog
 
-Forty-five concrete day topics. Days 001–038 are done; Days 039–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
+Forty-five concrete day topics. Days 001–039 are done; Days 040–045 are queued. Each remaining line is one small, complete exercise that should take well under a day and still produce a real finding. Data sources point at tables in [`shared/clinic.db`](shared/clinic.db) unless a public CMS file is named.
 
 Check a line off when the day folder is added and the root README index is updated.
 
@@ -42,7 +42,7 @@ Check a line off when the day folder is added and the root README index is updat
 - [x] **Day 036.** Medication administration timeliness by route and drug class: late and missed dose rates for IV vs oral and high-alert vs standard drugs (Willow-style pharmacy ops; not Epic's schema). Data: synthetic `fact_medication_admin`, `fact_medication_order`, `dim_drug`.
 - [x] **Day 037.** Outpatient appointment cancellation patterns: cancellation rate by lead-time band, weekday, and visit type vs no-shows. Data: synthetic `fact_appointment`, `dim_date`.
 - [x] **Day 038.** Provider panel and access balance: completed visit volume, no-show rate, and virtual visit share by provider credential and specialty. Data: synthetic `fact_appointment`, `dim_provider`.
-- [ ] **Day 039.** High-utilizer ED cohort: share of total ED visits driven by frequent visitors (3+ visits) and their top chief complaints and dispositions. Data: synthetic `fact_ed_visit`, `dim_patient`.
+- [x] **Day 039.** High-utilizer ED cohort: share of total ED visits driven by frequent visitors (3+ visits) and their top chief complaints and dispositions. Data: synthetic `fact_ed_visit`, `dim_patient`.
 - [ ] **Day 040.** Inpatient discharge day-of-week patterns: weekend vs weekday discharges, LOS differences, and 30-day readmission rates by discharge weekday. Data: synthetic `fact_inpatient_stay`, `dim_date`.
 - [ ] **Day 041.** Unbilled or unlinked clinical encounters audit: reconciling completed outpatient visits and inpatient stays against `fact_claim` to size potential revenue leakage. Data: synthetic `fact_appointment`, `fact_inpatient_stay`, `fact_claim`.
 - [ ] **Day 042.** Post-ED primary care follow-up: share of discharged ED patients seen in primary care within 7 and 14 days, by rurality and payer. Data: synthetic `fact_ed_visit`, `fact_appointment`, `dim_patient`, `dim_payer`.

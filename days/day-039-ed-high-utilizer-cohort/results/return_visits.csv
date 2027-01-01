@@ -1,0 +1,3 @@
+cohort,return_visits,returning_patients,returns_within_30_days,returns_within_30_days_pct,same_complaint_returns,same_complaint_returns_pct
+Frequent (3+ visits),1781,742,265,14.9,235,13.2
+Other (1-2 visits),1322,1322,90,6.8,185,14.0

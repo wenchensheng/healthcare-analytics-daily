@@ -167,9 +167,9 @@ def test_backlog_has_forty_five_topics(repo_root: Path) -> None:
     assert items[23].startswith("- [x]"), "Day 024 should be checked off"
     assert items[24].startswith("- [x]"), "Day 025 should be checked off"
     assert items[25].startswith("- [x]"), "Day 026 should be checked off"
-    assert all(items[i].startswith("- [x]") for i in range(38)), "Days 001-038 should be checked off"
-    assert sum(1 for line in items if line.startswith("- [ ]")) == 7
-    assert "Days 001–038 are done" in text
+    assert all(items[i].startswith("- [x]") for i in range(39)), "Days 001-039 should be checked off"
+    assert sum(1 for line in items if line.startswith("- [ ]")) == 6
+    assert "Days 001–039 are done" in text
 
 
 def test_every_day_is_indexed_in_root_readme(repo_root: Path, day_dirs: list[Path]) -> None:
@@ -4592,4 +4592,109 @@ def test_day038_readme_matches_results(repo_root: Path, db_path: Path) -> None:
 
     for s in ["49,538", "37,192", "7,888", "1,549.7", "7,898", "17.5%", "11,102", "29.9%",
               "328.8", "19.2%", "3.1%", "7,151", "90.7%", "1,930", "25.7%", "15.9%", "738.5"]:
+        assert s in readme, s
+
+
+def test_day039_ed_high_utilizer_cohort(repo_root: Path, db_path: Path) -> None:
+    day = repo_root / "days" / "day-039-ed-high-utilizer-cohort"
+    r = _result_map(day / "query.sql", db_path)
+
+    check = r["data_check"].iloc[0]
+    assert int(check["ed_visits"]) == int(check["distinct_ed_visits"]) == int(check["joined_visits"]) == 8000
+    assert int(check["dim_patients"]) == int(check["distinct_dim_patients"]) == 8000
+    assert (int(check["ed_patients"]), int(check["patients_without_ed_visits"]), int(check["bad_values"])) == (4897, 3103, 0)
+
+    c = r["cohorts"].set_index("cohort")
+    high = c.loc["Frequent (3+ visits)"]
+    low = c.loc["Other (1-2 visits)"]
+    assert (int(high["patients"]), int(high["visits"]), high["patient_share_pct"], high["visit_share_pct"]) == (742, 2523, 15.2, 31.5)
+    assert (int(low["patients"]), int(low["visits"]), low["patient_share_pct"], low["visit_share_pct"]) == (4155, 5477, 84.8, 68.5)
+
+    for name in ["by_complaint", "by_disposition", "by_acuity"]:
+        t = r[name]
+        assert int(t["frequent_visits"].sum()) == 2523, name
+        assert int(t["other_visits"].sum()) == 5477, name
+        assert (t["absolute_difference_pp"] < 2).all(), name
+
+    assert int(r["by_frequency"]["patients"].sum()) == 4897
+    assert int(r["by_frequency"]["visits"].sum()) == 8000
+    cd = r["by_complaint_disposition"]
+    assert ((cd["discharged"] + cd["admitted"] + cd["transferred"] + cd["lwbs"]) == cd["frequent_visits"]).all()
+    assert cd["frequent_visits"].tolist() == r["by_complaint"]["frequent_visits"].tolist()
+
+    for name in ["by_age", "by_chronic", "combined_patient_groups"]:
+        t = r[name]
+        assert int(t["ed_patients"].sum()) == 4897, name
+        assert int(t["frequent_patients"].sum()) == 742, name
+        assert int(t["visits"].sum()) == 8000, name
+        assert int(t["frequent_visits"].sum()) == 2523, name
+
+    age = r["by_age"].set_index("age_band")
+    assert age["frequent_patient_pct"].idxmax() == "75+"
+    assert float(age.loc["75+", "frequent_patient_pct"]) == 26.3
+    assert r["by_chronic"]["chronic_band"].tolist() == ["0", "1", "2+"]
+    assert r["by_chronic"]["frequent_patient_pct"].tolist() == [13.1, 15.2, 26.0]
+    year = r["by_year"]
+    assert int(year["visits"].sum()) == 8000
+    assert year["frequent_patients"].tolist() == [151, 133]
+    assert year["frequent_visits"].tolist() == [493, 422]
+    assert r["return_visits"]["return_visits"].tolist() == [1781, 1322]
+
+
+def test_day039_readme_matches_results(repo_root: Path, db_path: Path) -> None:
+    name = "day-039-ed-high-utilizer-cohort"
+    readme = _day_common_checks(repo_root, name, "2027-01-01")
+    _notebook_checks(repo_root, name)
+    r = _saved_results_match_sql(repo_root, db_path, name)
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")]
+            for line in readme.splitlines() if line.startswith("|")]
+
+    def fmt(value, kind):
+        if kind == "n":
+            return f"{int(value):,}"
+        if kind == "year":
+            return str(int(value))
+        if kind == "p":
+            return f"{float(value):.1f}%"
+        if kind == "2":
+            return f"{float(value):.2f}"
+        return str(value)
+
+    mix = [("frequent_visits", "n"), ("frequent_pct", "p"), ("other_visits", "n"), ("other_pct", "p")]
+    patient = [("ed_patients", "n"), ("frequent_patients", "n"), ("frequent_patient_pct", "p"),
+               ("visits", "n"), ("frequent_visits", "n"), ("frequent_visit_pct", "p")]
+    tables = {
+        "cohorts": ("Cohort", [("cohort", "s"), ("patients", "n"), ("patient_share_pct", "p"),
+                               ("visits", "n"), ("visit_share_pct", "p"), ("visits_per_patient", "2")]),
+        "by_frequency": ("Visits per patient", [("frequency", "s"), ("patients", "n"), ("patient_share_pct", "p"),
+                                                ("visits", "n"), ("visit_share_pct", "p")]),
+        "by_complaint": ("Chief complaint", [("chief_complaint", "s")] + mix),
+        "by_disposition": ("Disposition", [("disposition", "s")] + mix),
+        "by_complaint_disposition": ("Complaint (frequent visitors)", [
+            ("chief_complaint", "s"), ("frequent_visits", "n"), ("discharged", "n"),
+            ("admitted", "n"), ("transferred", "n"), ("lwbs", "n")]),
+        "by_age": ("Age band", [("age_band", "s")] + patient),
+        "by_chronic": ("Chronic conditions", [("chronic_band", "s")] + patient),
+        "by_year": ("Year", [("year", "year"), ("ed_patients", "n"), ("frequent_patients", "n"),
+                             ("frequent_patient_pct", "p"), ("visits", "n"), ("frequent_visits", "n"),
+                             ("frequent_visit_pct", "p")]),
+        "return_visits": ("Cohort", [
+            ("cohort", "s"), ("return_visits", "n"), ("returns_within_30_days", "n"),
+            ("returns_within_30_days_pct", "p"), ("same_complaint_returns", "n"),
+            ("same_complaint_returns_pct", "p")]),
+    }
+    expected_rows = []
+    headers = set()
+    for table, (header, specs) in tables.items():
+        headers.add(header)
+        for _, a in r[table].iterrows():
+            expected_rows.append([fmt(a[k], kind) for k, kind in specs])
+
+    # Header rows are identified by their full first line; "Visits per patient" is also a data-table header.
+    header_rows = [row for row in rows if row[0] in headers and (
+        row[1] in {"Patients", "Frequent visitors: visits", "Visits", "ED patients", "Return visits"})]
+    data_rows = [row for row in rows if row not in header_rows and row[0] != "---"]
+    assert data_rows == expected_rows
+
+    for s in ["8,000", "4,897", "3,103", "742", "15.2%", "2,523", "31.5%", "26.3%", "48.2%", "12.2%", "10.6%"]:
         assert s in readme, s

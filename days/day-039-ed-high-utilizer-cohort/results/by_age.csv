@@ -1,0 +1,7 @@
+age_band,ed_patients,frequent_patients,frequent_patient_pct,share_of_frequent_patients_pct,share_of_other_patients_pct,visits,frequent_visits,frequent_visit_pct
+0-17,689,150,21.8,20.2,13.0,1256,511,40.7
+18-34,704,65,9.2,8.8,15.4,1042,220,21.1
+35-49,852,88,10.3,11.9,18.4,1274,284,22.3
+50-64,1011,112,11.1,15.1,21.6,1521,367,24.1
+65-74,921,138,15.0,18.6,18.8,1492,465,31.2
+75+,720,189,26.3,25.5,12.8,1415,676,47.8

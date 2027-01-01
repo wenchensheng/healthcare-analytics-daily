@@ -1,0 +1,5 @@
+disposition,frequent_visits,frequent_pct,other_visits,other_pct,absolute_difference_pp,frequent_share_of_category_pct,frequent_patients
+Discharged,1811,71.8,3918,71.5,0.24,31.6,729
+Admitted,422,16.7,902,16.5,0.26,31.9,340
+Left without being seen,213,8.4,501,9.1,0.71,29.8,192
+Transferred,77,3.1,156,2.8,0.2,33.0,77

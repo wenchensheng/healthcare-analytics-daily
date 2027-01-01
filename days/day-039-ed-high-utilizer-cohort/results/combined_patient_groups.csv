@@ -1,0 +1,4 @@
+patient_group,ed_patients,frequent_patients,frequent_patient_pct,share_of_frequent_patients_pct,share_of_other_patients_pct,visits,frequent_visits,frequent_visit_pct
+0-17,689,150,21.8,20.2,13.0,1256,511,40.7
+75+,720,189,26.3,25.5,12.8,1415,676,47.8
+18-74,3488,403,11.6,54.3,74.2,5329,1336,25.1

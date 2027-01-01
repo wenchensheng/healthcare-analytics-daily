@@ -1,0 +1,8 @@
+chief_complaint,frequent_visits,frequent_pct,other_visits,other_pct,absolute_difference_pp,frequent_share_of_category_pct,frequent_patients
+Other,561,22.2,1165,21.3,0.96,32.5,433
+Injury,453,18.0,949,17.3,0.63,32.3,360
+Abdominal pain,426,16.9,925,16.9,0.0,31.5,352
+Fever / infection,352,14.0,742,13.5,0.4,32.2,300
+Chest pain,275,10.9,627,11.4,0.55,30.5,245
+Shortness of breath,275,10.9,608,11.1,0.2,31.1,240
+Neuro symptom,181,7.2,461,8.4,1.24,28.2,167

@@ -1,0 +1,6 @@
+frequency,patients,patient_share_pct,visits,visit_share_pct
+1 visit,2833,57.9,2833,35.4
+2 visits,1322,27.0,2644,33.0
+3 visits,523,10.7,1569,19.6
+4 visits,164,3.3,656,8.2
+5+ visits,55,1.1,298,3.7
