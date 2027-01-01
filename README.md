@@ -1,5 +1,7 @@
 # Healthcare Analytics Daily
 
+[![CI](https://github.com/wenchensheng/healthcare-analytics-daily/actions/workflows/ci.yml/badge.svg)](https://github.com/wenchensheng/healthcare-analytics-daily/actions/workflows/ci.yml)
+
 A series of small, complete healthcare analytics exercises — one per day — written so they render on GitHub with nothing to install. Each day answers a realistic operations or quality question with SQL and Python, using the same synthetic clinic database.
 
 Chensheng Wen is an Epic-certified (Cogito, Clarity, Caboodle) BI Specialist targeting healthcare data analyst, BI analyst, and Epic analyst roles, working in SQL, Python, Jupyter, and Tableau.
@@ -75,6 +77,15 @@ Requires Python 3.10+.
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python run_all.py            # uses shared/clinic.db; add --refresh-db to regenerate it
+pytest
+```
+
+Lint and tests also run in GitHub Actions on every push and pull request
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml), Python 3.10–3.13):
+
+```bash
+pip install -r requirements-dev.txt
+ruff check run_all.py shared tests scripts
 pytest
 ```
 
